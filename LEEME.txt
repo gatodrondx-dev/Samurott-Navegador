@@ -9,6 +9,14 @@ PASO 1: publicar la carpeta (gratis)
 Chrome solo deja instalar la app, y el móvil solo da la ubicación, si la
 carpeta está publicada con dirección https://.
 
+GitHub Pages:
+  1. Sube los archivos a la raíz del repositorio, con index.html y .nojekyll
+     al mismo nivel. Incluye catalogos-mapa.js, camaras.json, sw.js,
+     manifest.webmanifest y los tres iconos PNG.
+  2. En Settings > Pages, selecciona Deploy from a branch, main y / (root).
+  3. Cuando termine el despliegue, abre la URL que muestra GitHub Pages.
+     Para actualizar, sube los archivos modificados a la misma rama.
+
 Netlify Drop (lo más rápido):
   1. Entra en https://app.netlify.com/drop desde el ordenador.
   2. Arrastra esta carpeta entera a la página.
@@ -20,11 +28,16 @@ Para ACTUALIZAR una versión ya publicada:
   2. Arrastra la carpeta nueva a la zona de "Drag and drop".
   3. En el móvil, cierra la app del todo y ábrela dos veces con internet.
 
+La carpeta incluye también "camaras.json": el listado de cámaras de la DGT (15-11-2026) que la app usa
+directamente. Las fotos se piden en directo a la DGT.
+
 IMPORTANTE: la carpeta incluye un archivo llamado "_redirects" (sin extensión). Hace que
 la app pida las cámaras de la DGT, sus fotos y los límites municipales del IGN a través
 de tu propio sitio de Netlify, y así el navegador no los bloquea. Arrastra la carpeta
 ENTERA, con ese archivo dentro. En Windows puede estar oculto: no lo borres.
-(Con GitHub Pages ese archivo no funciona; las cámaras pueden no cargar.)
+En la dirección github.io, la app usa los catálogos incluidos y consulta las
+imágenes y servicios directamente. Si una cámara solo ofrece una imagen por
+HTTP, puedes usar su botón de abrir en otra pestaña.
 
 PASO 2: instalar en el móvil
 ----------------------------
@@ -46,6 +59,9 @@ QUÉ INCLUYE
     envía por WhatsApp. Radar de tramo con pitido.
   - Mapa con el norte arriba o con el rumbo arriba (botón abajo a la izquierda,
     en el modo Conducir o andar), y pausa del viaje para las paradas.
+  - Capas elegibles desde un menú desplegable (municipios de España, concellos,
+    parroquias y comarcas de Galicia, relieve, kilómetros); solo se muestran las
+    barras de grosor de las capas activas.
   - Cámaras de tráfico de la DGT (menú > Cámaras): se abren pequeñas en la app
     o en grande en una pestaña nueva.
   - Carga de tus propios radares desde un archivo.

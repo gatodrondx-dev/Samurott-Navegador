@@ -1,5 +1,5 @@
-// Guarda la aplicación para abrirla rápido. Los mapas y los datos se piden siempre a internet.
-const CACHE = 'mapa-espana-v12';
+// Guarda la aplicación y los archivos locales que se consultan. Los mapas y los datos en directo se piden a internet.
+const CACHE = 'mapa-espana-v26';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

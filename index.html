@@ -49,6 +49,7 @@
   .peg button.activo { outline: 2px solid var(--accent); }
   .peg button { color: #1d2a24; }
   #ubic { cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .leaflet-container .ubic-cerrar { position: absolute; top: 0; right: 0; width: 28px; height: 28px; padding: 0; background: transparent; color: #43534b; font-size: 20px; }
   #pegfantasma { position: fixed; z-index: 6000; pointer-events: none; width: 30px; height: 44px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
   .soltando { cursor: crosshair !important; }
   .pegmarca { background: none; border: 0; }
@@ -92,6 +93,7 @@
   #hudSentido { font-size: 13px; color: var(--muted); }
   #hudMuni { font-size: 15px; font-weight: 600; }
   #hudSol { font-size: 13px; color: var(--muted); }
+  #hud [hidden] { display: none !important; }
   #hudExtra, #hudViaje, #hudTramo { font-size: 13px; color: var(--ink); }
   #hudExtra:empty, #hudViaje:empty, #hudTramo:empty { display: none; }
   #hudTramo.excede { color: #dc2626; font-weight: 700; }
@@ -136,7 +138,41 @@
   #atrib { position: absolute; right: 4px; bottom: calc(var(--hudH, 0px) + 2px); z-index: 1055; font-size: 10px; background: rgba(255,255,255,.78); color: #333; padding: 1px 5px; border-radius: 4px; max-width: 70%; }
   #atrib[hidden] { display: none; }
   .contra { display: inline-block; rotate: var(--contra, 0deg); }
-  .radar-icono span, .ruta-punto span, .pegmarca svg, .cam-icono span { rotate: var(--contra, 0deg); }
+  .ruta-punto span, .pegmarca svg, .cam-icono span { rotate: var(--contra, 0deg); }
+  label.op input[type=checkbox] { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--accent); }
+  .capa { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px 8px; margin: 8px 0; background: var(--bg); }
+  .capa .nota { margin: 2px 0 0; }
+  .reg { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); }
+  .reg span { min-width: 64px; }
+  aside input[type=range] { flex: 1; width: 100%; height: 30px; margin: 2px 0; accent-color: var(--accent); }
+  .capa[hidden] { display: none; }
+  details.menu-capas { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 0 10px; margin: 6px 0 8px; }
+  details.menu-capas > summary { cursor: pointer; list-style: none; padding: 11px 2px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  details.menu-capas > summary::-webkit-details-marker { display: none; }
+  details.menu-capas > summary::after { content: '▾'; transition: transform .2s; }
+  details.menu-capas[open] > summary::after { transform: rotate(180deg); }
+  details.menu-capas[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+  details.menu-capas .nota { margin: 0 0 4px 30px; }
+  details.menu-capas .nota:empty, #camPanelMsg:empty { display: none; }
+  #ajustesZoomCapas label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; }
+  #ajustesZoomCapas select { width: auto; min-width: 64px; margin: 0; }
+  #ajustesCapas .reg { justify-content: space-between; }
+  #ajustesCapas .reg span { flex-basis: 44%; }
+  #sitiosLista details { margin: 8px 0; }
+  #menuSitios input[type=text], #menuCamPresets input[type=text] { width: 100%; margin: 6px 0; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; }
+  .sitio-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 5px 0; }
+  .sitio-acciones select { width: auto; margin: 0; }
+  .comarca-etq { background: transparent; border: 0; box-shadow: none; padding: 0; color: #4c1d95; font-weight: 700; font-size: 11px; white-space: nowrap;
+    text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff, 0 0 3px #fff; }
+  .comarca-etq::before { display: none; }
+  .paisaxe-etq { color: #115e59; }
+  .grandes-areas-etq { color: #7c2d12; }
+  .concello-etq { color: #14532d; }
+  .municipio-etq { color: #10243a; }
+  .municipios-wms { filter: saturate(1.5) contrast(1.25) drop-shadow(0 0 1px #172437); }
+  aside .menu-acciones { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+  aside .menu-campos > select, aside .menu-campos > input { width: 100%; margin: 4px 0; }
+  aside .menu-campos > input:not([type=file]) { padding: 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: var(--panel); font: inherit; }
   button.sec2 { background: transparent; color: var(--ink); border: 1px solid var(--line); padding: 6px 10px; font-size: 13px; margin: 3px 3px 3px 0; }
   #rutaPasos { padding-left: 20px; font-size: 13px; max-height: 220px; overflow-y: auto; margin: 4px 0; }
   .ruta-punto { background: none; border: 0; }
@@ -174,15 +210,16 @@
   #camBarra { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
   #camBarra b { font-size: 15px; }
   #camBarra button { padding: 4px 10px; }
-  #camImg { display: block; width: 100%; min-width: 320px; height: auto; min-height: 200px; background: #111; border-radius: 8px; object-fit: contain; }
+  #camAmpliar { flex: 1; text-align: left; }
+  #camTamano { margin-left: 6px; font-size: 12px; }
+  #camImg { display: block; width: 100%; min-width: 320px; height: auto; min-height: 200px; background: #111; border-radius: 8px; object-fit: contain; cursor: zoom-in; }
   #camMsg { padding: 14px; font-size: 14px; color: var(--ink); background: var(--bg); border-radius: 8px; }
   #camPie { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; }
   #camPie button { padding: 7px 12px; font-size: 13px; }
-  #camPanel small { color: var(--muted); font-size: 12px; }
   @media (max-width: 760px) { #camPanel { top: auto; right: 6px; left: 6px; width: auto; bottom: calc(var(--hudH, 0px) + 6px); } #camImg { min-width: 0; } }
-  .radar-icono { background: none; border: 0; }
-  .radar-mio span { background: #2563eb !important; }
-  .radar-icono span { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #dc2626; color: #fff; font-weight: 700; font-size: 11px; border: 2px solid #fff; box-shadow: 0 0 3px rgba(0,0,0,.5); }
+  #camPanel.ampliada { position: fixed; inset: 8px; width: auto; z-index: 5000; display: flex; flex-direction: column; }
+  #camPanel.ampliada #camCuerpo { flex: 1; min-height: 0; }
+  #camPanel.ampliada #camImg { width: 100%; height: 100%; min-height: 0; cursor: zoom-out; }
   @media (max-width: 760px) {
     header h1 { display: none; }
     #buscar { min-width: 0; }
@@ -208,7 +245,8 @@
   #hud button { padding: 9px 12px; font-size: 14px; flex: 1 1 auto; }
   #orient button { padding: 10px 12px; font-size: 16px; }
   .curva-tarjeta b { font-size: 30px; }
-  aside button, aside select, aside input { min-height: 40px; }
+  aside button, aside select, aside input[type=text], aside input[type=search], aside input[type=number] { min-height: 40px; }
+  label.op { padding: 7px 0; }
   #resumen { padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); }
   #resBotones button { flex: 1 1 100%; }
 </style>
@@ -224,121 +262,191 @@
 </header>
 <main>
   <aside>
-    <h2>Mapa base</h2>
-    <select id="base" aria-label="Mapa base">
-      <option value="ignbase">Callejero IGN (trae límites dibujados)</option>
-      <option value="esri">Callejero Esri</option>
-      <option value="osm">OpenStreetMap</option>
-      <option value="pnoa">Satélite (PNOA)</option>
-      <option value="topo">Topográfico (OpenTopoMap)</option>
-      <option value="mdt">Altitudes en color (MDT del IGN)</option>
-      <option value="hist80">Fotos aéreas 1981-86 (IGN)</option>
-      <option value="ams">Fotos aéreas 1956-57 (IGN)</option>
-    </select>
-
-    <h2>Relieve</h2>
-    <label class="op"><input type="checkbox" id="sombra"> Sombreado de relieve</label>
-    <input type="range" id="sombraOp" min="0.2" max="1" step="0.05" value="0.6" aria-label="Intensidad del relieve">
-    <p class="nota">Se superpone al mapa base. Funciona mejor con el callejero y el satélite.</p>
-
-    <h2>Capas</h2>
-    <label class="op"><input type="checkbox" id="munis" checked> Límites municipales y concellos</label>
-    <input type="range" id="munisCon" min="0" max="1" step="0.05" value="0.4" aria-label="Grosor de los límites municipales">
-    <p class="nota">Líneas de municipios del IGN (desde el zoom 11); en Galicia, los concellos van en verde oscuro (desde el zoom 9). Todo se apaga con esta casilla. La barra cambia su grosor y su oscuridad. El callejero del IGN trae sus propios límites dibujados y esos no se pueden quitar: con el satélite o las fotos aéreas solo se ven los de esta capa.</p>
-    <label class="op"><input type="checkbox" id="parro" checked> Parroquias (solo Galicia)</label>
-    <input type="range" id="parroOp" min="0.2" max="1" step="0.05" value="1" aria-label="Intensidad de las parroquias">
-    <p class="nota">Capa oficial de la Xunta de Galicia. Se ve desde el zoom 11. El nombre de cada parroquia aparece escrito una vez dentro de ella. Las líneas en verde oscuro (casilla de abajo) separan concellos.</p>
-    <label class="op"><input type="checkbox" id="kms" checked> Puntos kilométricos</label>
-    <p class="nota">Los kilómetros aparecen al acercarte (zoom 13 o más). Pasa el ratón cerca de una carretera para ver su kilómetro abajo.</p>
-
-    <h2>Pantalla</h2>
-    <label class="op"><input type="checkbox" id="ocultarBuscador"> Ocultar la barra de búsqueda</label>
-
-    <h2>Ruta de A a B</h2>
-    <select id="rutaModo" aria-label="Medio de transporte">
-      <option value="coche">En coche</option>
-      <option value="pie">A pie</option>
-      <option value="bici">En bici</option>
-    </select>
-    <p class="nota" style="margin-top:8px"><b>A (origen):</b> <span id="rutaATxt">tu ubicación</span><br>
-      <button type="button" id="rutaElegirA" class="sec2">Elegir A en el mapa</button><button type="button" id="rutaMiUbic" class="sec2">Usar mi ubicación</button></p>
-    <p class="nota"><b>B (destino):</b> <span id="rutaBTxt">sin elegir</span></p>
-    <input id="rutaBuscar" type="search" placeholder="Busca el destino (pueblo, calle…)" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:14px">
-    <div><button type="button" id="rutaBuscarBtn" class="sec2">Buscar destino</button><button type="button" id="rutaElegirB" class="sec2">Elegir B en el mapa</button></div>
-    <p class="nota"><b>Paradas</b> (la ruta pasará por ellas, en este orden):</p>
-    <ol id="rutaParadas"></ol>
-    <input id="rutaParadaBuscar" type="search" placeholder="Busca una parada (pueblo, calle…)" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:14px">
-    <div><button type="button" id="rutaParadaBtn" class="sec2">Añadir parada</button><button type="button" id="rutaParadaMapa" class="sec2">Añadir parada en el mapa</button></div>
-    <div style="margin-top:6px"><button type="button" id="rutaCalcular">Calcular ruta</button> <button type="button" id="rutaIniciar">Iniciar guiado</button> <button type="button" id="rutaBorrar" class="sec2">Quitar</button></div>
-    <p class="nota"><b>Rutas guardadas</b></p>
-    <select id="rutaPreset" aria-label="Rutas guardadas"><option value="">(ninguna guardada)</option></select>
-    <div><button type="button" id="presetCargar" class="sec2">Cargar</button><button type="button" id="presetIniciar" class="sec2">Cargar e iniciar</button><button type="button" id="presetBorrar" class="sec2">Borrar</button></div>
-    <input id="presetNombre" type="text" placeholder="Nombre para guardar la ruta actual" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:14px">
-    <button type="button" id="presetGuardar" class="sec2">Guardar ruta actual</button>
-    <label class="op"><input type="checkbox" id="rutaVoz" checked> Indicaciones habladas de la ruta</label>
-    <label class="op"><input type="checkbox" id="curvasVoz" checked> Avisos hablados de curvas (1 horquilla · 6 a fondo)</label>
-    <label for="curvasMax" class="nota">Avisar de las curvas hasta el número:</label>
-    <select id="curvasMax" aria-label="Avisar de curvas hasta el número">
-      <option value="3">3 (solo las más cerradas)</option>
-      <option value="4">4</option>
-      <option value="5" selected>5</option>
-      <option value="6">6 (todas)</option>
-    </select>
-    <label class="op"><input type="checkbox" id="curvasLibre"> Avisos de curvas sin ruta (prueba)</label>
-    <label class="op"><input type="checkbox" id="curvasCaja" checked> Mostrar el recuadro de curvas arriba</label>
-    <p class="nota" id="rutaMsg"></p>
-    <div id="rutaResumen" class="nota"></div>
-    <ol id="rutaPasos"></ol>
-
-    <h2>Conducir o andar</h2>
-    <select id="modo" aria-label="Modo de ruta">
+    <h2>Navegación</h2>
+    <label for="modo">Conducir o andar</label>
+    <select id="modo">
       <option value="">Desactivado</option>
       <option value="conducir">Conducir</option>
       <option value="andar">Andar</option>
     </select>
-    <p class="nota">Muestra la velocidad y el rumbo, y el mapa te va siguiendo. Necesita tu ubicación y, para ser fiable, un equipo con GPS.</p>
+    <details class="menu-capas"><summary>Datos de navegación</summary><div id="hudOpciones"></div></details>
+    <details id="menuRuta" class="menu-capas menu-campos">
+      <summary>Ruta de A a B</summary>
+      <select id="rutaModo" aria-label="Medio de transporte">
+        <option value="coche">En coche</option><option value="pie">A pie</option><option value="bici">En bici</option>
+      </select>
+      <div><b>Origen</b> <span id="rutaATxt">tu ubicación</span></div>
+      <div class="menu-acciones"><button type="button" id="rutaElegirA" class="sec2">En el mapa</button><button type="button" id="rutaMiUbic" class="sec2">Mi ubicación</button></div>
+      <div><b>Destino</b> <span id="rutaBTxt">sin elegir</span></div>
+      <input id="rutaBuscar" type="search" placeholder="Buscar destino" aria-label="Buscar destino">
+      <div class="menu-acciones"><button type="button" id="rutaBuscarBtn" class="sec2">Buscar</button><button type="button" id="rutaElegirB" class="sec2">En el mapa</button></div>
+      <details class="menu-capas menu-campos">
+        <summary>Paradas</summary>
+        <ol id="rutaParadas"></ol>
+        <input id="rutaParadaBuscar" type="search" placeholder="Buscar parada" aria-label="Buscar parada">
+        <div class="menu-acciones"><button type="button" id="rutaParadaBtn" class="sec2">Añadir</button><button type="button" id="rutaParadaMapa" class="sec2">En el mapa</button></div>
+      </details>
+      <div class="menu-acciones"><button type="button" id="rutaCalcular">Calcular</button><button type="button" id="rutaIniciar">Iniciar guiado</button><button type="button" id="rutaBorrar" class="sec2">Quitar</button></div>
+      <div id="rutaResumen" class="nota"></div>
+      <details class="menu-capas"><summary>Indicaciones de la ruta</summary><ol id="rutaPasos"></ol></details>
+    </details>
+    <details class="menu-capas menu-campos">
+      <summary>Rutas guardadas</summary>
+      <select id="rutaPreset" aria-label="Rutas guardadas"><option value="">(ninguna guardada)</option></select>
+      <div class="menu-acciones"><button type="button" id="presetCargar" class="sec2">Cargar</button><button type="button" id="presetIniciar" class="sec2">Cargar e iniciar</button><button type="button" id="presetBorrar" class="sec2">Borrar</button></div>
+      <input id="presetNombre" type="text" placeholder="Nombre de la ruta" aria-label="Nombre de la ruta">
+      <button type="button" id="presetGuardar" class="sec2">Guardar ruta actual</button>
+    </details>
+    <p class="nota" id="rutaMsg" role="status"></p>
 
-    <h2>Radares (tus archivos)</h2>
-    <label for="radarArchivo" class="nota">Tus propios radares: carga un archivo tuyo (GPX, KML, CSV, GeoJSON o JSON). Cada archivo se suma a los anteriores</label>
-    <input type="file" id="radarArchivo" accept=".gpx,.kml,.csv,.json,.geojson,.txt,.js" style="width:100%;font-size:13px">
-    <button type="button" id="radarQuitar" style="margin-top:6px;background:transparent;color:var(--ink);border:1px solid var(--line)">Quitar mis radares</button>
-    <p class="nota" id="radarMsg"></p>
+    <details id="menuAjustesCapas" class="menu-capas">
+      <summary>Ajustes de capas</summary>
+      <h2>Mapa base</h2>
+      <select id="base" aria-label="Mapa base">
+        <option value="ignbase">Callejero IGN (trae límites dibujados)</option>
+        <option value="esri">Callejero Esri</option>
+        <option value="osm">OpenStreetMap</option>
+        <option value="pnoa">Satélite (PNOA)</option>
+        <option value="topo">Topográfico (OpenTopoMap)</option>
+        <option value="mdt">Altitudes en color (MDT del IGN)</option>
+        <option value="hist80">Fotos aéreas 1981-86 (IGN)</option>
+        <option value="ams">Fotos aéreas 1956-57 (IGN)</option>
+      </select>
 
-    <h2>Cámaras de tráfico (DGT)</h2>
-    <label class="op"><input type="checkbox" id="camaras"> Mostrar cámaras</label>
-    <p class="nota">Cámaras de la DGT en toda España salvo País Vasco y Cataluña. Se ven desde el zoom 9. Toca una para verla pequeña aquí o en una pestaña nueva en grande. <a href="https://etraffic.dgt.es/etrafficWEB/" target="_blank" rel="noopener">Abrir el visor oficial de la DGT</a>.</p>
-    <label for="camArchivo" class="nota">Si el listado no carga, descarga el XML de cámaras del <a href="https://nap.dgt.es/en/dataset/camaras-dgt-datex2-v3-7/resource/31f5727a-bbfe-4aa8-b1dc-d2fce1302e69" target="_blank" rel="noopener">Punto de Acceso Nacional</a> y cárgalo aquí:</label>
-    <input type="file" id="camArchivo" accept=".xml,.txt" style="width:100%;font-size:13px">
-    <p class="nota" id="camMsgMenu"></p>
+      <h2>Capas</h2>
+      <details id="menuCapas" class="menu-capas">
+        <summary id="menuCapasTxt">Elegir capas</summary>
+        <label class="op"><input type="checkbox" id="sombra"> Sombreado de relieve</label>
+        <label class="op"><input type="checkbox" id="muniEsp" checked> Municipios de toda España (IGN)</label>
+        <p class="nota" id="muniMsg" role="status"></p>
+        <label class="op"><input type="checkbox" id="concGal" checked> Concellos de Galicia (Xunta)</label>
+        <label class="op"><input type="checkbox" id="parro" checked> Parroquias de Galicia (Xunta)</label>
+        <label class="op"><input type="checkbox" id="comarcas"> Comarcas de Galicia (Xunta)</label>
+        <label class="op"><input type="checkbox" id="paisaxe"> Comarcas Paisaxísticas (Xunta)</label>
+        <p class="nota" id="paisaxeMsg" role="status"></p>
+        <label class="op"><input type="checkbox" id="grandesAreas"> Grandes Áreas Paisaxísticas (Xunta)</label>
+        <p class="nota" id="grandesAreasMsg" role="status"></p>
+        <label class="op"><input type="checkbox" id="kms" checked> Puntos kilométricos</label>
+        <label class="op"><input type="checkbox" id="radarCatalogo" checked> Radares</label>
+        <p class="nota" id="radarCatalogoMsg" role="status"></p>
+        <label class="op"><input type="checkbox" id="camaras"> Cámaras de tráfico de la DGT</label>
+        <p class="nota" id="camMsgMenu" role="status"></p>
+      </details>
+      <details class="menu-capas">
+        <summary>Zoom mínimo de las capas</summary>
+        <div id="ajustesZoomCapas"></div>
+      </details>
+      <details class="menu-capas">
+        <summary>Contraste de las capas</summary>
+        <div id="ajustesCapas"></div>
+      </details>
+    </details>
+    <details id="menuAjustes" class="menu-capas">
+      <summary>Ajustes</summary>
+      <details class="menu-capas menu-campos">
+        <summary>Voz y curvas</summary>
+        <label class="op"><input type="checkbox" id="rutaVoz" checked> Voz de la ruta</label>
+        <label class="op"><input type="checkbox" id="curvasVoz" checked> Voz de las curvas</label>
+        <label for="curvasMax">Grado máximo de curva</label>
+        <select id="curvasMax">
+          <option value="3">3 · Solo las más cerradas</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6 · Todas</option>
+        </select>
+        <label for="curvasAntelacion">Antelación de la voz</label>
+        <select id="curvasAntelacion"><option value="4">4 segundos</option><option value="7" selected>7 segundos</option><option value="10">10 segundos</option><option value="14">14 segundos</option></select>
+        <label for="curvasVelVoz">Velocidad de la voz</label>
+        <select id="curvasVelVoz"><option value="0.8">Lenta</option><option value="1" selected>Normal</option><option value="1.2">Rápida</option></select>
+        <label class="reg" for="curvasVolumen"><span>Volumen</span><input type="range" id="curvasVolumen" min="0" max="1" step="0.05" value="1"></label>
+        <label class="op"><input type="checkbox" id="curvasDecirDist" checked> Decir la distancia</label>
+        <label class="op"><input type="checkbox" id="curvasLibre"> Avisos sin ruta (prueba)</label>
+        <label class="op"><input type="checkbox" id="curvasCaja" checked> Recuadro de curvas</label>
+        <button type="button" id="curvasProbar" class="sec2">Probar voz de curvas</button>
+        <p id="curvasMsg" class="nota" role="status"></p>
+        <details class="menu-capas menu-campos">
+          <summary>Radios y curvas enlazadas</summary>
+          <form id="curvasGeometria"><div id="curvasRadios"></div>
+            <label for="curvasEnlace">Separación para enlazar (m)</label>
+            <input id="curvasEnlace" type="number" min="0" max="500" step="1" required>
+            <button type="submit" class="sec2">Aplicar</button>
+          </form>
+        </details>
+        <button type="button" id="curvasReset" class="sec2">Restablecer ajustes de curvas</button>
+      </details>
+      <details class="menu-capas menu-campos">
+        <summary>Aviso de radares cercanos</summary>
+        <label class="op"><input type="checkbox" id="radarAviso"> Avisar al acercarme en navegación</label>
+        <label for="radarDistancia">Distancia de aviso</label>
+        <select id="radarDistancia"><option value="150">150 m</option><option value="300" selected>300 m</option><option value="500">500 m</option><option value="800">800 m</option><option value="1000">1.000 m</option></select>
+        <button type="button" id="radarProbar" class="sec2">Probar sonido de radar</button>
+      </details>
+      <details class="menu-capas menu-campos">
+        <summary>Radar de tramo</summary>
+        <label for="tramoLimite">Límite (km/h)</label>
+        <input id="tramoLimite" type="number" min="10" max="200" value="100">
+        <label class="op"><input type="checkbox" id="pitMedia" checked> Pitido por velocidad media</label>
+        <label class="op"><input type="checkbox" id="pitActual" checked> Pitido por velocidad actual</label>
+        <button type="button" id="pitProbar" class="sec2">Probar pitido</button>
+      </details>
+      <details class="menu-capas menu-campos">
+        <summary>Importar radares y cámaras</summary>
+        <label for="radarArchivo">Radares</label>
+        <input type="file" id="radarArchivo" accept=".gpx,.kml,.csv,.json,.geojson,.txt,.js">
+        <button type="button" id="radarQuitar" class="sec2">Quitar mis radares</button>
+        <p class="nota" id="radarMsg" role="status"></p>
+        <label for="camArchivo">Cámaras (XML)</label>
+        <input type="file" id="camArchivo" accept=".xml,.txt">
+        <p class="nota" id="camImportMsg" role="status"></p>
+      </details>
+      <details class="menu-capas menu-campos">
+        <summary>Street View</summary>
+        <label for="svkey">Clave de Google Maps</label>
+        <input id="svkey" type="password" autocomplete="off">
+        <button type="button" id="svguardar" class="sec2">Guardar clave</button>
+        <p class="nota" id="svestado" role="status"></p>
+      </details>
+    </details>
 
-    <h2>Viaje y tramos</h2>
-    <label for="tramoLimite" class="nota">Límite del tramo en km/h (opcional)</label>
-    <input id="tramoLimite" type="number" min="10" max="200" placeholder="por ejemplo 90" value="100" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:14px;margin:4px 0 6px">
-    <label class="op"><input type="checkbox" id="pitMedia" checked> Pitido si la media del tramo supera el límite</label>
-    <label class="op"><input type="checkbox" id="pitActual" checked> Pitido si tu velocidad actual supera el límite</label>
-    <button type="button" id="pitProbar" class="sec" style="margin:4px 0 8px;background:transparent;color:var(--ink);border:1px solid var(--line)">Probar pitido</button>
-    <p class="nota">Con «Conducir o andar» activo, el panel de abajo tiene los botones «Iniciar viaje» (tiempo, velocidad máxima y media) e «Iniciar tramo» (velocidad media desde que lo pulsas hasta que lo vuelves a pulsar).</p>
+    <details id="menuSitios" class="menu-capas">
+      <summary>Marcadores guardados</summary>
+      <form id="sitioGuardar" hidden>
+        <input id="sitioNombre" type="text" placeholder="Nombre del sitio" aria-label="Nombre del sitio" required>
+        <select id="sitioCarpeta" aria-label="Carpeta del sitio"></select>
+        <button>Guardar marcador</button>
+      </form>
+      <form id="carpetaCrear">
+        <input id="carpetaNombre" type="text" placeholder="Nombre de la carpeta" aria-label="Nombre de la carpeta" required>
+        <button type="submit" class="sec2">Crear carpeta</button>
+      </form>
+      <div id="sitiosLista"></div>
+      <p id="sitiosMsg" class="nota" role="status"></p>
+    </details>
 
-    <h2>Street View</h2>
-    <p class="nota">Arrastra el muñeco (abajo a la derecha del mapa) hasta una calle o carretera. El botón de la mira, encima del muñeco, muestra dónde estás con un punto azul. También puedes pulsarlo y después hacer clic en el mapa.</p>
-    <label for="svkey" class="nota">Clave de Google (Maps Embed API)</label>
-    <input id="svkey" type="password" placeholder="Pega aquí tu clave" autocomplete="off">
-    <button type="button" id="svguardar">Guardar clave</button>
-    <p class="nota" id="svestado">Sin clave, el muñeco abre Street View en una pestaña nueva.</p>
-
-    <h2>Clic en el mapa</h2>
-    <p class="nota">Muestra municipio, provincia y coordenadas del punto. En el cuadro que aparece, «Abrir en Street View» abre ese lugar en Google Street View en una pestaña nueva.</p>
+    <details id="menuCamPresets" class="menu-capas">
+      <summary>Presets de cámaras</summary>
+      <select id="camPreset" aria-label="Preset de cámaras"></select>
+      <button type="button" id="camPresetAbrir">Abrir en otra pestaña</button>
+      <button type="button" id="camPresetEditar" class="sec2">Editar</button>
+      <button type="button" id="camPresetBorrar" class="sec2">Borrar</button>
+      <form id="camPresetGuardar">
+        <input id="camPresetNombre" type="text" placeholder="Nombre del preset" aria-label="Nombre del preset" required>
+        <ul id="camSeleccion"></ul>
+        <button>Guardar preset</button>
+        <button type="button" class="sec2" id="camSeleccionLimpiar">Nueva selección</button>
+      </form>
+      <p id="camPresetMsg" class="nota" role="status"></p>
+    </details>
+    <label class="op"><input type="checkbox" id="ocultarBuscador"> Ocultar buscador</label>
   </aside>
   <div id="mapa"></div>
   <div id="guia" hidden aria-live="polite"><div id="guiaIcono" aria-hidden="true">↑</div><b id="guiaDist"></b><span id="guiaInst" hidden></span><span id="guiaResto" hidden></span></div>
   <div id="curvaBox" hidden aria-live="polite"></div>
   <div id="camPanel" hidden role="dialog" aria-label="Cámara de tráfico">
-    <div id="camBarra"><b id="camTitulo"></b><button type="button" id="camCerrar" aria-label="Cerrar la cámara">✕</button></div>
+    <div id="camBarra"><button type="button" id="camAmpliar" aria-expanded="false" aria-controls="camCuerpo"><b id="camTitulo"></b> <span id="camTamano">Ampliar</span></button><button type="button" id="camCerrar" aria-label="Cerrar la cámara">✕</button></div>
     <div id="camCuerpo"><img id="camImg" alt="Imagen de la cámara de tráfico"><div id="camMsg" hidden></div></div>
-    <div id="camPie"><button type="button" id="camRefrescar">Actualizar</button><button type="button" id="camGrande">Abrir en pestaña nueva (grande)</button></div>
-    <small>Imagen de la DGT. Se actualiza sola cada minuto.</small>
+    <div id="camPie"><button type="button" id="camRefrescar">Actualizar</button><button type="button" id="camGrande">Abrir en otra pestaña</button><button type="button" id="camAnadir">Añadir al preset</button></div>
+    <p class="nota" id="camPanelMsg" role="status"></p>
   </div>
   <div id="orient" hidden>
+    <button type="button" id="lockBtn" aria-label="Bloquear el mapa sobre la flecha o dejarlo libre">🔒 Bloqueado</button>
     <button type="button" id="orientBtn" aria-label="Orientación del mapa"><span id="orientFlecha">↑</span> <span id="orientTxt">Norte arriba</span></button>
     <button type="button" id="zoomMas" aria-label="Acercar">+</button>
     <button type="button" id="zoomMenos" aria-label="Alejar">−</button>
@@ -353,7 +461,11 @@
       <div id="hudRuta"></div>
       <div id="hudSentido"></div>
       <div id="hudMuni"></div>
+      <div id="hudParro"></div>
+      <div id="hudComarca"></div>
+      <div id="hudArea"></div>
       <div id="hudExtra"></div>
+      <div id="hudAlt"></div>
       <div id="hudSol"></div>
       <div id="hudViaje"></div>
       <div id="hudTramo"></div>
@@ -366,7 +478,6 @@
       <button type="button" id="btnViaje">Iniciar viaje</button>
       <button type="button" id="btnPausa" hidden>Pausar viaje</button>
       <button type="button" id="btnTramo">Iniciar tramo</button>
-      <button type="button" id="hudSeguir">Siguiendo</button>
       <button type="button" id="hudCerrar" class="sec">Salir</button>
     </div>
   </div>
@@ -409,8 +520,113 @@ if (typeof L === 'undefined') { document.getElementById('fallo').style.display =
 </script>
 <script>
 if (typeof L !== 'undefined') (function () {
+  var usarProxy = /^https?:$/.test(location.protocol) && !/(^|\.)github\.io$/i.test(location.hostname);
   var mapa = L.map('mapa', { zoomControl: true }).setView([40.2, -3.7], 6);
   mapa.attributionControl.setPrefix(false);
+
+  var capasZoom = {
+    sombra: { nombre: 'Relieve', minimo: 0, actualizar: actualizarSombra },
+    muniEsp: { nombre: 'Municipios', minimo: 11, actualizar: cargarMunisVector },
+    concGal: { nombre: 'Concellos', minimo: 7, actualizar: cargarConcellos },
+    parro: { nombre: 'Parroquias', minimo: 11, actualizar: cargarParroquias },
+    comarcas: { nombre: 'Comarcas', minimo: 7, maximo: 12, actualizar: vistaComarcas },
+    paisaxe: { nombre: 'Comarcas Paisaxísticas', minimo: 7, actualizar: vistaPaisaxe },
+    grandesAreas: { nombre: 'Grandes Áreas Paisaxísticas', minimo: 6, actualizar: vistaGrandesAreas },
+    kms: { nombre: 'Puntos kilométricos', minimo: 13, actualizar: cargarKm },
+    radarCatalogo: { nombre: 'Radares', minimo: 9, actualizar: pintarRadarCatalogo },
+    camaras: { nombre: 'Cámaras de tráfico', minimo: 9, actualizar: dibujarCamaras }
+  };
+  var ajustesZoom = document.getElementById('ajustesZoomCapas');
+  var ajustesContraste = document.getElementById('ajustesCapas');
+  var contrasteCapas = {
+    sombra: ['sombraOp', 0.6], muniEsp: ['muniOp', 1], concGal: ['concOp', 1], parro: ['parroOp', 1],
+    comarcas: ['comOp', 1], paisaxe: ['paisaxeOp', 1], grandesAreas: ['grandesAreasOp', 1],
+    kms: ['kmsOp', 1], radarCatalogo: ['radarCatalogoOp', 1], camaras: ['camarasOp', 1]
+  };
+  Object.keys(capasZoom).forEach(function (id) {
+    var capa = capasZoom[id], maximo = capa.maximo === undefined ? 19 : capa.maximo;
+    var etiqueta = document.createElement('label'), selector = document.createElement('select');
+    etiqueta.textContent = capa.nombre;
+    for (var z = 0; z <= maximo; z++) selector.add(new Option(String(z), String(z)));
+    try {
+      var guardado = localStorage.getItem('zoomCapa_' + id), valor = Number(guardado);
+      if (guardado !== null && Number.isInteger(valor) && valor >= 0 && valor <= maximo) capa.minimo = valor;
+    } catch (err) {}
+    selector.value = String(capa.minimo);
+    selector.addEventListener('change', function () {
+      capa.minimo = Number(selector.value);
+      try { localStorage.setItem('zoomCapa_' + id, selector.value); } catch (err) {}
+      capa.actualizar();
+    });
+    etiqueta.appendChild(selector);
+    ajustesZoom.appendChild(etiqueta);
+    var ajuste = contrasteCapas[id];
+    crearBarraCapa(capa.nombre, ajuste[0], ajuste[1]);
+  });
+  function crearBarraCapa(texto, id, valor) {
+    var fila = document.createElement('label'), nombre = document.createElement('span'), barra = document.createElement('input');
+    fila.className = 'reg';
+    nombre.textContent = texto;
+    barra.id = id; barra.type = 'range'; barra.min = '0'; barra.max = '1'; barra.step = '0.05';
+    barra.value = String(valor);
+    fila.append(nombre, barra);
+    ajustesContraste.appendChild(fila);
+    return barra;
+  }
+  function crearPaneCapa(nombre, z) {
+    var pane = mapa.createPane(nombre);
+    pane.style.zIndex = z;
+    return pane;
+  }
+  var panesRotulos = {};
+  function crearPaneRotulos(id, orden) {
+    var nombre = id + 'Rotulos';
+    panesRotulos[id] = crearPaneCapa(nombre, orden);
+    panesRotulos[id].style.pointerEvents = 'none';
+    return nombre;
+  }
+  function posicionRotulo(capa, vista) {
+    var anillos = capa.getLatLngs();
+    var poligonos = Array.isArray(anillos[0] && anillos[0][0]) ? anillos : [anillos];
+    var limite = capa.getBounds(), mejor = null, ancho = 0;
+    poligonos.forEach(function (poligono) {
+      if (!poligono[0] || !poligono[0].length) return;
+      var bounds = L.latLngBounds(poligono[0]);
+      var sur = bounds.getSouth(), norte = bounds.getNorth();
+      if (vista) { sur = Math.max(sur, vista.getSouth()); norte = Math.min(norte, vista.getNorth()); }
+      if (sur >= norte) return;
+      [0.5, 0.33, 0.67].forEach(function (fraccion) {
+        var lat = sur + (norte - sur) * fraccion;
+        var cortes = [];
+        poligono.forEach(function (anillo) {
+          for (var i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
+            var a = anillo[j], b = anillo[i];
+            if ((a.lat > lat) !== (b.lat > lat)) cortes.push(a.lng + (b.lng - a.lng) * (lat - a.lat) / (b.lat - a.lat));
+          }
+        });
+        cortes.sort(function (a, b) { return a - b; });
+        for (var k = 0; k + 1 < cortes.length; k += 2) {
+          var oeste = vista ? Math.max(cortes[k], vista.getWest()) : cortes[k];
+          var este = vista ? Math.min(cortes[k + 1], vista.getEast()) : cortes[k + 1];
+          if (este - oeste <= ancho) continue;
+          ancho = este - oeste;
+          mejor = [lat, (oeste + este) / 2];
+        }
+      });
+    });
+    return mejor || (!vista && limite.isValid() ? limite.getCenter() : null);
+  }
+  function rotularArea(capa, nombre, pane, clase, grupo) {
+    if (!nombre || !capa.getLatLngs) return;
+    var punto = posicionRotulo(capa);
+    if (!punto) return;
+    L.tooltip({ pane: pane, permanent: true, direction: 'center', className: clase, opacity: 1 })
+      .setLatLng(punto).setContent(ctr(nombre)).addTo(grupo);
+  }
+  function zoomPermiteCapa(id) {
+    var z = mapa.getZoom(), capa = capasZoom[id];
+    return z >= capa.minimo && (capa.maximo === undefined || z <= capa.maximo);
+  }
 
   var atrIGN = '© Instituto Geográfico Nacional de España (IGN)';
   var bases = {
@@ -437,18 +653,23 @@ if (typeof L !== 'undefined') (function () {
 
   var sombra = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',
     { maxZoom: 19, maxNativeZoom: 16, opacity: 0.6, attribution: 'Relieve © Esri' });
-  var sombraOn = false;
-  try { sombraOn = localStorage.getItem('sombra') === '1'; } catch (err) {}
-  if (sombraOn) sombra.addTo(mapa);
-  document.getElementById('sombra').checked = sombraOn;
+  var sombraControl = document.getElementById('sombra');
+  try { sombraControl.checked = localStorage.getItem('sombra') === '1'; } catch (err) {}
+  function actualizarSombra() {
+    if (sombraControl.checked && zoomPermiteCapa('sombra')) {
+      if (!mapa.hasLayer(sombra)) sombra.addTo(mapa).bringToFront();
+    } else if (mapa.hasLayer(sombra)) mapa.removeLayer(sombra);
+  }
+  mapa.on('moveend', actualizarSombra);
+  actualizarSombra();
 
 
   // Parroquias de Galicia (IDEG, Xunta de Galicia): se piden los polígonos y se dibujan aquí.
   var PARRO_URL = 'https://ideg.xunta.gal/servizos/rest/services/LimitesAdministrativos/LimitesAdministrativos/MapServer';
   var GAL_BOUNDS = L.latLngBounds([[41.78, -9.35], [43.85, -6.70]]);
-  var PARRO_ZOOM = 11;
   var parroPane = mapa.createPane('parroPane');
   parroPane.style.zIndex = 450;
+  var parroRotulos = crearPaneRotulos('parro', 591);
   var parroGrupo = L.layerGroup().addTo(mapa);
   var parroCarga = null, parroToken = 0;
 
@@ -467,10 +688,9 @@ if (typeof L !== 'undefined') (function () {
         var nombre = (f.properties && f.properties.PARROQUIA) || '';
         if (!nombre) return;
         if (etiquetar) {
-          L.circleMarker(l.getBounds().getCenter(), { radius: 0, opacity: 0, fillOpacity: 0, interactive: false, pane: 'parroPane' })
-            .bindTooltip(ctr(nombre), { permanent: true, direction: 'center', className: clase }).addTo(parroGrupo);
+          rotularArea(l, nombre, parroRotulos, clase, parroGrupo);
         } else {
-          l.bindTooltip(ctr(nombre), { sticky: true });
+          l.bindTooltip(ctr(nombre), { pane: parroRotulos, sticky: true });
         }
       }
     }).addTo(parroGrupo);
@@ -496,7 +716,7 @@ if (typeof L !== 'undefined') (function () {
   async function cargarParroquias() {
     if (!mapa.hasLayer(parroGrupo)) return;
     var z = mapa.getZoom(), vista = mapa.getBounds();
-    if (z < PARRO_ZOOM || !vista.intersects(GAL_BOUNDS)) { parroGrupo.clearLayers(); parroCarga = null; return; }
+    if (!zoomPermiteCapa('parro') || !vista.intersects(GAL_BOUNDS)) { parroToken++; parroGrupo.clearLayers(); parroCarga = null; return; }
     if (parroCarga && parroCarga.zoom === z && parroCarga.bounds.contains(vista)) return;
     var token = ++parroToken;
     var area = vista.pad(0.25), sw = area.getSouthWest(), ne = area.getNorthEast();
@@ -520,10 +740,22 @@ if (typeof L !== 'undefined') (function () {
   var CONC_ZOOM = 12;               // desde aquí se piden los concellos con todo el detalle; por debajo, todos a la vez
   var concPane = mapa.createPane('concPane');
   concPane.style.zIndex = 455;
+  var concRotulos = crearPaneRotulos('concGal', 595);
   var concGrupo = L.layerGroup().addTo(mapa);
   var concCarga = null, concToken = 0, concLinea = null;
   var concGrupoTodos = L.layerGroup().addTo(mapa), concTodosCapa = null, concTodosEstado = '';
   var rendConc = L.canvas({ pane: 'concPane', padding: 0.3 });     // dibujo rápido para muchas líneas
+  function dibujarConcellos(feats, peso) {
+    var etiquetas = L.layerGroup();
+    var limites = L.geoJSON({ type: 'FeatureCollection', features: feats }, {
+      pane: 'concPane', renderer: rendConc, interactive: false,
+      style: { color: '#0b5d2a', weight: peso, opacity: 1, fill: false, lineJoin: 'round' },
+      onEachFeature: function (f, capa) {
+        rotularArea(capa, (f.properties || {}).CONCELLO, concRotulos, 'comarca-etq concello-etq', etiquetas);
+      }
+    });
+    return { limites: limites, grupo: L.layerGroup([limites, etiquetas]) };
+  }
 
   // Todos los concellos de Galicia en una sola petición (simplificados), para verlos todos juntos
   async function traerTodosConcellos() {
@@ -531,7 +763,7 @@ if (typeof L !== 'undefined') (function () {
     for (var i = 0; i < capas.length; i++) {
       try {
         var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 45000);
-        var r = await fetch(PARRO_URL + '/' + capas[i] + '/query?f=geojson&where=1%3D1&outFields=OBJECTID&returnGeometry=true&outSR=4326&geometryPrecision=5&maxAllowableOffset=0.0012&resultRecordCount=1000', { signal: ctl.signal });
+        var r = await fetch(PARRO_URL + '/' + capas[i] + '/query?f=geojson&where=1%3D1&outFields=CONCELLO&returnGeometry=true&outSR=4326&geometryPrecision=5&maxAllowableOffset=0.0012&resultRecordCount=1000', { signal: ctl.signal });
         clearTimeout(to);
         if (!r.ok) continue;
         var d = await r.json();
@@ -542,8 +774,8 @@ if (typeof L !== 'undefined') (function () {
   }
   async function vistaGeneralConcellos() {
     if (!mapa.hasLayer(concGrupoTodos)) return;
-    var z = mapa.getZoom(), mostrar = mapa.getBounds().intersects(GAL_BOUNDS) && z >= 7 && z < CONC_ZOOM;
-    if (!mostrar) { if (concTodosCapa && concGrupoTodos.hasLayer(concTodosCapa)) concGrupoTodos.removeLayer(concTodosCapa); return; }
+    var mostrar = mapa.getBounds().intersects(GAL_BOUNDS) && zoomPermiteCapa('concGal') && mapa.getZoom() < CONC_ZOOM;
+    if (!mostrar) { if (concTodosCapa) concGrupoTodos.removeLayer(concTodosCapa.grupo); return; }
     if (!concTodosCapa) {
       if (concTodosEstado === 'cargando') return;
       concTodosEstado = 'cargando';
@@ -551,19 +783,18 @@ if (typeof L !== 'undefined') (function () {
       var fs = await traerTodosConcellos();
       concTodosEstado = '';
       if (!fs) { document.getElementById('lugar').innerHTML = '<span class="aviso">No se pudieron cargar todos los concellos de Galicia</span>'; return; }
-      concTodosCapa = L.geoJSON({ type: 'FeatureCollection', features: fs }, { pane: 'concPane', renderer: rendConc, interactive: false,
-        style: { color: '#0b5d2a', weight: 3, opacity: 1, fill: false, lineJoin: 'round' } });
+      concTodosCapa = dibujarConcellos(fs, 3);
       estiloMunis();
       document.getElementById('lugar').textContent = '';
     }
-    if (mapa.getZoom() < CONC_ZOOM && mapa.hasLayer(concGrupoTodos) && !concGrupoTodos.hasLayer(concTodosCapa)) concTodosCapa.addTo(concGrupoTodos);
+    if (mapa.getZoom() < CONC_ZOOM && zoomPermiteCapa('concGal') && mapa.getBounds().intersects(GAL_BOUNDS) && mapa.hasLayer(concGrupoTodos) && !concGrupoTodos.hasLayer(concTodosCapa.grupo)) concTodosCapa.grupo.addTo(concGrupoTodos);
   }
 
   async function cargarConcellos() {
     vistaGeneralConcellos();
     if (!mapa.hasLayer(concGrupo)) return;
     var z = mapa.getZoom(), vista = mapa.getBounds();
-    if (z < CONC_ZOOM || !vista.intersects(GAL_BOUNDS)) { concGrupo.clearLayers(); concCarga = null; return; }
+    if (!zoomPermiteCapa('concGal') || z < CONC_ZOOM || !vista.intersects(GAL_BOUNDS)) { concToken++; concGrupo.clearLayers(); concCarga = null; return; }
     if (concCarga && concCarga.zoom === z && concCarga.bounds.contains(vista)) return;
     var token = ++concToken;
     var area = vista.pad(0.25), sw = area.getSouthWest(), ne = area.getNorthEast();
@@ -573,113 +804,366 @@ if (typeof L !== 'undefined') (function () {
     var feats = null, motivo = '';
     var capas = [12, 16, 13, 14];                  // la capa 12 es la más detallada; las otras son de respaldo
     for (var i = 0; i < capas.length && feats === null; i++) {
-      try { feats = await pedirPoligonos(capas[i], 'OBJECTID', bbox, offset); }
+      try { feats = await pedirPoligonos(capas[i], 'CONCELLO', bbox, offset); }
       catch (err) { motivo = (err && err.message) || 'error'; feats = null; }
     }
-    if (token !== concToken) return;
+    if (token !== concToken || !mapa.hasLayer(concGrupo)) return;
     if (feats === null) {
       document.getElementById('lugar').innerHTML = '<span class="aviso">No se pudieron cargar los concellos (' + motivo + ')</span>';
       return;
     }
     concGrupo.clearLayers();
-    concLinea = L.geoJSON({ type: 'FeatureCollection', features: feats }, { pane: 'concPane', renderer: rendConc, interactive: false,
-      style: { color: '#0b5d2a', weight: 3.5, opacity: 1, fill: false, lineJoin: 'round' } }).addTo(concGrupo);
+    var dibujo = dibujarConcellos(feats, 3.5);
+    concLinea = dibujo.limites;
+    dibujo.grupo.addTo(concGrupo);
     estiloMunis();
     concCarga = { zoom: z, bounds: area };
   }
   mapa.on('moveend', cargarConcellos);
 
   // Límites municipales (IGN, vectores): se dibujan aquí para poder cambiar su grosor y apagarlos
-  var MUNI_ZOOM = 11;
   var muniPane = mapa.createPane('muniPane');
   muniPane.style.zIndex = 440;
   var rendMuni = L.canvas({ pane: 'muniPane', padding: 0.3 });
   var muniGrupo = L.layerGroup().addTo(mapa), muniCarga = null, muniToken = 0, muniCasing = null, muniLinea = null;
 
+  var grosores = [0.4, 0.4, 0.5];
+  [['muniCon', 'Municipios'], ['concCon', 'Concellos'], ['comCon', 'Comarcas']].forEach(function (ajuste, i) {
+    var id = ajuste[0], barra = crearBarraCapa('Grosor · ' + ajuste[1], id, grosores[i]);
+    try {
+      var anterior = localStorage.getItem('reg_' + id);
+      if (anterior !== null && Number(anterior) >= 0 && Number(anterior) <= 1) { barra.value = anterior; grosores[i] = Number(barra.value); }
+    } catch (err) {}
+    barra.addEventListener('input', function () {
+      grosores[i] = Number(barra.value);
+      estiloMunis();
+      try { localStorage.setItem('reg_' + id, barra.value); } catch (err) {}
+    });
+  });
   function estiloMunis() {
-    var t = parseFloat(document.getElementById('munisCon').value), w = 1 + 4.5 * t;
-    if (muniCasing) muniCasing.setStyle({ weight: w + 3, opacity: 0.35 + 0.4 * t });
-    if (concLinea) concLinea.setStyle({ weight: 2 + 3 * t });
-    if (concTodosCapa) concTodosCapa.setStyle({ weight: 1.5 + 2.5 * t });
-    if (muniLinea) muniLinea.setStyle({ weight: w, opacity: 0.55 + 0.45 * t, color: t > 0.5 ? '#000000' : '#222222' });
+    var t = grosores[0], w = 2 + 5 * t, c = grosores[1], k = grosores[2];
+    if (muniCasing) muniCasing.setStyle({ weight: w + 3, opacity: 0.95 });
+    if (muniLinea) muniLinea.setStyle({ weight: w, opacity: 1, color: '#10243a' });
+    if (concLinea) concLinea.setStyle({ weight: 2 + 3 * c });
+    if (concTodosCapa) concTodosCapa.limites.setStyle({ weight: 1.5 + 2.5 * c });
+    if (comLineas) comLineas.setStyle({ weight: 1.5 + 3.5 * k });
   }
 
-  var muniIntentos = 0, muniTimer = null, munisWms = null;
-  async function traerLimites(host, bbox) {
-    var out = [];
-    for (var pag = 0; pag < 8; pag++) {                    // hasta 8.000 líneas por vista
-      var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 8000);
-      var r = await fetch(host + '/collections/administrativeboundary/items?f=json&limit=1000&offset=' + (pag * 1000) + '&bbox=' + bbox, { signal: ctl.signal });
-      clearTimeout(to);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      var d = await r.json(), fs = d.features || [];
-      out = out.concat(fs);
-      if (fs.length < 1000) break;
-    }
-    return out;
-  }
-  // Último recurso, válido en toda España: límites de los municipios (nivel 8) de OpenStreetMap
-  async function traerLimitesOSM(area) {
-    var q = '[out:json][timeout:25];relation["boundary"="administrative"]["admin_level"="8"](' + area.getSouth().toFixed(5) + ',' + area.getWest().toFixed(5) + ',' + area.getNorth().toFixed(5) + ',' + area.getEast().toFixed(5) + ');out geom;';
-    var d = await consultarOverpass(q, 25000);
-    if (!d) throw new Error('Overpass');
-    var feats = [];
-    d.elements.forEach(function (rel) {
-      (rel.members || []).forEach(function (m) {
-        if (m.type === 'way' && m.geometry && m.geometry.length > 1) {
-          feats.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: m.geometry.map(function (p) { return [p.lon, p.lat]; }) } });
-        }
-      });
-    });
-    return feats;
-  }
-  async function cargarMunisVector() {
-    if (!mapa.hasLayer(muniGrupo)) return;
-    var vista = mapa.getBounds();
-    if (mapa.getZoom() < MUNI_ZOOM) { muniGrupo.clearLayers(); muniCasing = muniLinea = null; muniCarga = null; return; }
-    if (muniCarga && muniCarga.contains(vista)) return;
-    var token = ++muniToken, area = vista.pad(0.15);
-    var bbox = [area.getWest(), area.getSouth(), area.getEast(), area.getNorth()].map(function (n) { return n.toFixed(5); }).join(',');
-    var feats = null, fuentes = ['https://api-features.ign.es'];
-    if (location.protocol !== 'file:') fuentes.push('/ign');              // el propio servidor de la app, sin bloqueos del navegador
-    fuentes.push('https://api-features.idee.es');
-    for (var h = 0; h < fuentes.length && feats === null; h++) {
-      try { var f0 = await traerLimites(fuentes[h], bbox); if (f0.length) feats = f0; } catch (err) { feats = null; }
-      if (token !== muniToken) return;
-    }
-    if (feats === null && mapa.getZoom() >= 12) {                          // último recurso: OpenStreetMap
-      try { var fo = await traerLimitesOSM(area); if (fo.length) feats = fo; } catch (err) { feats = null; }
-      if (token !== muniToken) return;
-    }
-    if (feats === null) {                                        // sin datos: se reintenta solo y, mientras, se usa la imagen del IGN
-      if (!munisWms) munisWms = L.tileLayer.wms('https://www.ign.es/wms-inspire/unidades-administrativas', { layers: 'AU.AdministrativeBoundary', format: 'image/png', transparent: true, version: '1.3.0', attribution: 'Límites © Instituto Geográfico Nacional de España (IGN)' });
-      if (!muniGrupo.hasLayer(munisWms)) munisWms.addTo(muniGrupo);
-      if (muniIntentos < 4) {
-        muniIntentos++; clearTimeout(muniTimer);
-        muniTimer = setTimeout(function () { muniCarga = null; cargarMunisVector(); }, 2500);
-      } else {
-        document.getElementById('lugar').innerHTML = '<span class="aviso">No se pudieron cargar los límites municipales; se muestra la imagen del IGN</span>';
+  var muniPeticion = null, muniZoom = null, muniMsg = document.getElementById('muniMsg');
+  var muniRotulos = crearPaneRotulos('muniEsp', 590), muniNombres = L.layerGroup();
+  var espanaLimites = L.latLngBounds([[27, -19.5], [44.5, 5]]);
+  var munisWms = L.tileLayer.wms('https://www.ign.es/wms-inspire/unidades-administrativas', {
+    pane: 'muniPane', bounds: espanaLimites, layers: 'AU.AdministrativeBoundary', format: 'image/png',
+    transparent: true, version: '1.3.0', className: 'municipios-wms', attribution: 'Límites © Instituto Geográfico Nacional de España (IGN)'
+  });
+  var nombresMunisWms = L.tileLayer.wms('https://www.ign.es/wms-inspire/unidades-administrativas', {
+    pane: muniRotulos, bounds: espanaLimites, layers: 'AU.AdministrativeUnit', styles: 'UnidadesAdministrativas',
+    format: 'image/png', transparent: true, version: '1.3.0', attribution: 'Nombres municipales © Instituto Geográfico Nacional de España (IGN)'
+  });
+  var peticionNombresMunis = null;
+  munisWms.on('tileerror', function () { muniMsg.textContent = 'El servicio de mapas del IGN no responde.'; });
+  munisWms.on('tileload', function () { muniMsg.textContent = ''; });
+  async function traerMunis(host, bbox, coleccion) {
+    var unidades = coleccion === 'administrativeunit';
+    var out = [], offset = 0, limite = unidades ? 50 : 250, paginas = unidades ? 3 : 16;
+    var ctl = new AbortController(), timeout = setTimeout(function () { ctl.abort(); }, 10000);
+    try {
+      for (var pag = 0; pag < paginas; pag++) {
+        var url = host + '/collections/' + coleccion + '/items?f=json&limit=' + limite + '&offset=' + offset + '&nationallevelname=Municipio&bbox=' + bbox;
+        var r = await fetch(url, { signal: ctl.signal });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        var datos = await r.json();
+        if (datos.type !== 'FeatureCollection' || !Array.isArray(datos.features)) throw new Error('Respuesta del IGN no válida');
+        out = out.concat(datos.features);
+        offset += datos.features.length;
+        var quedan = (datos.links || []).some(function (enlace) { return enlace.rel === 'next'; });
+        if (!datos.features.length || (!quedan && datos.features.length < limite)) return out;
+        if (typeof datos.numberMatched === 'number' && offset >= datos.numberMatched) return out;
       }
+      if (unidades) return out;
+      throw new Error('Demasiados límites para esta vista');
+    } catch (err) {
+      if (unidades && out.length) return out;
+      throw err;
+    } finally { clearTimeout(timeout); }
+  }
+  async function cargarNombresMunis() {
+    var vista = mapa.getBounds(), zoom = mapa.getZoom();
+    if (!mapa.hasLayer(muniGrupo) || !zoomPermiteCapa('muniEsp') || !vista.intersects(espanaLimites)) {
+      peticionNombresMunis = null;
+      muniNombres.clearLayers();
+      mapa.removeLayer(muniNombres);
+      mapa.removeLayer(nombresMunisWms);
       return;
     }
-    muniIntentos = 0;
-    if (munisWms && muniGrupo.hasLayer(munisWms)) muniGrupo.removeLayer(munisWms);
-    var lineas = feats.filter(function (f) {                       // sin la línea de costa
-      return !/mar[ií]tim/i.test(String((f.properties || {}).type_boundary || ''));
+    var anterior = peticionNombresMunis;
+    if (anterior && anterior.zoom === zoom && anterior.area.contains(vista) && Date.now() < anterior.hasta) {
+      if (anterior.municipios) pintarNombresMunis(anterior.municipios, vista, zoom);
+      return;
+    }
+    var area = vista.pad(0.15), peticion = { area: area, zoom: zoom, hasta: Date.now() + 30000 };
+    peticionNombresMunis = peticion;
+    var bbox = [area.getWest(), area.getSouth(), area.getEast(), area.getNorth()].join(',');
+    var fuentes = ['https://api-features.ign.es'];
+    if (usarProxy) fuentes.push('/ign');
+    if (!mapa.hasLayer(nombresMunisWms)) nombresMunisWms.addTo(mapa);
+    muniNombres.clearLayers();
+    for (var i = 0; i < fuentes.length; i++) {
+      try {
+        var municipios = await traerMunis(fuentes[i], bbox, 'administrativeunit');
+        if (peticionNombresMunis !== peticion) return;
+        var poligonos = [];
+        L.geoJSON(municipios, { onEachFeature: function (f, capa) {
+          var p = f.properties || {};
+          if (p.nationallevelname === 'Municipio' && p.nameunit && capa.getLatLngs) {
+            poligonos.push({ capa: capa, nombre: p.nameunit, id: p.nationalcode || f.id });
+          }
+        } });
+        if (poligonos.length) {
+          peticion.municipios = poligonos;
+          peticion.hasta = Infinity;
+          pintarNombresMunis(poligonos, mapa.getBounds(), zoom);
+          return;
+        }
+      } catch (err) { if (peticionNombresMunis !== peticion) return; }
+    }
+  }
+  function pintarNombresMunis(municipios, vista, zoom) {
+    var celdas = new Set(), nombres = new Set();
+    muniNombres.clearLayers();
+    municipios.forEach(function (m) {
+      if ((m.id && nombres.has(m.id)) || !vista.intersects(m.capa.getBounds())) return;
+      var punto = posicionRotulo(m.capa, vista);
+      if (!punto) return;
+      var px = mapa.project(punto, zoom), celda = Math.floor(px.x / 90) + ':' + Math.floor(px.y / 32);
+      if (celdas.has(celda)) return;
+      celdas.add(celda);
+      if (m.id) nombres.add(m.id);
+      L.tooltip({ pane: muniRotulos, permanent: true, direction: 'center', className: 'comarca-etq municipio-etq', opacity: 1 })
+        .setLatLng(punto).setContent(ctr(m.nombre)).addTo(muniNombres);
     });
+    if (celdas.size) {
+      if (!mapa.hasLayer(muniNombres)) muniNombres.addTo(mapa);
+      mapa.removeLayer(nombresMunisWms);
+    } else if (!mapa.hasLayer(nombresMunisWms)) nombresMunisWms.addTo(mapa);
+  }
+  async function cargarMunisVector() {
+    cargarNombresMunis();
+    var vista = mapa.getBounds(), zoom = mapa.getZoom();
+    if (!mapa.hasLayer(muniGrupo) || !zoomPermiteCapa('muniEsp') || !vista.intersects(espanaLimites)) {
+      muniToken++; muniGrupo.clearLayers(); muniCasing = muniLinea = null; muniCarga = muniPeticion = null;
+      muniMsg.textContent = '';
+      return;
+    }
+    if (muniCarga && muniZoom === zoom && muniCarga.contains(vista)) return;
+    if (!muniGrupo.hasLayer(munisWms)) munisWms.addTo(muniGrupo);
+    if (muniCasing) muniGrupo.removeLayer(muniCasing);
+    if (muniLinea) muniGrupo.removeLayer(muniLinea);
     muniCasing = muniLinea = null;
-    muniGrupo.clearLayers();
+    muniCarga = null;
+    if (muniPeticion && muniPeticion.zoom === zoom && muniPeticion.area.contains(vista) && Date.now() < muniPeticion.hasta) return;
+    var token = ++muniToken, area = vista.pad(0.15);
+    muniPeticion = { area: area, zoom: zoom, hasta: Date.now() + 30000 };
+    var bbox = [area.getWest(), area.getSouth(), area.getEast(), area.getNorth()].map(function (n) { return n.toFixed(5); }).join(',');
+    var feats = null, fuentes = ['https://api-features.ign.es'];
+    if (usarProxy) fuentes.push('/ign');
+    for (var h = 0; h < fuentes.length && feats === null; h++) {
+      try { feats = await traerMunis(fuentes[h], bbox, 'administrativeboundary'); } catch (err) {}
+      if (token !== muniToken) return;
+    }
+    if (!feats) return;
+    var lineas = feats.filter(function (f) {
+      var p = f.properties || {};
+      return f.geometry && /^(Multi)?LineString$/.test(f.geometry.type) && p.nationallevelname === 'Municipio' && !/mar[ií]tim|litoral/i.test(p.type_boundary || '');
+    });
+    if (!lineas.length) return;
     var gj = { type: 'FeatureCollection', features: lineas };
     muniCasing = L.geoJSON(gj, { pane: 'muniPane', renderer: rendMuni, interactive: false, style: { color: '#ffffff', fill: false, lineJoin: 'round' } }).addTo(muniGrupo);
     muniLinea = L.geoJSON(gj, { pane: 'muniPane', renderer: rendMuni, interactive: false, style: { color: '#222222', fill: false, lineJoin: 'round' } }).addTo(muniGrupo);
     estiloMunis();
+    muniGrupo.removeLayer(munisWms);
+    muniMsg.textContent = '';
     muniCarga = area;
+    muniZoom = zoom;
   }
   mapa.on('moveend', cargarMunisVector);
 
+  // Comarcas de Galicia (Xunta): las 53 de una sola vez, con su nombre
+  var comPane = mapa.createPane('comPane');
+  comPane.style.zIndex = 435;
+  var comRotulos = crearPaneRotulos('comarcas', 592);
+  var rendCom = L.canvas({ pane: 'comPane', padding: 0.3 });
+  var comGrupo = L.layerGroup(), comLineas = null, comEtiq = null, comCargando = false;
+  async function traerComarcas() {
+    var capas = [9, 10];                                       // la 9 es la más detallada; la 10, el respaldo
+    for (var i = 0; i < capas.length; i++) {
+      try {
+        var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 40000);
+        var r = await fetch(PARRO_URL + '/' + capas[i] + '/query?f=geojson&where=1%3D1&outFields=COMARCA&returnGeometry=true&outSR=4326&geometryPrecision=5&maxAllowableOffset=0.0008&resultRecordCount=1000', { signal: ctl.signal });
+        clearTimeout(to);
+        if (!r.ok) continue;
+        var d = await r.json();
+        if (d && d.features && d.features.length >= 40) return d.features;      // Galicia tiene 53 comarcas
+      } catch (err) {}
+    }
+    return null;
+  }
+  async function vistaComarcas() {
+    if (!mapa.hasLayer(comGrupo)) return;
+    if (!zoomPermiteCapa('comarcas') || !mapa.getBounds().intersects(GAL_BOUNDS)) { comGrupo.clearLayers(); return; }
+    if (!comLineas) {
+      if (comCargando) return;
+      comCargando = true;
+      document.getElementById('lugar').textContent = 'Cargando las comarcas de Galicia…';
+      var fs = await traerComarcas();
+      comCargando = false;
+      if (!fs) { document.getElementById('lugar').innerHTML = '<span class="aviso">No se pudieron cargar las comarcas de Galicia</span>'; return; }
+      document.getElementById('lugar').textContent = '';
+      comEtiq = L.layerGroup();
+      comLineas = L.geoJSON({ type: 'FeatureCollection', features: fs }, {
+        pane: 'comPane', renderer: rendCom, interactive: false, style: { color: '#6d28d9', weight: 3, opacity: 1, fill: false, lineJoin: 'round' },
+        onEachFeature: function (f, l) {
+          rotularArea(l, (f.properties || {}).COMARCA, comRotulos, 'comarca-etq', comEtiq);
+        }
+      });
+      estiloMunis();
+    }
+    if (!mapa.hasLayer(comGrupo) || !zoomPermiteCapa('comarcas') || !mapa.getBounds().intersects(GAL_BOUNDS)) return;
+    if (!comGrupo.hasLayer(comLineas)) comLineas.addTo(comGrupo);
+    if (!comGrupo.hasLayer(comEtiq)) comEtiq.addTo(comGrupo);
+  }
+  mapa.on('moveend', vistaComarcas);
+  document.getElementById('comarcas').addEventListener('change', function (e) {
+    try { localStorage.setItem('comarcas', e.target.checked ? '1' : '0'); } catch (err) {}
+    if (e.target.checked) { comGrupo.addTo(mapa); vistaComarcas(); } else { mapa.removeLayer(comGrupo); }
+  });
 
-  // Radares propios: se leen de un archivo del usuario (GPX, KML, CSV o GeoJSON) y se guardan en este equipo
-  var misRadares = L.layerGroup().addTo(mapa);
+  var PAISAXE_URL = 'https://ideg.xunta.gal/servizos/rest/services/Ordenacion/Paisaxe/MapServer/';
+  var ATR_PAISAXE = 'Paisaxe © <a href="https://abertos.xunta.gal/es/catalogo/territorio-vivienda-transporte/-/dataset/0058/grandes-areas-comarcas-paisajisticas-galicia">IET · Xunta de Galicia</a> (CC BY-SA 4.0)';
+  function crearCapaPaisaxistica(id, servicio, campo, orden, estilo, clase, zoomDetalle) {
+    var control = document.getElementById(id), msg = document.getElementById(id + 'Msg');
+    var nombrePane = id + 'Pane', pane = crearPaneCapa(nombrePane, orden);
+    var rotulos = crearPaneRotulos(id, orden + 155);
+    var detalle = { precision: 5, offset: '0.0002' };
+    var vistaGeneral = zoomDetalle ? { precision: 4, offset: '0.0015' } : detalle;
+    var capaActiva = null;
+    var claveCache = 'paisaxe-vista-general-v1-' + servicio;
+    var renderer = L.canvas({ pane: nombrePane, padding: 0.3 });
+    function visible() {
+      return control.checked && zoomPermiteCapa(id) && mapa.getBounds().intersects(GAL_BOUNDS);
+    }
+    function datosValidos(datos) {
+      return datos && datos.type === 'FeatureCollection' && Array.isArray(datos.features) && datos.features.length > 0;
+    }
+    function prepararDibujo(datos) {
+      var etiquetas = L.layerGroup();
+      var lineas = L.geoJSON(datos, {
+        pane: nombrePane, renderer: renderer, interactive: false, attribution: ATR_PAISAXE, style: estilo,
+        onEachFeature: function (f, capa) {
+          rotularArea(capa, (f.properties || {})[campo], rotulos, 'comarca-etq ' + clase, etiquetas);
+        }
+      });
+      return L.layerGroup([lineas, etiquetas]);
+    }
+    async function descargar(nivel) {
+      var guardar = zoomDetalle && nivel === vistaGeneral;
+      var copia;
+      if (guardar) {
+        try { copia = JSON.parse(localStorage.getItem(claveCache)); } catch (err) {}
+        if (copia && datosValidos(copia.datos) && Date.now() - copia.fecha < 86400000) return prepararDibujo(copia.datos);
+      }
+      var ctl = new AbortController(), timeout = setTimeout(function () { ctl.abort(); }, 20000);
+      try {
+        var consulta = servicio + '/query?f=geojson&where=1%3D1&outFields=' + campo + '&returnGeometry=true&outSR=4326' +
+          '&geometryPrecision=' + nivel.precision + '&maxAllowableOffset=' + nivel.offset;
+        var r = await fetch(PAISAXE_URL + consulta, { signal: ctl.signal });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        var datos = await r.json();
+        if (!datosValidos(datos)) throw new Error('Capa vacía');
+        var dibujo = prepararDibujo(datos);
+        if (guardar) {
+          try {
+            var texto = JSON.stringify({ fecha: Date.now(), datos: datos });
+            if (texto.length <= 500000) localStorage.setItem(claveCache, texto);
+          } catch (err) {}
+        }
+        return dibujo;
+      } catch (err) {
+        if (copia && datosValidos(copia.datos)) return prepararDibujo(copia.datos);
+        throw err;
+      } finally { clearTimeout(timeout); }
+    }
+    function cargar(nivel) {
+      if (nivel.dibujo || nivel.peticion || Date.now() < (nivel.reintentar || 0)) return;
+      nivel.peticion = descargar(nivel).then(function (dibujo) {
+        nivel.dibujo = dibujo;
+      }).catch(function () {
+        nivel.reintentar = Date.now() + 15000;
+      }).finally(function () {
+        nivel.peticion = null;
+        actualizar();
+      });
+    }
+    function actualizar() {
+      var mostrar = visible();
+      var conDetalle = mostrar && zoomDetalle && mapa.getZoom() >= zoomDetalle;
+      var dibujo = mostrar && (conDetalle && detalle.dibujo || vistaGeneral.dibujo);
+      if (capaActiva !== dibujo) {
+        if (capaActiva) mapa.removeLayer(capaActiva);
+        capaActiva = dibujo;
+        if (dibujo) dibujo.addTo(mapa);
+      }
+      if (!mostrar) { msg.textContent = ''; return; }
+      cargar(vistaGeneral);
+      if (conDetalle && vistaGeneral.dibujo) cargar(detalle);
+      msg.textContent = dibujo ? '' : (vistaGeneral.peticion ? 'Cargando…' : 'No se pudo cargar la capa.');
+    }
+    try { control.checked = localStorage.getItem(id) === '1'; } catch (err) {}
+    control.addEventListener('change', function () {
+      try { localStorage.setItem(id, control.checked ? '1' : '0'); } catch (err) {}
+      if (control.checked) vistaGeneral.reintentar = detalle.reintentar = 0;
+      actualizar();
+    });
+    mapa.on('moveend', actualizar);
+    return { pane: pane, actualizar: actualizar };
+  }
+  var paisaxe = crearCapaPaisaxistica('paisaxe', 4, 'COMARCA', 437,
+    { color: '#0f766e', weight: 3, dashArray: '8 5', fill: false, lineJoin: 'round' }, 'paisaxe-etq');
+  var grandesAreas = crearCapaPaisaxistica('grandesAreas', 2, 'GRANAREA', 438,
+    { color: '#9a3412', weight: 3, fill: false, lineJoin: 'round' }, 'grandes-areas-etq', 12);
+  function vistaPaisaxe() { paisaxe.actualizar(); }
+  function vistaGrandesAreas() { grandesAreas.actualizar(); }
+
+
+  // El script local puede abrirse también desde file:, donde fetch bloquea los archivos vecinos.
+  var peticionCatalogos = null;
+  function cargarCatalogosLocales() {
+    if (!peticionCatalogos) {
+      peticionCatalogos = new Promise(function (resolve, reject) {
+        var script = document.createElement('script');
+        script.src = './catalogos-mapa.js';
+        script.onload = function () {
+          script.remove();
+          if (window.catalogosMapa) resolve(window.catalogosMapa);
+          else reject(new Error('Catálogos vacíos'));
+        };
+        script.onerror = function () { script.remove(); reject(new Error('Catálogos no disponibles')); };
+        document.head.appendChild(script);
+      }).catch(function (err) { peticionCatalogos = null; throw err; });
+    }
+    return peticionCatalogos;
+  }
+
+  // Radares propios: se leen de un archivo del usuario y se guardan en este equipo.
+  var radarCatalogoGrupo = L.layerGroup().addTo(mapa);
+  var radarPane = crearPaneCapa('radarPane', 460);
+  var radarCatalogoLienzo = L.canvas({ pane: 'radarPane' });
+  var radarCatalogoMarcadores = new Map();
+  var radaresMapa = new Map();
+  var radarCatalogoPuntos = null, radarCatalogoCargando = false;
+  var radarPropiosPuntos = [];
+  var radarCatalogoControl = document.getElementById('radarCatalogo');
+  var radarCatalogoMsg = document.getElementById('radarCatalogoMsg');
   function ctr(t) { return '<span class="contra">' + escHtml(t) + '</span>'; }
   function escHtml(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function limiteDeTexto(t) {
@@ -712,7 +1196,9 @@ if (typeof L !== 'undefined') (function () {
         var c = f.geometry && f.geometry.type === 'Point' ? f.geometry.coordinates : null;
         if (!c) return;
         var p = f.properties || {}, nom = p.name || p.nombre || p.Name || p.title || '';
-        pts.push({ lat: c[1], lon: c[0], nombre: nom, lim: limiteDeTexto(p.maxspeed || p.velocidad || p.speed || nom) });
+        var punto = { lat: c[1], lon: c[0], nombre: nom, lim: limiteDeTexto(p.maxspeed || p.velocidad || p.speed || nom) };
+        if (typeof p.category === 'string') punto.categoria = p.category;
+        pts.push(punto);
       });
       if (!pts.length) buscarPuntosJson(j, pts, 0);
     } else if (t.charAt(0) === '<') {
@@ -752,14 +1238,78 @@ if (typeof L !== 'undefined') (function () {
     }
     return pts.filter(function (p) { return isFinite(p.lat) && isFinite(p.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180; });
   }
-  function pintarMisRadares(pts) {
-    misRadares.clearLayers();
-    pts.forEach(function (p) {
-      var mk = pts.length > 1500
-        ? L.circleMarker([p.lat, p.lon], { radius: 6, color: '#fff', weight: 1.5, fillColor: '#2563eb', fillOpacity: 1 })
-        : L.marker([p.lat, p.lon], { icon: L.divIcon({ className: 'radar-icono radar-mio', html: '<span>' + (p.lim || 'R') + '</span>', iconSize: [26, 26] }) });
-      mk.bindPopup('<b>' + escHtml(p.nombre || 'Radar') + '</b>' + (p.lim ? '<br>Límite: ' + p.lim + ' km/h' : '')).addTo(misRadares);
+  function popupRadar(p) {
+    return '<b>' + escHtml(p.nombre || 'Radar') + '</b>' +
+      (p.categoria ? '<br>' + escHtml(p.categoria) : '') +
+      (p.lim ? '<br>Límite: ' + escHtml(p.lim) + ' km/h' : '');
+  }
+  function claveRadar(p) { return Number(p.lat).toFixed(5) + ',' + Number(p.lon).toFixed(5); }
+  function actualizarRadaresMapa() {
+    var puntos = new Map();
+    (radarCatalogoPuntos || []).concat(radarPropiosPuntos).forEach(function (p) {
+      var clave = claveRadar(p);
+      if (!puntos.has(clave)) puntos.set(clave, p);
     });
+    radaresMapa = puntos;
+    pintarRadarCatalogo();
+  }
+  function pintarRadarCatalogo() {
+    var visible = zoomPermiteCapa('radarCatalogo');
+    if (radaresMapa.size) {
+      var estado = radaresMapa.size.toLocaleString('es-ES') + ' puntos.';
+      if (!visible) estado += ' Acerca el mapa hasta el zoom ' + capasZoom.radarCatalogo.minimo + ' para verlos.';
+      if (radarCatalogoMsg.textContent !== estado) radarCatalogoMsg.textContent = estado;
+    }
+    if (!radarCatalogoControl.checked || !visible) {
+      radarCatalogoGrupo.clearLayers();
+      radarCatalogoMarcadores.clear();
+      return;
+    }
+    var vista = mapa.getBounds().pad(0.1);
+    radarCatalogoMarcadores.forEach(function (entrada, clave) {
+      if (radaresMapa.get(clave) === entrada.punto && vista.contains(entrada.marcador.getLatLng())) return;
+      radarCatalogoGrupo.removeLayer(entrada.marcador);
+      radarCatalogoMarcadores.delete(clave);
+    });
+    radaresMapa.forEach(function (p, clave) {
+      var ll = [p.lat, p.lon];
+      if (radarCatalogoMarcadores.has(clave) || !vista.contains(ll)) return;
+      var marcador = L.circleMarker(ll, { pane: 'radarPane', renderer: radarCatalogoLienzo, radius: 6, color: '#fff', weight: 1.5, fillColor: '#2563eb', fillOpacity: 1 })
+        .bindPopup(popupRadar(p)).addTo(radarCatalogoGrupo);
+      radarCatalogoMarcadores.set(clave, { punto: p, marcador: marcador });
+    });
+  }
+  async function cargarRadarCatalogo() {
+    if (radarCatalogoPuntos || radarCatalogoCargando) return;
+    radarCatalogoCargando = true;
+    radarCatalogoMsg.textContent = 'Cargando el catálogo de Todoradares…';
+    try {
+      var datos = await cargarCatalogosLocales();
+      if (!datos.radares.length) throw new Error('Catálogo vacío');
+      radarCatalogoPuntos = datos.radares.map(function (p) {
+        return { lon: p[0], lat: p[1], categoria: p[2], lim: p[3] || '', nombre: p[4] };
+      });
+      actualizarRadaresMapa();
+    } catch (err) {
+      radarCatalogoMsg.textContent = 'No se pudo cargar el catálogo. Desactiva y vuelve a activar la casilla para reintentar.';
+    } finally {
+      radarCatalogoCargando = false;
+    }
+  }
+  try { radarCatalogoControl.checked = localStorage.getItem('radarCatalogo') !== '0'; } catch (err) {}
+  radarCatalogoControl.addEventListener('change', function () {
+    try { localStorage.setItem('radarCatalogo', radarCatalogoControl.checked ? '1' : '0'); } catch (err) {}
+    radarCatalogoMsg.hidden = !radarCatalogoControl.checked;
+    pintarRadarCatalogo();
+    if (radarCatalogoControl.checked) cargarRadarCatalogo();
+  });
+  mapa.on('moveend', pintarRadarCatalogo);
+  radarCatalogoMsg.hidden = !radarCatalogoControl.checked;
+  if (radarCatalogoControl.checked) cargarRadarCatalogo();
+
+  function pintarMisRadares(pts) {
+    radarPropiosPuntos = pts;
+    actualizarRadaresMapa();
   }
   try { var guardados = localStorage.getItem('misRadares'); if (guardados) pintarMisRadares(JSON.parse(guardados)); } catch (err) {}
   document.getElementById('radarArchivo').addEventListener('change', function (e) {
@@ -770,11 +1320,9 @@ if (typeof L !== 'undefined') (function () {
       try {
         var pts = leerRadares(String(rd.result));
         if (!pts.length) { aviso.textContent = 'No he encontrado puntos en ese archivo.'; return; }
-        var previos = [];
-        try { previos = JSON.parse(localStorage.getItem('misRadares') || '[]'); } catch (err) {}
         var vistos = {}, todos = [];
-        previos.concat(pts).forEach(function (q) {
-          var k = q.lat.toFixed(5) + ',' + q.lon.toFixed(5);
+        radarPropiosPuntos.concat(pts).forEach(function (q) {
+          var k = claveRadar(q);
           if (!vistos[k]) { vistos[k] = 1; todos.push(q); }
         });
         pintarMisRadares(todos);
@@ -786,7 +1334,7 @@ if (typeof L !== 'undefined') (function () {
     rd.readAsText(f);
   });
   document.getElementById('radarQuitar').addEventListener('click', function () {
-    misRadares.clearLayers();
+    pintarMisRadares([]);
     try { localStorage.removeItem('misRadares'); } catch (err) {}
     document.getElementById('radarMsg').textContent = 'Radares propios quitados.';
   });
@@ -805,41 +1353,51 @@ if (typeof L !== 'undefined') (function () {
   });
 
   // ---------- Puntos kilométricos ----------
-  var capaKm = L.layerGroup().addTo(mapa);
+  var capaKm = L.layerGroup(), kmControl = document.getElementById('kms');
+  var kmPane = crearPaneCapa('kmPane', 458);
   var hitos = [];          // hitos cargados en la vista actual
   var cargando = false;
   var kmCarga = null;
   var segmentos = [];
   var pkEl = document.getElementById('pk');
 
+  function mostrarKm() { return kmControl.checked && zoomPermiteCapa('kms'); }
+  function necesitaHitos() { return mostrarKm() || (modoRuta && mapa.getZoom() >= 13); }
   function cargarKm() {
-    if (!mapa.hasLayer(capaKm)) return;
-    if (mapa.getZoom() < 13) {
-      capaKm.clearLayers(); hitos = []; kmCarga = null;
-      pkEl.innerHTML = '<span class="aviso">Acércate más para ver los kilómetros</span>';
+    var mostrar = mostrarKm();
+    if (mostrar && !mapa.hasLayer(capaKm)) capaKm.addTo(mapa);
+    if (!mostrar) {
+      mapa.removeLayer(capaKm);
+      pkEl.textContent = '';
+    }
+    if (!necesitaHitos()) {
+      capaKm.clearLayers(); hitos = []; segmentos = []; kmCarga = null;
       return;
     }
-    var vista = mapa.getBounds();
-    if (kmCarga && kmCarga.zoom === mapa.getZoom() && kmCarga.bounds.contains(vista)) return;
+    var vista = mapa.getBounds(), zoomPeticion = mapa.getZoom();
+    if (kmCarga && kmCarga.zoom === zoomPeticion && kmCarga.bounds.contains(vista)) return;
     if (cargando) return;
     cargando = true;
     var b = vista.pad(0.5);
     var bbox = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map(function (n) { return n.toFixed(5); }).join(',');
     var url = 'https://api-features.idee.es/collections/markerpost/items?f=json&limit=3000&bbox=' + bbox;
+    var actualizarVista = false;
     fetch(url).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (data) {
+      if (!necesitaHitos()) return;
+      if (mapa.getZoom() !== zoomPeticion || !b.contains(mapa.getBounds())) { actualizarVista = true; return; }
       capaKm.clearLayers(); hitos = [];
-      var conEtiqueta = mapa.getZoom() >= 15;
+      var conEtiqueta = zoomPeticion >= 15;
       (data.features || []).forEach(function (f) {
         var p = f.properties || {};
         // Se descartan los hitos del ferrocarril
         if (String(p.localid_vial || '').indexOf('FFCC') === 0) return;
         if (p.numero === null || p.numero === undefined) return;
         var ll = [f.geometry.coordinates[1], f.geometry.coordinates[0]];
-        var m = L.circleMarker(ll, { radius: 5, color: '#fff', weight: 1.5, fillColor: '#c2410c', fillOpacity: 1 });
-        m.bindTooltip(ctr('km ' + p.numero), { permanent: conEtiqueta, direction: 'right', offset: [6, 0], className: 'km-etq' });
+        var m = L.circleMarker(ll, { pane: 'kmPane', radius: 5, color: '#fff', weight: 1.5, fillColor: '#c2410c', fillOpacity: 1 });
+        m.bindTooltip(ctr('km ' + p.numero), { pane: 'kmPane', permanent: conEtiqueta, direction: 'right', offset: [6, 0], className: 'km-etq' });
         m.on('mouseover', function () {
           refDeVia(p.localid_vial, L.latLng(ll)).then(function (t) { if (t) m.setTooltipContent(ctr(t + ' · km ' + p.numero)); });
         });
@@ -864,11 +1422,11 @@ if (typeof L !== 'undefined') (function () {
         if (!sig) { sig = masCercano(porVial[h.via + '|' + (h.km + 1)], h); mixto = true; }
         if (sig) segmentos.push({ a: h, b: sig, serie: h.serie, via: h.via, fecha: h.fecha, mixto: mixto, rumbo: rumboEntre(h.ll, sig.ll) });
       });
-      kmCarga = { bounds: b, zoom: mapa.getZoom() };
-      pkEl.innerHTML = hitos.length ? '' : '<span class="aviso">No hay hitos kilométricos en esta zona</span>';
+      kmCarga = { bounds: b, zoom: zoomPeticion };
+      if (mostrarKm()) pkEl.innerHTML = hitos.length ? '' : '<span class="aviso">No hay hitos kilométricos en esta zona</span>';
     }).catch(function () {
-      pkEl.innerHTML = '<span class="aviso">No se pudieron cargar los kilómetros</span>';
-    }).then(function () { cargando = false; });
+      if (mostrarKm()) pkEl.innerHTML = '<span class="aviso">No se pudieron cargar los kilómetros</span>';
+    }).then(function () { cargando = false; if (actualizarVista) cargarKm(); });
   }
   mapa.on('moveend', cargarKm);
   cargarKm();
@@ -877,7 +1435,7 @@ if (typeof L !== 'undefined') (function () {
   var coordEl = document.getElementById('coord');
   mapa.on('mousemove', function (e) {
     coordEl.textContent = e.latlng.lat.toFixed(5) + ', ' + e.latlng.lng.toFixed(5);
-    if (!hitos.length || mapa.getZoom() < 13) return;
+    if (!hitos.length || !mostrarKm()) return;
     var mejor = null, dmin = Infinity;
     for (var i = 0; i < hitos.length; i++) {
       var d = e.latlng.distanceTo(hitos[i].ll);
@@ -900,6 +1458,12 @@ if (typeof L !== 'undefined') (function () {
   // ---------- Clic: municipio y provincia ----------
   var lugarEl = document.getElementById('lugar');
   var marca = null;
+  mapa.on('popupclose', function (e) {
+    if (!marca || e.popup !== marca.getPopup()) return;
+    var anterior = marca;
+    marca = null;
+    queueMicrotask(function () { mapa.removeLayer(anterior); });
+  });
   mapa.on('click', function (e) {
     if (modoSV) { abrirSV(e.latlng); return; }
     if (rutaElegir) {
@@ -908,22 +1472,33 @@ if (typeof L !== 'undefined') (function () {
       else { ponerPunto(cual, e.latlng); rutaAviso(cual === 'B' ? 'Destino colocado. Pulsa «Calcular ruta».' : 'Origen colocado.'); }
       return;
     }
-    if (marca) mapa.removeLayer(marca);
-    marca = L.marker(e.latlng).addTo(mapa);
+    if (marca) {
+      var anterior = marca;
+      marca = null;
+      mapa.removeLayer(anterior);
+    }
+    var punto = marca = L.marker(e.latlng).addTo(mapa);
     var lat = e.latlng.lat, lng = e.latlng.lng;
     var svUrl = 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + lat.toFixed(6) + ',' + lng.toFixed(6);
     var parro = '', lugarTxt = 'Buscando municipio…';
-    function contenido() {
-      return '<b>' + lugarTxt + '</b>' + (parro ? '<br>Parroquia: <b>' + parro + '</b>' : '') +
-             '<br>' + lat.toFixed(5) + ', ' + lng.toFixed(5) +
-             '<br><a href="' + svUrl + '" target="_blank" rel="noopener">Abrir en Street View</a>';
-    }
+    var contenido = document.createElement('div'), datosPunto = document.createElement('div');
+    var guardarPunto = document.createElement('button');
+    guardarPunto.type = 'button'; guardarPunto.textContent = 'Guardar marcador';
+    guardarPunto.addEventListener('click', function () {
+      prepararSitio(e.latlng, nombreMunicipio);
+      punto.closePopup();
+    });
+    contenido.append(datosPunto, guardarPunto);
+    var nombreMunicipio = '';
     function pintar() {
+      if (marca !== punto) return;
       lugarEl.textContent = lugarTxt + (parro ? ' · parroquia: ' + parro : '');
-      marca.setPopupContent(contenido());
+      datosPunto.innerHTML = '<b>' + escHtml(lugarTxt) + '</b>' + (parro ? '<br>' + escHtml(parro) : '') +
+        '<br>' + lat.toFixed(5) + ', ' + lng.toFixed(5) + '<br><a href="' + svUrl + '" target="_blank" rel="noopener">Street View</a>';
+      if (punto.isPopupOpen()) punto.getPopup().update();
     }
-    marca.bindPopup(contenido()).openPopup();
-    lugarEl.textContent = lugarTxt;
+    pintar();
+    punto.bindPopup(contenido).openPopup();
     if (mapa.hasLayer(parroGrupo) && GAL_BOUNDS.contains(e.latlng)) {
       var qp = PARRO_URL + '/21/query?f=json&geometry=' + lng + ',' + lat +
         '&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=PARROQUIA&returnGeometry=false';
@@ -937,10 +1512,115 @@ if (typeof L !== 'undefined') (function () {
       var a = d.address || {};
       var muni = a.city || a.town || a.village || a.municipality || a.hamlet || '';
       var prov = a.province || a.state_district || a.county || '';
-      lugarTxt = arreglarNombre([muni, prov].filter(Boolean).join(', ')) || 'Sin datos para este punto';
+      nombreMunicipio = arreglarNombre([muni, prov].filter(Boolean).join(', '));
+      lugarTxt = nombreMunicipio || 'Sin datos para este punto';
       pintar();
     }).catch(function () { lugarTxt = 'No se pudo consultar el municipio'; pintar(); });
   });
+
+  // Marcadores guardados y carpetas
+  var sitios = { carpetas: [], puntos: [] }, sitioPendiente = null;
+  var sitiosGrupo = L.layerGroup().addTo(mapa);
+  var sitiosLista = document.getElementById('sitiosLista'), sitiosMsg = document.getElementById('sitiosMsg');
+  var sitioFormulario = document.getElementById('sitioGuardar'), sitioNombre = document.getElementById('sitioNombre');
+  var sitioCarpeta = document.getElementById('sitioCarpeta'), carpetaNombre = document.getElementById('carpetaNombre');
+  try {
+    var sitiosPrevios = JSON.parse(localStorage.getItem('marcadoresGuardados') || 'null');
+    if (sitiosPrevios && Array.isArray(sitiosPrevios.carpetas) && Array.isArray(sitiosPrevios.puntos)) sitios = sitiosPrevios;
+  } catch (err) {}
+
+  function guardarSitios(carpetas, puntos) {
+    var nuevos = { carpetas: carpetas, puntos: puntos };
+    try { localStorage.setItem('marcadoresGuardados', JSON.stringify(nuevos)); }
+    catch (err) { sitiosMsg.textContent = 'No se pudieron guardar los cambios.'; return false; }
+    sitios = nuevos;
+    sitiosMsg.textContent = '';
+    pintarSitios();
+    return true;
+  }
+  function opcionesCarpetas(selector, seleccion) {
+    selector.replaceChildren(new Option('Sin carpeta', ''));
+    sitios.carpetas.forEach(function (nombre) { selector.add(new Option(nombre, nombre)); });
+    selector.value = sitios.carpetas.includes(seleccion) ? seleccion : '';
+  }
+  function prepararSitio(ll, nombre) {
+    sitioPendiente = ll;
+    sitioNombre.value = nombre;
+    sitioFormulario.hidden = false;
+    document.getElementById('menuSitios').open = true;
+    document.body.classList.add('menu');
+    sitioNombre.focus();
+  }
+  function botonSitios(texto, accion) {
+    var boton = document.createElement('button');
+    boton.type = 'button'; boton.className = 'sec2'; boton.textContent = texto;
+    boton.addEventListener('click', accion);
+    return boton;
+  }
+  function pintarSitios() {
+    var abiertas = new Set(Array.from(sitiosLista.querySelectorAll('details[open]'), function (el) { return el.dataset.carpeta; }));
+    sitiosLista.replaceChildren();
+    sitiosGrupo.clearLayers();
+    opcionesCarpetas(sitioCarpeta, sitioCarpeta.value);
+    var grupos = new Map();
+    [''].concat(sitios.carpetas).forEach(function (carpeta) {
+      if (!carpeta && !sitios.puntos.some(function (p) { return !sitios.carpetas.includes(p.carpeta); })) return;
+      var grupo = document.createElement('details'), titulo = document.createElement('summary');
+      grupo.dataset.carpeta = carpeta;
+      grupo.open = abiertas.has(carpeta) || !carpeta;
+      titulo.textContent = carpeta || 'Sin carpeta';
+      grupo.appendChild(titulo);
+      if (carpeta) grupo.appendChild(botonSitios('Quitar carpeta', function () {
+        guardarSitios(sitios.carpetas.filter(function (n) { return n !== carpeta; }), sitios.puntos.map(function (p) {
+          return p.carpeta === carpeta ? Object.assign({}, p, { carpeta: '' }) : p;
+        }));
+      }));
+      grupos.set(carpeta, grupo);
+      sitiosLista.appendChild(grupo);
+    });
+    sitios.puntos.forEach(function (p) {
+      var ll = [p.lat, p.lng], marcaSitio = L.marker(ll).bindPopup('<b>' + escHtml(p.nombre) + '</b>').addTo(sitiosGrupo);
+      var fila = document.createElement('div'), mover = document.createElement('select');
+      fila.className = 'sitio-acciones';
+      mover.setAttribute('aria-label', 'Carpeta de ' + p.nombre);
+      opcionesCarpetas(mover, p.carpeta);
+      mover.addEventListener('change', function () {
+        if (!guardarSitios(sitios.carpetas, sitios.puntos.map(function (q) {
+          return q === p ? Object.assign({}, q, { carpeta: mover.value }) : q;
+        }))) mover.value = p.carpeta;
+      });
+      fila.append(botonSitios(p.nombre, function () {
+        document.body.classList.remove('menu');
+        mapa.setView(ll, Math.max(mapa.getZoom(), 15));
+        marcaSitio.openPopup();
+      }), mover, botonSitios('Quitar', function () {
+        if (confirm('¿Quitar el marcador «' + p.nombre + '»?')) guardarSitios(sitios.carpetas, sitios.puntos.filter(function (q) { return q !== p; }));
+      }));
+      (grupos.get(p.carpeta) || grupos.get('')).appendChild(fila);
+    });
+  }
+  sitioFormulario.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nombre = sitioNombre.value.trim();
+    if (!sitioPendiente || !nombre) return;
+    var punto = { nombre: nombre, lat: sitioPendiente.lat, lng: sitioPendiente.lng, carpeta: sitioCarpeta.value };
+    if (guardarSitios(sitios.carpetas, sitios.puntos.concat(punto))) {
+      sitioPendiente = null;
+      sitioFormulario.hidden = true;
+      sitiosMsg.textContent = 'Marcador guardado.';
+    }
+  });
+  document.getElementById('carpetaCrear').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nombre = carpetaNombre.value.trim();
+    if (!nombre) return;
+    if (sitios.carpetas.includes(nombre)) { sitiosMsg.textContent = 'Esa carpeta ya existe.'; return; }
+    if (guardarSitios(sitios.carpetas.concat(nombre), sitios.puntos)) {
+      carpetaNombre.value = '';
+      if (sitioPendiente) sitioCarpeta.value = nombre;
+    }
+  });
+  pintarSitios();
 
 
   // ---------- Street View (muñeco arrastrable) ----------
@@ -956,12 +1636,12 @@ if (typeof L !== 'undefined') (function () {
   var svLink = document.getElementById('svlink');
   var svNota = document.getElementById('svnota');
   var svToken = 0;
-  if (svKey) { svKeyInput.value = svKey; svEstado.textContent = 'Clave guardada. Street View se abre dentro de la app.'; }
+  if (svKey) { svKeyInput.value = svKey; svEstado.textContent = 'Clave guardada.'; }
 
   document.getElementById('svguardar').addEventListener('click', function () {
     svKey = svKeyInput.value.trim();
     try { localStorage.setItem('svkey', svKey); } catch (err) {}
-    svEstado.textContent = svKey ? 'Clave guardada. Street View se abre dentro de la app.' : 'Sin clave, el muñeco abre Street View en una pestaña nueva.';
+    svEstado.textContent = svKey ? 'Clave guardada.' : 'Clave eliminada.';
   });
   document.getElementById('svcerrar').addEventListener('click', cerrarSV);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrarSV(); });
@@ -1097,15 +1777,34 @@ if (typeof L !== 'undefined') (function () {
 
   // ---------- Mi ubicación, velocidad y rumbo ----------
   var ubicPunto = null, ubicCirculo = null, ubicWatch = null, ubicCentrada = false;
+  var ubicVisible = true, ubicDatos = document.createElement('div');
   var modoRuta = null, seguir = false, zoomRuta = 16, ultimaPos = null, rumboUlt = null, bloqueoPantalla = null;
   var vFil = null, vFilT = 0;      // velocidad suavizada
   var NOMBRES_RUMBO = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
   var hud = document.getElementById('hud');
   var hudKmh = document.getElementById('hudKmh'), hudFlecha = document.getElementById('hudFlecha');
   var hudCard = document.getElementById('hudCard'), hudGrados = document.getElementById('hudGrados');
-  var hudExtra = document.getElementById('hudExtra'), hudSeguir = document.getElementById('hudSeguir');
+  var hudExtra = document.getElementById('hudExtra');
   var hudRuta = document.getElementById('hudRuta'), hudSentido = document.getElementById('hudSentido'), hudMuni = document.getElementById('hudMuni');
   var hudSol = document.getElementById('hudSol'), hudViaje = document.getElementById('hudViaje'), hudTramo = document.getElementById('hudTramo');
+  var hudOpciones = document.getElementById('hudOpciones'), datosHud = {};
+  var ultimaLecturaHud = null;
+  [['hudVel', 'Velocidad'], ['hudRumbo', 'Rumbo'], ['hudRuta', 'Carretera y kilómetro'], ['hudSentido', 'Sentido'],
+    ['hudMuni', 'Municipio y provincia'], ['hudParro', 'Parroquia'], ['hudComarca', 'Comarca'], ['hudArea', 'Gran área paisaxística'],
+    ['hudExtra', 'Ritmo a pie'], ['hudAlt', 'Altitud'], ['hudSol', 'Salida y puesta de sol'], ['hudViaje', 'Resumen del viaje'], ['hudTramo', 'Resumen del tramo']
+  ].forEach(function (opcion) {
+    var dato = document.getElementById(opcion[0]), etiqueta = document.createElement('label'), casilla = document.createElement('input');
+    casilla.id = 'mostrar_' + opcion[0]; casilla.type = 'checkbox'; casilla.checked = true;
+    restaurarPreferenciaControl(casilla, true);
+    datosHud[opcion[0]] = dato;
+    dato.hidden = !casilla.checked;
+    etiqueta.className = 'op'; etiqueta.append(casilla, opcion[1]); hudOpciones.appendChild(etiqueta);
+    casilla.addEventListener('change', function () {
+      guardarPreferenciaControl(casilla, true);
+      dato.hidden = !casilla.checked;
+      if (modoRuta && ultimaLecturaHud) actualizarHud(ultimaLecturaHud.r, ultimaLecturaHud.ll, ultimaLecturaHud.prec);
+    });
+  });
   // El mapa se acorta lo justo para dejar sitio al panel de abajo
   if (window.ResizeObserver) {
     new ResizeObserver(function () {
@@ -1127,6 +1826,14 @@ if (typeof L !== 'undefined') (function () {
   });
   new UbicControl({ position: 'bottomright' }).addTo(mapa);   // se añade después del muñeco, queda encima
   var ubicBtn = document.getElementById('ubic');
+  function mostrarUbicacion(visible) {
+    ubicVisible = visible;
+    ubicBtn.classList.toggle('activo', visible && !!ubicPunto);
+    if (!ubicPunto) return;
+    if (visible) {
+      if (!mapa.hasLayer(ubicPunto)) { ubicCirculo.addTo(mapa); ubicPunto.addTo(mapa); }
+    } else { mapa.removeLayer(ubicPunto); mapa.removeLayer(ubicCirculo); }
+  }
 
   function iconoUbic() {
     return L.divIcon({ className: 'ubic-icono', iconSize: [40, 40], iconAnchor: [20, 20],
@@ -1174,6 +1881,44 @@ if (typeof L !== 'undefined') (function () {
   var carretera = { ref: '', nombre: '', ll: null, t: 0, buscando: false, hasta: 0 };
   var viaActual = null, serieActual = null, ultKm = null, fueraKm = 0;
   var lugar = { muni: '', prov: '', parro: '', ll: null, t: 0, buscando: false, hasta: 0 };
+  var territoriosHud = {
+    hudComarca: { url: PARRO_URL, capas: [9, 10], campo: 'COMARCA', prefijo: 'Comarca: ' },
+    hudArea: { url: PAISAXE_URL.replace(/\/$/, ''), capas: [2], campo: 'GRANAREA', prefijo: 'Gran área paisaxística: ' }
+  };
+  async function buscarTerritorioHud(config, ll) {
+    config.leyendo = true;
+    var ctl = new AbortController(), timeout = setTimeout(function () { ctl.abort(); }, 10000);
+    try {
+      for (var i = 0; i < config.capas.length; i++) {
+        try {
+          var url = config.url + '/' + config.capas[i] + '/query?f=json&geometry=' + ll.lng.toFixed(6) + ',' + ll.lat.toFixed(6) +
+            '&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&outFields=' + config.campo;
+          var r = await fetch(url, { signal: ctl.signal });
+          if (!r.ok) continue;
+          var datos = await r.json();
+          if (!Array.isArray(datos.features)) continue;
+          var nombre = datos.features.map(function (f) { return (f.attributes || {})[config.campo]; }).find(Boolean);
+          if (!nombre && i + 1 < config.capas.length) continue;
+          config.ll = ll;
+          config.nombre = nombre || '';
+          break;
+        } catch (err) { if (ctl.signal.aborted) break; }
+      }
+    } finally {
+      clearTimeout(timeout);
+      config.leyendo = false;
+      config.reintentar = Date.now() + 5000;
+      pintarTerritoriosHud();
+    }
+  }
+  function pintarTerritoriosHud() {
+    var ll = ultimaLecturaHud && ultimaLecturaHud.ll;
+    Object.keys(territoriosHud).forEach(function (id) {
+      var config = territoriosHud[id], dato = datosHud[id];
+      var enGalicia = ll && GAL_BOUNDS.contains(ll);
+      dato.textContent = enGalicia && config.ll && ll.distanceTo(config.ll) <= 600 && config.nombre ? config.prefijo + config.nombre : '';
+    });
+  }
   var vialRangos = {};   // vial -> { min, max } con el primer y el último hito conocidos
 
   function metros(a, p) {   // vector (este, norte) en metros desde p hasta a
@@ -1425,6 +2170,7 @@ if (typeof L !== 'undefined') (function () {
   }
 
   function actualizarHud(r, ll, prec) {
+    ultimaLecturaHud = { r: r, ll: ll, prec: prec };
     var kmh = r.v === null ? null : r.v * 3.6;
     velActualKmh = kmh === null ? 0 : kmh;
     hudKmh.textContent = kmh === null ? '--' : (kmh < 1 ? '0' : String(Math.round(kmh)));
@@ -1451,14 +2197,20 @@ if (typeof L !== 'undefined') (function () {
       if (r.mov || !carretera.ll) buscarCarretera(ll, prec);
     }
     actualizarRuta(ll, r, prec);
-    hudSol.textContent = (typeof altActual === 'number' ? 'Altitud ' + Math.round(altActual) + ' m · ' : '') + textoSol(ll);
+    datosHud.hudAlt.textContent = typeof altActual === 'number' ? 'Altitud ' + Math.round(altActual) + ' m' : '';
+    hudSol.textContent = hudSol.hidden ? '' : textoSol(ll);
     var lim = GAL_BOUNDS.contains(ll) ? 200 : 500;
-    if (!lugar.ll || ll.distanceTo(lugar.ll) > lim || Date.now() - lugar.t > 60000) {
+    if ((!hudMuni.hidden || !datosHud.hudParro.hidden) && (!lugar.ll || ll.distanceTo(lugar.ll) > lim || Date.now() - lugar.t > 60000)) {
       if (r.mov || !lugar.ll) buscarLugar(ll);
     }
     var tl = lugar.muni ? lugar.muni + (lugar.prov && lugar.prov !== lugar.muni ? ' (' + lugar.prov + ')' : '') : '';
-    if (lugar.parro) tl += (tl ? ' · ' : '') + lugar.parro;
-    hudMuni.textContent = tl || 'Buscando lugar…';
+    hudMuni.textContent = tl || (lugar.buscando ? 'Buscando municipio…' : '');
+    datosHud.hudParro.textContent = lugar.parro ? 'Parroquia: ' + lugar.parro : '';
+    pintarTerritoriosHud();
+    if (GAL_BOUNDS.contains(ll)) Object.keys(territoriosHud).forEach(function (id) {
+      var config = territoriosHud[id];
+      if (!datosHud[id].hidden && !config.leyendo && Date.now() >= (config.reintentar || 0) && (!config.ll || ll.distanceTo(config.ll) > 200)) buscarTerritorioHud(config, ll);
+    });
   }
 
   function ubicActualizar(pos) {
@@ -1467,27 +2219,37 @@ if (typeof L !== 'undefined') (function () {
     var r = velocidadYRumbo(pos, ll);
     actualizarRotacion(r);
     var ahora = Date.now();
+    var muestraGPS = typeof pos.timestamp === 'number' ? Math.min(ahora, pos.timestamp) : ahora;
+    if (r.v !== null && ahora - muestraGPS <= 5000) {
+      velocidadTramo = { v: r.v, t: muestraGPS };
+      if (tramo && !tramo.fin) actualizarTramo(tramo, muestraGPS, r.v);
+    }
+    if (ahora - muestraGPS <= 5000) comprobarRadares(ll, prec);
     var gpsAlt = (typeof pos.coords.altitude === 'number') ? pos.coords.altitude : null;
-    if (gpsAlt === null && (modoRuta || (viaje && !viaje.fin))) consultarAltitud(ll);
+    if (gpsAlt === null && ((modoRuta && !datosHud.hudAlt.hidden) || (viaje && !viaje.fin))) consultarAltitud(ll);
     altActual = gpsAlt !== null ? gpsAlt : (altDEM && ahora - altDEM.t < 180000 ? altDEM.v : null);
     if (viaje && !viaje.fin) acumular(viaje, ll, prec, r.v, ahora, altActual);
-    if (tramo && !tramo.fin) acumular(tramo, ll, prec, r.v, ahora, null);
     if (!ubicPunto) {
-      ubicCirculo = L.circle(ll, { radius: prec, color: '#2563eb', weight: 1, fillColor: '#2563eb', fillOpacity: 0.12, interactive: false }).addTo(mapa);
-      ubicPunto = L.marker(ll, { icon: iconoUbic(), zIndexOffset: 1000, keyboard: false }).addTo(mapa);
+      ubicCirculo = L.circle(ll, { radius: prec, color: '#2563eb', weight: 1, fillColor: '#2563eb', fillOpacity: 0.12, interactive: false });
+      ubicPunto = L.marker(ll, { icon: iconoUbic(), zIndexOffset: 1000, keyboard: false });
+      var ficha = document.createElement('div'), cerrar = document.createElement('button');
+      cerrar.type = 'button'; cerrar.className = 'ubic-cerrar'; cerrar.textContent = '×';
+      cerrar.setAttribute('aria-label', 'Ocultar mi ubicación');
+      cerrar.addEventListener('click', function () { mostrarUbicacion(false); });
+      ficha.append(ubicDatos, cerrar);
+      ubicPunto.bindPopup(ficha, { closeButton: false });
+      mostrarUbicacion(ubicVisible);
     } else {
       ubicPunto.setLatLng(ll); ubicCirculo.setLatLng(ll); ubicCirculo.setRadius(prec);
     }
-    var contenido = 'Estás aquí<br>' + ll.lat.toFixed(5) + ', ' + ll.lng.toFixed(5) + '<br>Precisión: ±' + prec + ' m';
-    if (ubicPunto.getPopup()) ubicPunto.setPopupContent(contenido); else ubicPunto.bindPopup(contenido);
+    ubicDatos.innerHTML = 'Estás aquí<br>' + ll.lat.toFixed(5) + ', ' + ll.lng.toFixed(5) + '<br>Precisión: ±' + prec + ' m';
     var el = ubicPunto.getElement(), fl = el && el.querySelector('.ubic-flecha');
     if (fl) { fl.style.opacity = r.mov ? 1 : 0; if (rumboUlt !== null) fl.style.transform = 'rotate(' + rumboUlt + 'deg)'; }
-    ubicBtn.classList.add('activo');
     if (!ubicCentrada) {
       ubicCentrada = true;
-      mapa.flyTo(ll, modoRuta ? zoomRuta : Math.max(mapa.getZoom(), prec > 1000 ? 13 : 15));
+      mapa.flyTo(ll, modoRuta && seguir ? zoomRuta : Math.max(mapa.getZoom(), prec > 1000 ? 13 : 15));
     } else if (modoRuta && seguir) {
-      mapa.panTo(ll, { animate: true, duration: 0.5 });
+      mapa.setView(ll, zoomRuta, { animate: true, duration: 0.5 });
     }
     if (modoRuta) actualizarHud(r, ll, prec);
     if (guiaActiva) actualizarGuia(ll, prec);
@@ -1502,7 +2264,8 @@ if (typeof L !== 'undefined') (function () {
       : 'No se pudo obtener tu ubicación en este equipo.';
     document.getElementById('lugar').innerHTML = '<span class="aviso">' + msg + '</span>';
     if (ubicWatch !== null) { navigator.geolocation.clearWatch(ubicWatch); ubicWatch = null; }
-    ubicBtn.classList.remove('activo');
+    mostrarUbicacion(false);
+    velocidadTramo = null;
   }
 
   function iniciarUbic() {
@@ -1517,6 +2280,7 @@ if (typeof L !== 'undefined') (function () {
   }
 
   ubicBtn.addEventListener('click', function () {
+    mostrarUbicacion(true);
     if (ubicWatch !== null && ubicPunto) {          // ya está activa: volver a centrar
       mapa.flyTo(ubicPunto.getLatLng(), Math.max(mapa.getZoom(), 15));
       ubicPunto.openPopup();
@@ -1601,6 +2365,26 @@ if (typeof L !== 'undefined') (function () {
     if (ses.pausaIni) txt += ' · EN PAUSA';
     return txt;
   }
+  // El tramo comienza al pulsar y usa la velocidad del GPS desde ese instante.
+  var velocidadTramo = null;
+  function intervaloTramo(ses, ahora) {
+    return ses.v === null ? 0 : Math.max(0, Math.min(ahora - ses.t, 5000));
+  }
+  function actualizarTramo(ses, ahora, velocidad) {
+    if (ahora <= ses.t) return;
+    var dt = intervaloTramo(ses, ahora);
+    var llegaMuestra = ahora - ses.t <= 5000 && velocidad !== null;
+    ses.dist += (llegaMuestra ? (ses.v + velocidad) / 2 : ses.v) * dt / 1000;
+    ses.medido += dt;
+    ses.t = ahora;
+    ses.v = velocidad;
+    if (velocidad !== null) ses.max = Math.max(ses.max, velocidad * 3.6);
+  }
+  function datosTramo(ses, ahora) {
+    var dt = ses.fin ? 0 : intervaloTramo(ses, ahora);
+    var distancia = ses.dist + ses.v * dt / 1000, medido = ses.medido + dt;
+    return { distancia: distancia, media: medido ? distancia / (medido / 1000) * 3.6 : (ses.v === null ? null : ses.v * 3.6) };
+  }
   // ---- Pitido de aviso ----
   var audioCtx = null, ultPitido = 0, velActualKmh = 0;
   function audioListo() {
@@ -1626,16 +2410,77 @@ if (typeof L !== 'undefined') (function () {
   }
   document.getElementById('pitProbar').addEventListener('click', function () { pitar(true); });
 
+  var radarAviso = document.getElementById('radarAviso'), radarDistancia = document.getElementById('radarDistancia');
+  var radaresCercanos = new Set();
+  function sonarRadar() {
+    audioListo();
+    if (!audioCtx) return;
+    try {
+      [540, 720, 960].forEach(function (hz, i) {
+        var t = audioCtx.currentTime + i * 0.12;
+        var tono = audioCtx.createOscillator(), volumen = audioCtx.createGain();
+        tono.type = 'sine'; tono.frequency.value = hz;
+        volumen.gain.setValueAtTime(0, t);
+        volumen.gain.linearRampToValueAtTime(0.27, t + 0.02);
+        volumen.gain.linearRampToValueAtTime(0, t + 0.1);
+        tono.connect(volumen); volumen.connect(audioCtx.destination);
+        tono.start(t); tono.stop(t + 0.11);
+      });
+    } catch (err) {}
+  }
+  function comprobarRadares(ll, precision) {
+    if (!modoRuta || !radarAviso.checked || precision > 100) return;
+    var radio = Number(radarDistancia.value), margen = radio + 80;
+    var latMax = margen / 110500, lonMax = margen / (110500 * Math.max(0.1, Math.cos(ll.lat * Math.PI / 180)));
+    var cercanos = new Set(), nuevo = false;
+    [radarCatalogoPuntos || [], radarPropiosPuntos].forEach(function (puntos) {
+      puntos.forEach(function (p) {
+        if (Math.abs(p.lat - ll.lat) > latMax || Math.abs(p.lon - ll.lng) > lonMax) return;
+        var d = ll.distanceTo([p.lat, p.lon]);
+        if (d > margen) return;
+        var clave = Number(p.lat).toFixed(5) + ',' + Number(p.lon).toFixed(5);
+        if (radaresCercanos.has(clave)) cercanos.add(clave);
+        else if (d <= radio) { cercanos.add(clave); nuevo = true; }
+      });
+    });
+    radaresCercanos = cercanos;
+    if (nuevo) sonarRadar();
+  }
+  function guardarPreferenciaControl(control, casilla) {
+    try { localStorage.setItem(control.id, casilla ? (control.checked ? '1' : '0') : control.value); } catch (err) {}
+  }
+  function restaurarPreferenciaControl(control, casilla) {
+    try {
+      var dato = localStorage.getItem(control.id);
+      if (dato === null) return;
+      if (casilla) control.checked = dato === '1';
+      else if (control.type === 'range' || Array.from(control.options).some(function (op) { return op.value === dato; })) control.value = dato;
+    } catch (err) {}
+  }
+  restaurarPreferenciaControl(radarAviso, true);
+  restaurarPreferenciaControl(radarDistancia, false);
+  radarAviso.addEventListener('change', function () {
+    guardarPreferenciaControl(radarAviso, true);
+    radaresCercanos.clear();
+    if (radarAviso.checked) { audioListo(); cargarRadarCatalogo(); }
+  });
+  radarDistancia.addEventListener('change', function () { guardarPreferenciaControl(radarDistancia, false); });
+  document.getElementById('radarProbar').addEventListener('click', sonarRadar);
+  if (radarAviso.checked) cargarRadarCatalogo();
+
   function pintarMed() {
     hudViaje.textContent = viaje ? textoSesion('Viaje', viaje) : '';
     if (tramo) {
-      var el = (tramo.fin || Date.now()) - tramo.t0, media = el > 0 ? tramo.dist / (el / 1000) * 3.6 : 0;
-      var lim = parseFloat(document.getElementById('tramoLimite').value), txt = textoSesion('Tramo', tramo);
-      if (lim > 0) txt += media > lim ? ' · SUPERAS el límite en ' + Math.round(media - lim) + ' km/h' : ' · dentro del límite de ' + lim;
+      var ahora = Date.now(), datos = datosTramo(tramo, ahora), media = datos.media;
+      var lim = parseFloat(document.getElementById('tramoLimite').value);
+      var superaMedia = media !== null && media - lim > 0.000001;
+      var txt = 'Tramo ' + fmtTiempo((tramo.fin || ahora) - tramo.t0) + ' · ' + (datos.distancia / 1000).toFixed(1).replace('.', ',') +
+        ' km · máx ' + Math.round(tramo.max) + ' · media ' + (media === null ? '—' : Math.round(media)) + ' km/h';
+      if (lim > 0 && media !== null) txt += superaMedia ? ' · SUPERAS el límite en ' + Math.round(media - lim) + ' km/h' : ' · límite ' + lim;
       hudTramo.textContent = txt;
-      hudTramo.classList.toggle('excede', lim > 0 && media > lim);
-      if (!tramo.fin && lim > 0 && ((document.getElementById('pitMedia').checked && media > lim) ||
-          (document.getElementById('pitActual').checked && velActualKmh > lim))) pitar();
+      hudTramo.classList.toggle('excede', lim > 0 && superaMedia);
+      if (!tramo.fin && lim > 0 && velocidadTramo && ahora - velocidadTramo.t <= 5000 && ((document.getElementById('pitMedia').checked && superaMedia) ||
+          (document.getElementById('pitActual').checked && velocidadTramo.v * 3.6 - lim > 0.000001))) pitar();
     } else { hudTramo.textContent = ''; hudTramo.classList.remove('excede'); }
   }
   function alternar(ses, btn, ini, fin) {
@@ -1668,7 +2513,18 @@ if (typeof L !== 'undefined') (function () {
     }
     pintarMed();
   });
-  btnTramo.addEventListener('click', function () { audioListo(); tramo = alternar(tramo, btnTramo, 'Iniciar tramo', 'Finalizar tramo'); pintarMed(); });
+  btnTramo.addEventListener('click', function () {
+    audioListo();
+    var termina = tramo && !tramo.fin;
+    tramo = alternar(tramo, btnTramo, 'Iniciar tramo', 'Finalizar tramo');
+    if (termina) actualizarTramo(tramo, tramo.fin, tramo.v);
+    else {
+      tramo.v = velocidadTramo && tramo.t0 - velocidadTramo.t <= 5000 ? velocidadTramo.v : null;
+      tramo.medido = 0;
+      tramo.max = tramo.v === null ? 0 : tramo.v * 3.6;
+    }
+    pintarMed();
+  });
   setInterval(pintarMed, 1000);
 
   // ---- Pantalla final del viaje ----
@@ -1876,10 +2732,12 @@ if (typeof L !== 'undefined') (function () {
   }
 
   // ---- Modo conducir / andar ----
-  function ponerSeguir(valor) {
+  function ponerSeguir(valor) {                              // true: mapa bloqueado sobre la flecha; false: libre
     seguir = valor;
-    hudSeguir.textContent = seguir ? 'Siguiendo' : 'Seguir';
-    if (seguir && ubicPunto) mapa.panTo(ubicPunto.getLatLng());
+    document.getElementById('lockBtn').textContent = seguir ? '🔒 Bloqueado' : '🔓 Libre';
+    document.getElementById('orientBtn').hidden = !seguir;
+    aplicarOrientacion();
+    if (seguir && ubicPunto) mapa.setView(ubicPunto.getLatLng(), zoomRuta, { animate: true });
   }
 
   function setModo(m) {
@@ -1898,12 +2756,13 @@ if (typeof L !== 'undefined') (function () {
     document.getElementById('orient').hidden = !modoRuta;
     aplicarOrientacion();
     if (bloqueoPantalla) { try { bloqueoPantalla.release(); } catch (err) {} bloqueoPantalla = null; }
-    if (!modoRuta) { seguir = false; return; }
-    zoomRuta = modoRuta === 'conducir' ? 16 : 18;
+    if (!modoRuta) { seguir = false; ultimaLecturaHud = null; radaresCercanos.clear(); cargarKm(); return; }
+    if (radarAviso.checked) audioListo();
+    zoomRuta = modoRuta === 'conducir' ? 17 : 18;           // bloqueado: muy cerca de la flecha
+    mostrarUbicacion(true);
     hudKmh.textContent = '--'; hudCard.textContent = '--'; hudGrados.textContent = ''; hudExtra.textContent = '';
     ponerSeguir(true);
-    var kmsChk = document.getElementById('kms');
-    if (!kmsChk.checked) { kmsChk.checked = true; capaKm.addTo(mapa); kmCarga = null; cargarKm(); }
+    cargarKm();
     carretera.ll = null; carretera.ref = ''; carretera.hasta = 0; viaActual = null; serieActual = null; ultKm = null; fueraKm = 0; lugar.ll = null; lugar.muni = ''; lugar.parro = ''; lugar.hasta = 0;
     hudRuta.textContent = ''; hudSentido.textContent = ''; hudMuni.textContent = 'Buscando lugar…';
     if (ubicWatch === null) {
@@ -1917,11 +2776,10 @@ if (typeof L !== 'undefined') (function () {
   }
 
   document.getElementById('modo').addEventListener('change', function (e) { setModo(e.target.value); });
-  hudSeguir.addEventListener('click', function () { ponerSeguir(!seguir); });
+  document.getElementById('lockBtn').addEventListener('click', function () { ponerSeguir(!seguir); });
   document.getElementById('hudCerrar').addEventListener('click', function () {
     document.getElementById('modo').value = ''; setModo('');
   });
-  mapa.on('dragstart', function () { if (modoRuta && seguir) ponerSeguir(false); });   // al mover el mapa a mano se deja de seguir
 
   // ---------- Ruta de A a B con guiado ----------
   var rutaPane = mapa.createPane('rutaPane');
@@ -2067,10 +2925,13 @@ if (typeof L !== 'undefined') (function () {
         pasos.push(o);
       });
     });
-    var curvas = calcularCurvas(coords, acum).filter(function (c) {      // las curvas de un cruce ya las avisa la maniobra
+    var curvas = curvasDeRuta(coords, acum, pasos);
+    return { coords: coords, acum: acum, pasos: pasos, dist: acum[acum.length - 1], dur: rt.duration, modo: modo, curvas: curvas, grupos: agruparCurvas(curvas) };
+  }
+  function curvasDeRuta(coords, acum, pasos) {
+    return calcularCurvas(coords, acum).filter(function (c) {      // las curvas de un cruce ya las avisa la maniobra
       return !pasos.some(function (q) { return /^(turn|end of road|roundabout|rotary|roundabout turn|exit roundabout|exit rotary)$/.test(q.tipo) && Math.abs(q.d - c.sm) < 50; });
     });
-    return { coords: coords, acum: acum, pasos: pasos, dist: acum[acum.length - 1], dur: rt.duration, modo: modo, curvas: curvas, grupos: agruparCurvas(curvas) };
   }
   function dibujarRuta(ajustar) {
     if (rutaCapa) mapa.removeLayer(rutaCapa);
@@ -2228,6 +3089,70 @@ if (typeof L !== 'undefined') (function () {
   document.getElementById('guiaParar').addEventListener('click', detenerGuia);
 
   // ---- Curvas: radio a partir del trazado y clasificación de 1 (horquilla) a 6 (a fondo) ----
+  var CURVAS_POR_DEFECTO = { radios: [20, 40, 70, 120, 250, 450], enlace: 40 };
+  var curvasGeometria = CURVAS_POR_DEFECTO, curvasAjustes = {};
+  var curvasMsg = document.getElementById('curvasMsg');
+  var curvasOpciones = { curvasVoz: true, curvasMax: '5', curvasAntelacion: '7', curvasVelVoz: '1', curvasVolumen: '1', curvasDecirDist: true,
+    curvasLibre: false, curvasCaja: true };
+  ['curvasVoz', 'curvasMax', 'curvasAntelacion', 'curvasVelVoz', 'curvasVolumen', 'curvasDecirDist'].forEach(function (id) {
+    var control = document.getElementById(id), casilla = control.type === 'checkbox';
+    curvasAjustes[id] = control;
+    restaurarPreferenciaControl(control, casilla);
+    control.addEventListener('change', function () { guardarPreferenciaControl(control, casilla); });
+  });
+  function geometriaValida(config) {
+    return config && Array.isArray(config.radios) && config.radios.length === 6 && config.radios.every(function (r, i) {
+      return Number.isInteger(r) && r >= 1 && r <= 5000 && (i === 0 || r > config.radios[i - 1]);
+    }) && Number.isInteger(config.enlace) && config.enlace >= 0 && config.enlace <= 500;
+  }
+  try {
+    var configGuardada = JSON.parse(localStorage.getItem('curvasGeometria'));
+    if (geometriaValida(configGuardada)) curvasGeometria = configGuardada;
+  } catch (err) {}
+  var radiosCurvas = CURVAS_POR_DEFECTO.radios.map(function (_, i) {
+    var etiqueta = document.createElement('label'), campo = document.createElement('input');
+    etiqueta.className = 'reg'; etiqueta.textContent = 'Grado ' + (i + 1) + ' · radio menor que (m) ';
+    campo.type = 'number'; campo.min = '1'; campo.max = '5000'; campo.step = '1'; campo.required = true;
+    etiqueta.appendChild(campo); document.getElementById('curvasRadios').appendChild(etiqueta);
+    return campo;
+  });
+  var curvasEnlace = document.getElementById('curvasEnlace');
+  function pintarGeometriaCurvas() {
+    radiosCurvas.forEach(function (campo, i) { campo.value = curvasGeometria.radios[i]; });
+    curvasEnlace.value = curvasGeometria.enlace;
+  }
+  pintarGeometriaCurvas();
+  function aplicarGeometriaCurvas(config) {
+    curvasGeometria = config;
+    try { localStorage.setItem('curvasGeometria', JSON.stringify(config)); } catch (err) {}
+    if (rutaDatos) {
+      rutaDatos.curvas = curvasDeRuta(rutaDatos.coords, rutaDatos.acum, rutaDatos.pasos);
+      rutaDatos.grupos = agruparCurvas(rutaDatos.curvas);
+    }
+    libre = null; curvaIdx = 0; guiaCurvasDichas = {};
+  }
+  document.getElementById('curvasGeometria').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var config = { radios: radiosCurvas.map(function (campo) { return campo.valueAsNumber; }), enlace: curvasEnlace.valueAsNumber };
+    if (!geometriaValida(config)) { curvasMsg.textContent = 'Los seis radios deben ir de menor a mayor.'; return; }
+    aplicarGeometriaCurvas(config);
+    curvasMsg.textContent = 'Radios y separación guardados.';
+  });
+  document.getElementById('curvasReset').addEventListener('click', function () {
+    Object.keys(curvasOpciones).forEach(function (id) {
+      var control = document.getElementById(id), valor = curvasOpciones[id];
+      if (typeof valor === 'boolean') control.checked = valor;
+      else control.value = valor;
+      control.dispatchEvent(new Event('change'));
+    });
+    aplicarGeometriaCurvas(CURVAS_POR_DEFECTO);
+    pintarGeometriaCurvas();
+    curvasMsg.textContent = 'Ajustes originales restablecidos.';
+  });
+  function gradoCurva(radio) {
+    var i = curvasGeometria.radios.findIndex(function (limite) { return radio < limite; });
+    return i < 0 ? 6 : i + 1;
+  }
   function calcularCurvas(coords, acum) {
     var paso = 8, K = 3, total = acum[acum.length - 1];
     if (!(total > 100)) return [];
@@ -2253,15 +3178,15 @@ if (typeof L !== 'undefined') (function () {
       var rmin = Infinity, im = ini, ang = 0, q;
       for (q = ini; q <= fin; q++) { if (rad[q] < rmin) { rmin = rad[q]; im = q; } ang += paso / rad[q]; }
       ang = ang * 180 / Math.PI;
-      var nCl = rmin < 20 ? 1 : rmin < 40 ? 2 : rmin < 70 ? 3 : rmin < 120 ? 4 : rmin < 250 ? 5 : 6;
-      if (ang < (nCl === 6 ? 35 : 25)) return;              // se ignoran las revueltas ligeras
+      var nCl = gradoCurva(rmin);
+      if (ang < 14) return;                                 // se ignoran solo las revueltas casi rectas
       var mitad = Math.floor((ini + fin) / 2), k1 = 0, k2 = 0, c1 = 0, c2 = 0;
       for (q = ini; q <= fin; q++) { if (q <= mitad) { k1 += 1 / rad[q]; c1++; } else { k2 += 1 / rad[q]; c2++; } }
       curvas.push({ s0: ini * paso, s1: fin * paso, sm: im * paso, dir: dir[im], n: nCl, rmin: rmin, ang: ang,
                     cierra: c2 > 0 && (k2 / c2) > (k1 / Math.max(1, c1)) * 1.35, larga: (fin - ini) * paso > 120 && nCl <= 4 });
     }
     for (i = K; i < n - K; i++) {
-      if (rad[i] < 400) {
+      if (rad[i] < curvasGeometria.radios[5]) {
         if (ini >= 0 && dir[i] !== dir[ini]) { cerrar(ult); ini = i; } else if (ini < 0) ini = i;
         ult = i;
       } else if (ini >= 0 && i - ult > 2) { cerrar(ult); ini = -1; }
@@ -2272,32 +3197,54 @@ if (typeof L !== 'undefined') (function () {
   function textoCurva(c) {
     return (c.n === 1 ? 'Horquilla' : 'Curva') + ' a ' + (c.dir > 0 ? 'izquierdas' : 'derechas') + ' ' + c.n + (c.cierra ? ', se cierra' : '') + (c.larga ? ', larga' : '');
   }
-  // Curvas enlazadas: las que quedan a menos de 80 m una de otra se avisan juntas
+  // Curvas enlazadas: las que quedan a menos de 40 m una de otra se avisan juntas
   function agruparCurvas(cs) {
     var gs = [];
     cs.forEach(function (c) {
       var g = gs[gs.length - 1];
-      if (g && c.s0 - g.s1 < 80) { g.items.push(c); g.s1 = c.s1; g.n = Math.min(g.n, c.n); }
+      if (g && curvasGeometria.enlace > 0 && c.s0 - g.s1 < curvasGeometria.enlace) { g.items.push(c); g.s1 = c.s1; g.n = Math.min(g.n, c.n); }
       else gs.push({ s0: c.s0, s1: c.s1, n: c.n, items: [c] });
     });
     return gs;
   }
-  function partesCurva(c) { return (c.n === 1 ? 'horquilla ' : '') + (c.dir > 0 ? 'izquierdas' : 'derechas') + ' ' + c.n; }
   function textoGrupo(g) {
-    var k = g.items.length;
-    if (k === 1) return textoCurva(g.items[0]);
-    if (k > 4) return 'Serie de ' + k + ' curvas enlazadas, la más cerrada ' + g.n;
-    return ['', '', 'Dos', 'Tres', 'Cuatro'][k] + ' curvas enlazadas: ' + g.items.map(partesCurva).join(', ');
+    if (g.items.length === 1) return textoCurva(g.items[0]);
+    var texto = g.items.map(function (c) { return (c.dir > 0 ? 'izquierda ' : 'derecha ') + c.n; }).join(' para ');
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
   }
-  function hablarCurva(txt) {                               // no interrumpe una indicación de ruta que se esté diciendo
-    if (!document.getElementById('curvasVoz').checked || !window.speechSynthesis) return true;
+  function locucionCurva(distancia, texto) {
+    return curvasAjustes.curvasDecirDist.checked ? 'En ' + decirDist(distancia) + ', ' + minus(texto) : texto;
+  }
+  function hablarCurva(txt, prueba) {
+    if (!prueba && !document.getElementById('curvasVoz').checked) return true;
+    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function') {
+      if (prueba) curvasMsg.textContent = 'Este navegador no tiene síntesis de voz.';
+      return true;
+    }
     try {
-      if (speechSynthesis.speaking) return false;
-      var u = new SpeechSynthesisUtterance(txt); u.lang = 'es-ES'; speechSynthesis.speak(u);
-    } catch (err) {}
+      if (prueba) speechSynthesis.cancel();
+      if (speechSynthesis.paused) speechSynthesis.resume();
+      if (!prueba && speechSynthesis.speaking) return false;
+      var u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'es-ES';
+      u.rate = Number(curvasAjustes.curvasVelVoz.value);
+      u.volume = Number(curvasAjustes.curvasVolumen.value);
+      if (prueba) {
+        curvasMsg.textContent = u.volume === 0 ? 'El volumen está a cero.' : '';
+        u.onerror = function (e) {
+          if (e.error !== 'canceled' && e.error !== 'interrupted') curvasMsg.textContent = 'No se pudo reproducir la voz.';
+        };
+      }
+      speechSynthesis.speak(u);
+    } catch (err) {
+      if (prueba) curvasMsg.textContent = 'No se pudo reproducir la voz.';
+      return false;
+    }
     return true;
   }
-  // Icono de la curva: cuanto más cerrada, más gira el trazo (1 horquilla … 6 a fondo)
+  document.getElementById('curvasProbar').addEventListener('click', function () {
+    hablarCurva(locucionCurva(150, 'Curva a la derecha, grado tres'), true);
+  });
   var ANG_CURVA = { 1: 170, 2: 120, 3: 95, 4: 70, 5: 45, 6: 25 };
   function iconoCurva(n, dir) {
     var t = ANG_CURVA[n] * Math.PI / 180, r = 10, L2 = 9, cx = 22, cy = 24;
@@ -2310,27 +3257,30 @@ if (typeof L !== 'undefined') (function () {
       '" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="' + punta +
       '" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
-  function dibujarCurvaBox(g) {
+  function dibujarCurvaBox(items) {
     var box = document.getElementById('curvaBox');
     if (!document.getElementById('curvasCaja').checked) { box.hidden = true; return; }
-    box.innerHTML = g.items.slice(0, 3).map(function (c) {
+    box.innerHTML = items.slice(0, 3).map(function (c) {
       return '<div class="curva-tarjeta n' + c.n + '"><b>' + c.n + '</b>' + iconoCurva(c.n, c.dir) + '</div>';
-    }).join('') + (g.items.length > 3 ? '<div class="curva-tarjeta"><b>+' + (g.items.length - 3) + '</b></div>' : '');
+    }).join('') + (items.length > 3 ? '<div class="curva-tarjeta"><b>+' + (items.length - 3) + '</b></div>' : '');
     box.hidden = false;
   }
   function avisoCurvas(avance, R) {
     var cs = R.grupos || [], box = document.getElementById('curvaBox');
-    while (curvaIdx < cs.length && cs[curvaIdx].s1 < avance) curvaIdx++;
+    // se pasa a la siguiente curva en cuanto dejas atrás el vértice de la última del grupo, sin esperar a salir de ella
+    while (curvaIdx < cs.length && cs[curvaIdx].items[cs[curvaIdx].items.length - 1].sm < avance - 5) curvaIdx++;
     var g = cs[curvaIdx];
     if (!g || g.s0 - avance > 800) { box.hidden = true; return; }
     var dist = g.s0 - avance;
-    dibujarCurvaBox(g);
+    var pend = g.items.filter(function (c) { return c.sm >= avance - 5; });      // las que aún no has pasado
+    dibujarCurvaBox(pend.length ? pend : g.items);
     box.setAttribute('aria-label', textoGrupo(g) + (dist > 0 ? ', en ' + decirDist(dist) : ''));
     var clave = g.clave !== undefined ? g.clave : curvaIdx;
     var kmh = velActualKmh > 5 ? velActualKmh : 60;
-    var adv = Math.min(350, Math.max(100, kmh / 3.6 * 7));    // unos 7 segundos de antelación
-    if (g.n <= parseInt(document.getElementById('curvasMax').value, 10) && dist <= adv && dist > 15 && !guiaCurvasDichas[clave]) {
-      if (hablarCurva('En ' + decirDist(dist) + ', ' + minus(textoGrupo(g)))) guiaCurvasDichas[clave] = 1;
+    var escala = Number(curvasAjustes.curvasAntelacion.value) / 7;
+    var adv = Math.min(350, Math.max(100, kmh / 3.6 * 7)) * escala;
+    if (document.getElementById('curvasVoz').checked && g.n <= Number(curvasAjustes.curvasMax.value) && dist <= adv && dist > 15 && !guiaCurvasDichas[clave]) {
+      if (hablarCurva(locucionCurva(dist, textoGrupo(g)))) guiaCurvasDichas[clave] = 1;
     }
   }
 
@@ -2527,6 +3477,7 @@ if (typeof L !== 'undefined') (function () {
   async function cargarPreset(i, iniciar) {
     var p = presets[i];
     if (!p) { rutaAviso('No hay ninguna ruta guardada elegida.'); return; }
+    document.getElementById('menuRuta').open = true;
     if (guiaActiva) detenerGuia();
     if (puntoA && !p.a) { mapa.removeLayer(puntoA); puntoA = null; }
     paradas.forEach(function (m) { mapa.removeLayer(m); }); paradas = [];
@@ -2570,7 +3521,7 @@ if (typeof L !== 'undefined') (function () {
   // ---- Orientación del mapa: norte arriba o rumbo arriba (el mapa gira para que lo de delante quede arriba) ----
   var orientRumbo = false, rotAcum = 0, rotUlt = null;
   try { orientRumbo = localStorage.getItem('orientacion') === 'rumbo'; } catch (err) {}
-  function ponerContra() { document.documentElement.style.setProperty('--contra', (orientRumbo && modoRuta ? rotAcum : 0) + 'deg'); }
+  function ponerContra() { document.documentElement.style.setProperty('--contra', (orientRumbo && seguir && modoRuta ? rotAcum : 0) + 'deg'); }
   function interaccion(on) {
     ['dragging', 'touchZoom', 'doubleClickZoom', 'scrollWheelZoom', 'boxZoom', 'keyboard'].forEach(function (h) {
       if (mapa[h]) { if (on) mapa[h].enable(); else mapa[h].disable(); }
@@ -2578,7 +3529,7 @@ if (typeof L !== 'undefined') (function () {
   }
   function aplicarOrientacion() {
     var mp = document.getElementById('mapa'), btnT = document.getElementById('orientTxt'), fl = document.getElementById('orientFlecha');
-    var activo = orientRumbo && !!modoRuta;
+    var activo = orientRumbo && seguir && !!modoRuta;
     btnT.textContent = orientRumbo ? 'Rumbo arriba' : 'Norte arriba';
     if (!activo) {
       if (mp.classList.contains('rumbo')) {
@@ -2591,6 +3542,7 @@ if (typeof L !== 'undefined') (function () {
         mapa.invalidateSize();
       }
       fl.style.transform = ''; ponerContra();
+      interaccion(!(seguir && !!modoRuta));                 // bloqueado: el mapa no se arrastra; libre: sí
       return;
     }
     var main = document.querySelector('main'), W = main.clientWidth, H = main.clientHeight - (hud.hidden ? 0 : hud.offsetHeight);
@@ -2610,7 +3562,7 @@ if (typeof L !== 'undefined') (function () {
     fl.style.transform = 'rotate(' + (-rotAcum) + 'deg)'; ponerContra();
   }
   function actualizarRotacion(r) {
-    if (!(orientRumbo && modoRuta) || !r.mov || r.rumbo === null) return;
+    if (!(orientRumbo && seguir && modoRuta) || !r.mov || r.rumbo === null) return;
     var mp = document.getElementById('mapa');
     if (rotUlt === null) { rotAcum = r.rumbo; rotUlt = r.rumbo; }
     else {
@@ -2627,16 +3579,29 @@ if (typeof L !== 'undefined') (function () {
     try { localStorage.setItem('orientacion', orientRumbo ? 'rumbo' : 'norte'); } catch (err) {}
     aplicarOrientacion();
   });
-  document.getElementById('zoomMas').addEventListener('click', function () { mapa.zoomIn(); });
-  document.getElementById('zoomMenos').addEventListener('click', function () { mapa.zoomOut(); });
+  document.getElementById('zoomMas').addEventListener('click', function () {
+    if (seguir && modoRuta) { zoomRuta = Math.min(19, zoomRuta + 1); mapa.setZoom(zoomRuta); } else mapa.zoomIn();
+  });
+  document.getElementById('zoomMenos').addEventListener('click', function () {
+    if (seguir && modoRuta) { zoomRuta = Math.max(12, zoomRuta - 1); mapa.setZoom(zoomRuta); } else mapa.zoomOut();
+  });
   window.addEventListener('resize', aplicarOrientacion);
 
   // ---------- Cámaras de tráfico de la DGT ----------
   var CAM_RUTA = 'datex2/v3/dgt/DevicePublication/camaras_datex2_v37.xml';
   var CAM_FUENTES = [];
-  if (location.protocol === 'https:' || location.protocol === 'http:') CAM_FUENTES.push('/dgt/' + CAM_RUTA, '/dgt/datex2/v3/dgt/DevicePublication/camaras_datex2_v36.xml');   // proxy de la app (Netlify)
+  if (usarProxy) CAM_FUENTES.push('/dgt/' + CAM_RUTA, '/dgt/datex2/v3/dgt/DevicePublication/camaras_datex2_v36.xml');
   CAM_FUENTES.push('https://nap.dgt.es/' + CAM_RUTA, 'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://nap.dgt.es/' + CAM_RUTA));
   var camaras = [], camGrupo = L.layerGroup(), camCargando = false, camAbierta = null, camTimer = null;
+  var camPane = crearPaneCapa('camPane', 605);
+  var camPanel = document.getElementById('camPanel'), camAmpliar = document.getElementById('camAmpliar');
+  var camPresetSelector = document.getElementById('camPreset'), camPresetNombre = document.getElementById('camPresetNombre');
+  var camSeleccionLista = document.getElementById('camSeleccion'), camPresetMsg = document.getElementById('camPresetMsg');
+  var camPresets = [], camSeleccion = [], camPresetEdicion = -1;
+  try {
+    var camPresetsGuardados = JSON.parse(localStorage.getItem('presetsCamaras') || '[]');
+    if (Array.isArray(camPresetsGuardados)) camPresets = camPresetsGuardados;
+  } catch (err) {}
   function camMsgMenu(t) { document.getElementById('camMsgMenu').textContent = t; }
   function textoDe(rec, nombres) {
     for (var i = 0; i < nombres.length; i++) {
@@ -2678,9 +3643,16 @@ if (typeof L !== 'undefined') (function () {
     }
     return out;
   }
+  // Listado de cámaras incluido en la app (camaras.json, sacado del archivo de la DGT)
+  function desdeJsonCamaras(d) {
+    return (d.c || []).map(function (r) {
+      return { lat: r[1], lon: r[2], url: r[7] || ('https://etraffic.dgt.es/camarasEtraffic/' + r[0] + '.jpg'),
+        nombre: (r[3] || 'Cámara') + (r[4] !== null && r[4] !== undefined ? ' · km ' + String(r[4]).replace('.', ',') : '') + (r[5] ? ' · hacia ' + r[5] : '') + (r[6] ? ' · ' + r[6] : '') };
+    });
+  }
   function dibujarCamaras() {
     camGrupo.clearLayers();
-    if (!mapa.hasLayer(camGrupo) || !camaras.length || mapa.getZoom() < 9) return;
+    if (!mapa.hasLayer(camGrupo) || !camaras.length || !zoomPermiteCapa('camaras')) return;
     var b = mapa.getBounds().pad(0.1), c = mapa.getCenter();
     var vis = camaras.filter(function (m) { return b.contains([m.lat, m.lon]); });
     if (vis.length > 400) {                                   // en zonas muy cargadas, las 400 más cercanas al centro
@@ -2688,7 +3660,7 @@ if (typeof L !== 'undefined') (function () {
       vis = vis.slice(0, 400);
     }
     vis.forEach(function (m) {
-      L.marker([m.lat, m.lon], { keyboard: false, icon: L.divIcon({ className: 'cam-icono', html: '<span>📷</span>', iconSize: [26, 26] }) })
+      L.marker([m.lat, m.lon], { pane: 'camPane', keyboard: false, icon: L.divIcon({ className: 'cam-icono', html: '<span>📷</span>', iconSize: [26, 26] }) })
         .on('click', function () { abrirCamara(m); }).addTo(camGrupo);
     });
   }
@@ -2696,7 +3668,19 @@ if (typeof L !== 'undefined') (function () {
     if (camaras.length) { dibujarCamaras(); return; }
     if (camCargando) return;
     camCargando = true; camMsgMenu('Cargando las cámaras de la DGT…');
-    var ok = false, fallos = [];
+    var ok = false, fallos = [], fechaCam = '';
+    if (location.protocol !== 'file:') {                       // primero, el listado que ya trae la app
+      try {
+        var rj = await fetch('camaras.json');
+        if (rj.ok) { var dj = await rj.json(), lj = desdeJsonCamaras(dj); if (lj.length) { camaras = lj; ok = true; fechaCam = dj.fecha || ''; } }
+      } catch (err) {}
+    }
+    if (!ok) {
+      try {
+        var dc = (await cargarCatalogosLocales()).camaras, lc = desdeJsonCamaras(dc);
+        if (lc.length) { camaras = lc; ok = true; fechaCam = dc.fecha || ''; }
+      } catch (err) {}
+    }
     for (var i = 0; i < CAM_FUENTES.length && !ok; i++) {
       var nombre = CAM_FUENTES[i].indexOf('/dgt/') === 0 ? 'servidor de la app' : (CAM_FUENTES[i].indexOf('allorigins') >= 0 ? 'servicio de respaldo' : 'DGT directo');
       try {
@@ -2709,14 +3693,71 @@ if (typeof L !== 'undefined') (function () {
       } catch (err) { fallos.push(nombre + ': no accesible'); }
     }
     camCargando = false;
-    if (ok) { camMsgMenu(camaras.length + ' cámaras cargadas.'); dibujarCamaras(); }
+    if (ok) { camMsgMenu(camaras.length + ' cámaras cargadas' + (fechaCam ? ' (listado del ' + fechaCam + ')' : '') + '.'); dibujarCamaras(); }
     else camMsgMenu('No se ha podido cargar el listado de la DGT (' + fallos.join('; ') + '). Descarga el XML y cárgalo con el botón de abajo.');
   }
-  function urlCamara(m) {
+  function fuenteCamara(m) {
     var u = m.url;
-    if (location.protocol === 'https:' && /^http:\/\/infocar\.dgt\.es\//i.test(u)) u = '/dgtimg/' + u.replace(/^http:\/\/infocar\.dgt\.es\//i, '');   // imagen a través del servidor de la app
+    if (usarProxy && location.protocol === 'https:' && /^http:\/\/infocar\.dgt\.es\//i.test(u)) u = '/dgtimg/' + u.replace(/^http:\/\/infocar\.dgt\.es\//i, '');
     else if (location.protocol === 'https:' && /^http:/i.test(u)) u = u.replace(/^http:/i, 'https:');
-    return u + (u.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();     // evita ver una imagen antigua guardada
+    return new URL(u, location.href);
+  }
+  function urlCamara(m) {
+    var u = fuenteCamara(m);
+    u.searchParams.set('t', Date.now());
+    return u.href;
+  }
+  function ampliarCamara(ampliada) {
+    camPanel.classList.toggle('ampliada', ampliada);
+    camAmpliar.setAttribute('aria-expanded', String(ampliada));
+    document.getElementById('camTamano').textContent = ampliada ? 'Reducir' : 'Ampliar';
+  }
+  function alternarCamara() { ampliarCamara(!camPanel.classList.contains('ampliada')); }
+  function pintarSeleccionCamaras() {
+    camSeleccionLista.replaceChildren();
+    camSeleccion.forEach(function (camara) {
+      var fila = document.createElement('li');
+      fila.append(camara.nombre + ' ', botonSitios('Quitar', function () {
+        camSeleccion = camSeleccion.filter(function (c) { return c.url !== camara.url; });
+        pintarSeleccionCamaras();
+      }));
+      camSeleccionLista.appendChild(fila);
+    });
+  }
+  function guardarPresetsCamaras(nuevos, seleccionado) {
+    try { localStorage.setItem('presetsCamaras', JSON.stringify(nuevos)); }
+    catch (err) { camPresetMsg.textContent = 'No se pudieron guardar los presets.'; return false; }
+    camPresets = nuevos;
+    pintarPresetsCamaras(seleccionado);
+    return true;
+  }
+  function pintarPresetsCamaras(seleccionado) {
+    camPresetSelector.replaceChildren(new Option('Elegir preset', ''));
+    camPresets.forEach(function (p, i) { camPresetSelector.add(new Option(p.nombre, String(i))); });
+    camPresetSelector.value = seleccionado === undefined ? '' : String(seleccionado);
+  }
+  function limpiarSeleccionCamaras() {
+    camPresetEdicion = -1;
+    camSeleccion = [];
+    camPresetNombre.value = '';
+    pintarSeleccionCamaras();
+  }
+  function verCamarasEnPestana(nombre, lista) {
+    var tarjetas = lista.filter(function (c) { return /^https?:\/\//i.test(c.url); }).map(function (c) {
+      return '<article><h2>' + escHtml(c.nombre) + '</h2><a href="' + escHtml(c.url) + '" target="_blank" rel="noopener">' +
+        '<img alt="' + escHtml(c.nombre) + '" data-fuente="' + escHtml(fuenteCamara(c).href) + '"></a><p hidden>Imagen no disponible</p></article>';
+    });
+    if (!tarjetas.length) return;
+    var titulo = escHtml(nombre);
+    var pagina = '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + titulo + '</title>' +
+      '<style>body{font:16px system-ui;background:#14201b;color:#fff;margin:16px}h1{font-size:1.5rem}h2{font-size:1rem}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}article{background:#25352d;padding:12px;border-radius:10px}img{width:100%;max-height:75vh;object-fit:contain}p{margin:6px 0}</style>' +
+      '<h1>' + titulo + '</h1><main>' + tarjetas.join('') + '</main><script>' +
+      'function actualizar(){document.querySelectorAll("img").forEach(function(img){var aviso=img.closest("article").querySelector("p");img.onload=function(){aviso.hidden=true};img.onerror=function(){aviso.hidden=false};var u=new URL(img.dataset.fuente);u.searchParams.set("t",Date.now());img.src=u.href;});}actualizar();setInterval(actualizar,60000);<\/script></html>';
+    var enlace = document.createElement('a');
+    enlace.href = URL.createObjectURL(new Blob([pagina], { type: 'text/html;charset=utf-8' }));
+    enlace.target = '_blank'; enlace.rel = 'noopener';
+    enlace.click();
+    setTimeout(function () { URL.revokeObjectURL(enlace.href); }, 60000);
   }
   function verImagenCamara() {
     if (!camAbierta) return;
@@ -2724,25 +3765,77 @@ if (typeof L !== 'undefined') (function () {
     img.onload = function () { msg.hidden = true; img.style.display = 'block'; };
     img.onerror = function () {
       img.style.display = 'none'; msg.hidden = false;
-      msg.textContent = 'No se puede mostrar la imagen aquí (la DGT puede servirla por una conexión no segura). Ábrela en una pestaña nueva.';
+      msg.textContent = 'Imagen no disponible.';
     };
     img.src = urlCamara(camAbierta);
   }
   function abrirCamara(m) {
     camAbierta = m;
     document.getElementById('camTitulo').textContent = m.nombre;
-    document.getElementById('camPanel').hidden = false;
+    document.getElementById('camPanelMsg').textContent = '';
+    camPanel.hidden = false;
     verImagenCamara();
     clearInterval(camTimer); camTimer = setInterval(verImagenCamara, 60000);
   }
   function cerrarCamara() {
-    document.getElementById('camPanel').hidden = true; camAbierta = null; clearInterval(camTimer);
+    camPanel.hidden = true; camAbierta = null; clearInterval(camTimer);
+    ampliarCamara(false);
     document.getElementById('camImg').removeAttribute('src');
   }
   document.getElementById('camCerrar').addEventListener('click', cerrarCamara);
+  camAmpliar.addEventListener('click', alternarCamara);
+  document.getElementById('camImg').addEventListener('click', alternarCamara);
   document.getElementById('camRefrescar').addEventListener('click', verImagenCamara);
   document.getElementById('camGrande').addEventListener('click', function () { if (camAbierta) window.open(camAbierta.url, '_blank', 'noopener'); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrarCamara(); });
+  document.getElementById('camAnadir').addEventListener('click', function () {
+    if (!camAbierta) return;
+    if (!camSeleccion.some(function (c) { return c.url === camAbierta.url; })) {
+      camSeleccion.push({ nombre: camAbierta.nombre, url: camAbierta.url });
+      pintarSeleccionCamaras();
+    }
+    document.getElementById('menuCamPresets').open = true;
+    document.getElementById('camPanelMsg').textContent = camSeleccion.length + ' en la selección';
+  });
+  document.getElementById('camSeleccionLimpiar').addEventListener('click', function () {
+    limpiarSeleccionCamaras(); camPresetMsg.textContent = '';
+  });
+  document.getElementById('camPresetGuardar').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nombre = camPresetNombre.value.trim();
+    if (!nombre || !camSeleccion.length) { camPresetMsg.textContent = 'Pon un nombre y añade cámaras desde el mapa.'; return; }
+    if (camPresets.some(function (p, i) { return p.nombre === nombre && i !== camPresetEdicion; })) {
+      camPresetMsg.textContent = 'Ese nombre ya existe.'; return;
+    }
+    var nuevos = camPresets.slice(), i = camPresetEdicion < 0 ? nuevos.length : camPresetEdicion;
+    nuevos[i] = { nombre: nombre, camaras: camSeleccion.slice() };
+    if (guardarPresetsCamaras(nuevos, i)) { limpiarSeleccionCamaras(); camPresetMsg.textContent = 'Preset guardado.'; }
+  });
+  document.getElementById('camPresetEditar').addEventListener('click', function () {
+    var preset = camPresets[camPresetSelector.value];
+    if (!preset) return;
+    camPresetEdicion = Number(camPresetSelector.value);
+    camSeleccion = preset.camaras.slice();
+    camPresetNombre.value = preset.nombre;
+    camPresetMsg.textContent = '';
+    pintarSeleccionCamaras();
+  });
+  document.getElementById('camPresetBorrar').addEventListener('click', function () {
+    var preset = camPresets[camPresetSelector.value];
+    if (!preset || !confirm('¿Borrar el preset «' + preset.nombre + '»?')) return;
+    if (guardarPresetsCamaras(camPresets.filter(function (p) { return p !== preset; }))) {
+      limpiarSeleccionCamaras(); camPresetMsg.textContent = 'Preset borrado.';
+    }
+  });
+  document.getElementById('camPresetAbrir').addEventListener('click', function () {
+    var preset = camPresets[camPresetSelector.value];
+    if (preset) verCamarasEnPestana(preset.nombre, preset.camaras);
+  });
+  pintarPresetsCamaras();
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !camAbierta) return;
+    if (camPanel.classList.contains('ampliada')) ampliarCamara(false);
+    else cerrarCamara();
+  });
   mapa.on('moveend', dibujarCamaras);
   document.getElementById('camaras').addEventListener('change', function (e) {
     try { localStorage.setItem('camaras', e.target.checked ? '1' : '0'); } catch (err) {}
@@ -2750,17 +3843,19 @@ if (typeof L !== 'undefined') (function () {
     else { mapa.removeLayer(camGrupo); cerrarCamara(); }
   });
   document.getElementById('camArchivo').addEventListener('change', function (e) {
-    var f = e.target.files[0];
+    var f = e.target.files[0], aviso = document.getElementById('camImportMsg');
     if (!f) return;
     var rd = new FileReader();
     rd.onload = function () {
       try {
         var lista = leerCamaras(String(rd.result));
-        if (!lista.length) { camMsgMenu('No he encontrado cámaras en ese archivo.'); return; }
-        camaras = lista; camMsgMenu(lista.length + ' cámaras cargadas desde el archivo.');
+        if (!lista.length) { aviso.textContent = 'El archivo no contiene cámaras.'; return; }
+        camaras = lista;
+        aviso.textContent = lista.length + ' cámaras importadas.';
+        camMsgMenu(aviso.textContent);
         var chk = document.getElementById('camaras'); chk.checked = true;
-        camGrupo.addTo(mapa); dibujarCamaras();
-      } catch (err) { camMsgMenu('No he podido leer ese archivo.'); }
+        camGrupo.addTo(mapa); dibujarCamaras(); actualizarAjustesCapas();
+      } catch (err) { aviso.textContent = 'No se pudo leer el archivo.'; }
     };
     rd.readAsText(f);
   });
@@ -2796,26 +3891,24 @@ if (typeof L !== 'undefined') (function () {
   });
   document.getElementById('sombra').addEventListener('change', function (e) {
     try { localStorage.setItem('sombra', e.target.checked ? '1' : '0'); } catch (err) {}
-    e.target.checked ? sombra.addTo(mapa) : mapa.removeLayer(sombra);
-    if (e.target.checked) { sombra.bringToFront(); }
+    actualizarSombra();
   });
-  document.getElementById('sombraOp').addEventListener('input', function (e) { sombra.setOpacity(parseFloat(e.target.value)); });
   document.getElementById('parro').addEventListener('change', function (e) {
     if (e.target.checked) { parroGrupo.addTo(mapa); parroCarga = null; cargarParroquias(); }
     else { mapa.removeLayer(parroGrupo); }
   });
-  document.getElementById('parroOp').addEventListener('input', function (e) { parroPane.style.opacity = e.target.value; });
-  document.getElementById('munisCon').addEventListener('input', estiloMunis);
-  document.getElementById('munis').addEventListener('change', function (e) {
-    if (e.target.checked) {
-      muniGrupo.addTo(mapa); muniCarga = null; cargarMunisVector();
-      concGrupo.addTo(mapa); concGrupoTodos.addTo(mapa); concCarga = null; cargarConcellos();
-    } else { mapa.removeLayer(muniGrupo); mapa.removeLayer(concGrupo); mapa.removeLayer(concGrupoTodos); }
+  document.getElementById('muniEsp').addEventListener('change', function (e) {          // municipios de toda España (IGN)
+    try { localStorage.setItem('muniEsp', e.target.checked ? '1' : '0'); } catch (err) {}
+    if (e.target.checked) muniGrupo.addTo(mapa);
+    else { mapa.removeLayer(muniGrupo); }
+    cargarMunisVector();
   });
-  document.getElementById('kms').addEventListener('change', function (e) {
-    if (e.target.checked) { capaKm.addTo(mapa); kmCarga = null; cargarKm(); }
-    else { mapa.removeLayer(capaKm); pkEl.textContent = ''; }
+  document.getElementById('concGal').addEventListener('change', function (e) {          // concellos de Galicia (Xunta)
+    try { localStorage.setItem('concGal', e.target.checked ? '1' : '0'); } catch (err) {}
+    if (e.target.checked) { concGrupo.addTo(mapa); concGrupoTodos.addTo(mapa); concCarga = null; cargarConcellos(); }
+    else { concToken++; mapa.removeLayer(concGrupo); mapa.removeLayer(concGrupoTodos); }
   });
+  kmControl.addEventListener('change', cargarKm);
 
   // ---------- Búsqueda (solo España) ----------
   document.getElementById('buscar').addEventListener('submit', function (e) {
@@ -2830,9 +3923,42 @@ if (typeof L !== 'undefined') (function () {
       lugarEl.textContent = r0.display_name;
     }).catch(function () { lugarEl.textContent = 'La búsqueda falló, inténtalo de nuevo'; });
   });
+  // Se recuerda qué capas estaban activas y dónde estaban las barras
+  try {
+    if (localStorage.getItem('muniEsp') === '0') { document.getElementById('muniEsp').checked = false; mapa.removeLayer(muniGrupo); }
+    if (localStorage.getItem('concGal') === '0') { document.getElementById('concGal').checked = false; mapa.removeLayer(concGrupo); mapa.removeLayer(concGrupoTodos); }
+  } catch (err) {}
+  try { if (localStorage.getItem('comarcas') === '1') { document.getElementById('comarcas').checked = true; comGrupo.addTo(mapa); } } catch (err) {}
+  var panesContraste = { muniEsp: muniPane, concGal: concPane, parro: parroPane, comarcas: comPane, paisaxe: paisaxe.pane, grandesAreas: grandesAreas.pane,
+    kms: kmPane, radarCatalogo: radarPane, camaras: camPane };
+  Object.keys(contrasteCapas).forEach(function (id) {
+    var barra = document.getElementById(contrasteCapas[id][0]);
+    var clave = (id === 'sombra' || id === 'parro' ? 'reg_' : 'contraste_') + barra.id;
+    try { var v = localStorage.getItem(clave); if (v !== null) barra.value = v; } catch (err) {}
+    function aplicar() {
+      if (id === 'sombra') sombra.setOpacity(Number(barra.value));
+      else {
+        [panesContraste[id], panesRotulos[id]].filter(Boolean).forEach(function (pane) {
+          pane.style.opacity = barra.value;
+          pane.style.visibility = Number(barra.value) === 0 ? 'hidden' : '';
+        });
+      }
+    }
+    barra.addEventListener('input', function () { aplicar(); try { localStorage.setItem(clave, barra.value); } catch (err) {} });
+    aplicar();
+  });
+  function actualizarAjustesCapas() {
+    var n = Object.keys(capasZoom).filter(function (id) { return document.getElementById(id).checked; }).length;
+    document.getElementById('menuCapasTxt').textContent = 'Elegir capas (' + n + ' activas)';
+  }
+  Object.keys(capasZoom).forEach(function (id) { document.getElementById(id).addEventListener('change', actualizarAjustesCapas); });
+  actualizarAjustesCapas();
   cargarParroquias();
   cargarConcellos();
   cargarMunisVector();
+  vistaComarcas();
+  vistaPaisaxe();
+  vistaGrandesAreas();
 })();
 </script>
 <script>
