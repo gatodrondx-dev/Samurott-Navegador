@@ -1,6 +1,6 @@
 {
-  "name": "Mapa de España",
-  "short_name": "Mapa España",
+  "name": "Samurott Navegador",
+  "short_name": "Samurott",
   "description": "Mapa de España con rutas guiadas, velocidad, rumbo, carretera, kilómetro, viaje, radares, Street View y capas del IGN y de la Xunta",
   "start_url": "./index.html",
   "scope": "./",
