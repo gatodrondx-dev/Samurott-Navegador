@@ -1,5 +1,5 @@
 // Guarda la aplicación y los archivos locales que se consultan. Los mapas y los datos en directo se piden a internet.
-const CACHE = 'mapa-espana-v35';
+const CACHE = 'mapa-espana-v36';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './radar-semaforo.jpg'];
 
 self.addEventListener('install', (e) => {

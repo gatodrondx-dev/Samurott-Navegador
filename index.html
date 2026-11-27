@@ -296,6 +296,9 @@
   #camRuta[hidden] { display: none; }
   #camRuta .cam-ruta-foto { display: grid; place-items: center; min-height: 0; background: var(--bg); border-radius: 6px; overflow: hidden; }
   #camRuta img { height: 100%; max-height: none; }
+  #camRutaError { padding: 5px; text-align: center; }
+  #camRutaEnlace:not([hidden]) { display: block; margin: 5px 0; color: var(--ink); }
+  #camRutaError:has(#camRutaMsg[hidden]):has(#camRutaEnlace[hidden]) { display: none; }
   #camRutaCamDist { color: var(--ink); font-weight: 700; }
   body.con-camara-ruta #guia { right: calc(var(--camRutaLado) + 18px); bottom: calc(var(--hudH, 0px) + 66px); }
   @media (max-width: 360px) { body.con-camara-ruta #guia { bottom: calc(var(--hudH, 0px) + 144px); } }
@@ -369,10 +372,11 @@
         <label class="op"><input type="checkbox" id="pitActual" checked> Pitido por velocidad actual</label>
       </details>
       <details class="menu-capas menu-campos"><summary>Próxima cámara de la ruta</summary>
-        <label class="op"><input type="checkbox" id="camRutaAviso"> Mostrar la cámara dentro de la distancia elegida</label>
+        <label class="op"><input type="checkbox" id="camRutaAviso" checked> Mostrar la cámara dentro de la distancia elegida</label>
         <label class="op"><input type="checkbox" id="camRutaSiempre"> Mostrar siempre la próxima cámara de la ruta</label>
         <label for="camRutaDistancia">Mostrar cámara a</label>
         <select id="camRutaDistancia"><option value="100">100 m</option><option value="250">250 m</option><option value="500" selected>500 m</option><option value="750">750 m</option><option value="1000">1.000 m</option><option value="1500">1.500 m</option></select>
+        <p id="camRutaEstado" class="nota" role="status"></p>
       </details>
       <details class="menu-capas"><summary>Pitidos y volumen</summary><div id="pitidosAjustes"></div></details>
     </details>
@@ -543,7 +547,12 @@
   </dialog>
   <section id="camRuta" aria-label="Cámara próxima en la ruta" hidden>
     <header><b id="camRutaNombre"></b><button type="button" id="camRutaCerrar" aria-label="Ocultar esta cámara">✕</button></header>
-    <div class="cam-ruta-foto"><img id="camRutaImg" alt="Imagen de tráfico" hidden><span id="camRutaMsg" role="status" hidden></span></div>
+    <div class="cam-ruta-foto">
+      <img id="camRutaImg" alt="Imagen de tráfico" hidden>
+      <div id="camRutaError"><span id="camRutaMsg" role="status" hidden></span>
+        <a id="camRutaEnlace" target="_blank" rel="noopener" hidden>Abrir imagen</a>
+      </div>
+    </div>
     <div id="camRutaCamDist"></div>
   </section>
   <div id="camPanel" hidden role="dialog" aria-label="Cámara de tráfico">
@@ -2519,7 +2528,6 @@ if (typeof L !== 'undefined') (function () {
     mostrarUbicacion(false);
     velocidadTramo = null;
     reiniciarLecturaRadar();
-    ocultarCamaraRuta();
   }
 
   function iniciarUbic() {
@@ -2789,11 +2797,12 @@ if (typeof L !== 'undefined') (function () {
     control.addEventListener('change', function () { guardarPreferenciaControl(control, true); });
   });
   function pintarMed() {
-    var mediaPanel = datosHud.hudMedia;
-    mediaPanel.hidden = !tramo || !document.getElementById('mostrar_hudMedia').checked;
+    var ahora = Date.now(), mediaPanel = datosHud.hudMedia;
+    var mostrarTramo = tramo && (!tramo.fin || ahora - tramo.fin < 30000);
+    mediaPanel.hidden = !mostrarTramo || !document.getElementById('mostrar_hudMedia').checked;
     hudViaje.textContent = viaje ? textoSesion('Viaje', viaje) : '';
-    if (tramo) {
-      var ahora = Date.now(), datos = datosTramo(tramo, ahora), media = datos.media;
+    if (mostrarTramo) {
+      var datos = datosTramo(tramo, ahora), media = datos.media;
       var lim = tramo.limite ?? Number(document.getElementById('tramoLimite').value);
       var superaMedia = media !== null && media - lim > 0.000001;
       var txt = 'Tramo ' + fmtTiempo((tramo.fin || ahora) - tramo.t0) + ' · ' + (datos.distancia / 1000).toFixed(1).replace('.', ',') +
@@ -3084,6 +3093,32 @@ if (typeof L !== 'undefined') (function () {
     document.body.classList.add('menu');
     menu.scrollIntoView({ block: 'start', inline: 'nearest' });
   });
+  var peticionBloqueoPantalla = null;
+  async function mantenerPantallaEncendida() {
+    if (!modoRuta || document.visibilityState !== 'visible' || !navigator.wakeLock ||
+        peticionBloqueoPantalla || (bloqueoPantalla && !bloqueoPantalla.released)) return;
+    try {
+      peticionBloqueoPantalla = navigator.wakeLock.request('screen');
+      var bloqueo = await peticionBloqueoPantalla;
+      if (!modoRuta || document.visibilityState !== 'visible') {
+        if (!bloqueo.released) await bloqueo.release();
+        return;
+      }
+      if (bloqueo.released) return;
+      bloqueoPantalla = bloqueo;
+      bloqueo.addEventListener('release', function () {
+        if (bloqueoPantalla === bloqueo) bloqueoPantalla = null;
+      }, { once: true });
+    } catch (err) {
+      // El sistema puede denegar el bloqueo mientras ahorra batería.
+    } finally {
+      peticionBloqueoPantalla = null;
+    }
+  }
+  document.addEventListener('visibilitychange', mantenerPantallaEncendida);
+  window.addEventListener('pageshow', mantenerPantallaEncendida);
+  setInterval(mantenerPantallaEncendida, 15000);
+
   function setModo(m) {
     var yaNavegaba = !!modoRuta;
     if (!m && ((viaje && !viaje.fin) || (tramo && !tramo.fin)) && !confirm('Hay un viaje o un tramo en curso. ¿Salir y perderlo?')) {
@@ -3101,8 +3136,13 @@ if (typeof L !== 'undefined') (function () {
     document.getElementById('orient').hidden = !modoRuta;
     document.getElementById('navAjustesBtn').hidden = !modoRuta;
     aplicarOrientacion();
-    if (bloqueoPantalla) { try { bloqueoPantalla.release(); } catch (err) {} bloqueoPantalla = null; }
-    if (!modoRuta) { seguir = false; ultimaLecturaHud = null; limpiarAvisosRadar(); cargarKm(); return; }
+    if (!modoRuta) {
+      var bloqueo = bloqueoPantalla;
+      bloqueoPantalla = null;
+      if (bloqueo && !bloqueo.released) bloqueo.release().catch(function () {});
+      seguir = false; ultimaLecturaHud = null; limpiarAvisosRadar(); cargarKm();
+      return;
+    }
     audioListo();
     mostrarUbicacion(true);
     hudKmh.textContent = '--'; hudCard.textContent = '--'; hudGrados.textContent = ''; hudExtra.textContent = '';
@@ -3113,9 +3153,7 @@ if (typeof L !== 'undefined') (function () {
     if (ubicWatch === null) {
       if (!iniciarUbic()) { document.getElementById('modo').value = ''; modoRuta = null; hud.hidden = true; return; }
     }
-    if (navigator.wakeLock) {                        // evita que la pantalla se apague mientras se usa
-      navigator.wakeLock.request('screen').then(function (l) { bloqueoPantalla = l; }).catch(function () {});
-    }
+    mantenerPantallaEncendida();
   }
 
   document.getElementById('modo').addEventListener('change', function (e) { setModo(e.target.value); });
@@ -3128,6 +3166,7 @@ if (typeof L !== 'undefined') (function () {
   var rutaPane = mapa.createPane('rutaPane');
   rutaPane.style.zIndex = 460;
   var puntoA = null, puntoB = null, rutaElegir = null, rutaCapa = null, rutaDatos = null;
+  var revisionRuta = 0, presetRutaActiva = null, temporizadorLlegada = null;
   var guiaPrimera = false, paradas = [], curvaIdx = 0, guiaCurvasDichas = {}, guiaHechas = 0;
   var guiaActiva = false, guiaIdx = 0, guiaPos = 0, guiaFuera = 0, guiaRecalc = 0, guiaDichos = {};
   var rutaMsg = document.getElementById('rutaMsg');
@@ -3277,8 +3316,14 @@ if (typeof L !== 'undefined') (function () {
       return !pasos.some(function (q) { return /^(turn|end of road|roundabout|rotary|roundabout turn|exit roundabout|exit rotary)$/.test(q.tipo) && Math.abs(q.d - c.sm) < 50; });
     });
   }
+  function quitarDibujoRuta() {
+    if (!rutaCapa) return;
+    mapa.removeLayer(rutaCapa);
+    rutaCapa.clearLayers();
+    rutaCapa = null;
+  }
   function dibujarRuta(ajustar) {
-    if (rutaCapa) mapa.removeLayer(rutaCapa);
+    quitarDibujoRuta();
     rutaCapa = L.layerGroup([
       L.polyline(rutaDatos.coords, { pane: 'rutaPane', color: '#ffffff', weight: 9, opacity: 0.85, lineJoin: 'round' }),
       L.polyline(rutaDatos.coords, { pane: 'rutaPane', color: '#2563eb', weight: 5, opacity: 1, lineJoin: 'round' })
@@ -3292,27 +3337,43 @@ if (typeof L !== 'undefined') (function () {
   }
   async function calcularRuta() {
     if (!puntoB) { rutaAviso('Elige primero el destino (B).'); return false; }
+    var revision = ++revisionRuta;
+    var destino = puntoB.getLatLng(), modo = document.getElementById('rutaModo').value;
+    var vias = paradas.map(function (m) { return m.getLatLng(); });
     rutaAviso('Calculando la ruta…');
     var A;
-    try { A = await obtenerOrigen(); } catch (err) { rutaAviso('No tengo tu ubicación. Elige el origen (A) en el mapa o activa la ubicación.'); return false; }
-    var modo = document.getElementById('rutaModo').value;
-    var rt = await pedirRuta(A, puntoB.getLatLng(), modo, paradas.map(function (m) { return m.getLatLng(); }));
+    try { A = await obtenerOrigen(); } catch (err) {
+      if (revision === revisionRuta) rutaAviso('No tengo tu ubicación. Elige el origen (A) en el mapa o activa la ubicación.');
+      return false;
+    }
+    if (revision !== revisionRuta) return false;
+    var rt = await pedirRuta(A, destino, modo, vias);
+    if (revision !== revisionRuta) return false;
     if (!rt) { rutaAviso('No he podido calcular la ruta. Comprueba la conexión o prueba otro destino.'); return false; }
     rutaDatos = prepararRuta(rt, modo);
     dibujarRuta(true);
     rutaAviso('');
     return true;
   }
-  document.getElementById('rutaCalcular').addEventListener('click', calcularRuta);
-  document.getElementById('rutaBorrar').addEventListener('click', function () {
+  document.getElementById('rutaCalcular').addEventListener('click', function () {
+    presetRutaActiva = null;
+    calcularRuta();
+  });
+  function quitarRuta() {
     detenerGuia();
-    if (rutaCapa) { mapa.removeLayer(rutaCapa); rutaCapa = null; }
+    presetRutaActiva = null;
     [puntoA, puntoB].forEach(function (m) { if (m) mapa.removeLayer(m); });
     puntoA = puntoB = rutaDatos = null;
     paradas.forEach(function (m) { mapa.removeLayer(m); }); paradas = []; listaParadas();
-    document.getElementById('rutaResumen').textContent = ''; document.getElementById('rutaPasos').innerHTML = '';
+    if (rutaElegir && rutaElegir !== 'avisoRadar') {
+      rutaElegir = null;
+      mapa.getContainer().classList.remove('soltando');
+    }
+    document.getElementById('rutaResumen').textContent = '';
+    document.getElementById('rutaPasos').textContent = '';
     textoPuntos(); rutaAviso('Ruta quitada.');
-  });
+  }
+  document.getElementById('rutaBorrar').addEventListener('click', quitarRuta);
 
   // ---- Avisos personalizados ----
   var avisoRadarForm = document.getElementById('avisoRadarForm');
@@ -3500,7 +3561,7 @@ if (typeof L !== 'undefined') (function () {
       var mismoDestino = destino.length >= 3 && seg.destino.includes(destino);
       var mismaVia = nombre.length >= 4 && (seg.nombre === nombre || seg.nombre.includes(nombre));
       var tolerancia = margen;
-      if (!mismaRef && !mismaVia) tolerancia = Math.min(tolerancia, estricto ? 10 : 16);
+      if (!mismaRef && !mismaVia) tolerancia = Math.min(tolerancia, estricto ? 10 : 30);
       if (estricto && dir === null && !ambos && !mismoDestino) tolerancia = Math.min(tolerancia, 8);
       var ax = (seg.a[1] - punto.lon) * escala, ay = (seg.a[0] - punto.lat) * 110540;
       var dx = (seg.b[1] - seg.a[1]) * escala, dy = (seg.b[0] - seg.a[0]) * 110540;
@@ -3757,13 +3818,14 @@ if (typeof L !== 'undefined') (function () {
     return mejor;
   }
   async function recalcular(ll) {
-    var rutaAnterior = rutaDatos;
+    var rutaAnterior = rutaDatos, revision = revisionRuta;
     var vias = paradas.slice(guiaHechas).map(function (q) { return q.getLatLng(); });     // solo las paradas que faltan
     var rt = await pedirRuta(ll, puntoB.getLatLng(), rutaAnterior.modo, vias);
-    if (!rt || !guiaActiva || rutaDatos !== rutaAnterior) return;
+    if (!rt || !guiaActiva || revision !== revisionRuta || rutaDatos !== rutaAnterior) return;
     rutaDatos = prepararRuta(rt, rutaDatos.modo, guiaHechas);
     dibujarRuta(false);
     guiaIdx = 0; guiaPos = 0; guiaDichos = {}; guiaFuera = 0; curvaIdx = 0; guiaCurvasDichas = {};
+    comprobarCamaraRuta(rutaDatos, 0);
   }
   function actualizarGuia(ll, prec, muestra) {
     var R = rutaDatos;
@@ -3771,7 +3833,6 @@ if (typeof L !== 'undefined') (function () {
     var p = proyectarEnRuta(ll);
     var rumboRuta = brg(R.coords[p.i], R.coords[p.i + 1]);
     var confirmaRuta = muestra && prec <= 35 && p.d <= Math.min(22, Math.max(10, prec));
-    var sentidoValido = confirmaRuta && (muestra.rumbo === null || diferenciaRumbos(muestra.rumbo, rumboRuta) <= 85);
     var coche = R.modo !== 'pie' && R.modo !== 'bici';
     if (confirmaRuta && coche) comprobarRadares(R, p.s, muestra, rumboRuta);
     else reiniciarLecturaRadar();
@@ -3790,7 +3851,8 @@ if (typeof L !== 'undefined') (function () {
     }
     guiaFuera = 0;
     var avance = p.s, resto = Math.max(0, R.dist - avance);
-    if (sentidoValido) comprobarCamaraRuta(R, avance);
+    // La posición indica qué tramo de la ruta mirar. Los avisos de radar conservan su filtro GPS.
+    if (p.d <= Math.max(35, Math.min(90, prec + 15))) comprobarCamaraRuta(R, avance);
     else ocultarCamaraRuta();
     var i = guiaIdx;
     while (i < R.pasos.length - 1 && R.pasos[i].d <= avance + 15) {      // primera maniobra que aún no has hecho
@@ -3818,7 +3880,12 @@ if (typeof L !== 'undefined') (function () {
       reiniciarLecturaRadar();
       cerrarTramoAutomatico(Date.now(), false);
       ocultarCamaraRuta();
-      setTimeout(function () { guiaEl.hidden = true; document.body.classList.remove('guiando'); document.getElementById('rutaIniciar').textContent = 'Iniciar guiado'; }, 8000);
+      temporizadorLlegada = setTimeout(function () {
+        temporizadorLlegada = null;
+        guiaEl.hidden = true;
+        document.body.classList.remove('guiando');
+        document.getElementById('rutaIniciar').textContent = 'Iniciar guiado';
+      }, 8000);
       return;
     }
     if (dist <= ahora) { if (!d.a) { d.a = d.b = d.c = 1; hablar(st.texto); } }
@@ -3827,12 +3894,15 @@ if (typeof L !== 'undefined') (function () {
   }
   async function iniciarGuia() {
     if (!rutaDatos) { var ok = await calcularRuta(); if (!ok) return; }
+    clearTimeout(temporizadorLlegada);
+    temporizadorLlegada = null;
+    if (!rutaCapa) dibujarRuta(false);
     guiaActiva = true; guiaIdx = 0; guiaPos = 0; guiaFuera = 0; guiaRecalc = 0; guiaDichos = {}; curvaIdx = 0; guiaCurvasDichas = {}; guiaHechas = 0;
     limpiarAvisosRadar();
     audioListo();
     cargarRadarCatalogo();
+    ocultarCamaraRuta();
     camRutaOmitidas.clear();
-    if (camRutaAviso.checked || camRutaSiempre.checked) cargarCamaras().then(refrescarCamaraRuta);
     guiaEl.hidden = false;
     document.body.classList.add('guiando');
     guiaPrimera = true;
@@ -3849,6 +3919,8 @@ if (typeof L !== 'undefined') (function () {
         guiaIdx = k0;
       }
     }
+    comprobarCamaraRuta(rutaDatos, avance0);
+    if (camRutaActivada()) cargarCamaras().then(refrescarCamaraRuta);
     document.getElementById('guiaIcono').textContent = '↑';
     document.getElementById('guiaDist').textContent = 'GO';
     document.getElementById('guiaInst').textContent = rutaDatos.pasos[0].texto;
@@ -3861,7 +3933,11 @@ if (typeof L !== 'undefined') (function () {
     hablar(avance0 > 100 ? 'Ruta iniciada. Continúa por la ruta.' : rutaDatos.pasos[0].texto);
   }
   function detenerGuia() {
+    ++revisionRuta;
+    clearTimeout(temporizadorLlegada);
+    temporizadorLlegada = null;
     guiaActiva = false;
+    quitarDibujoRuta();
     limpiarAvisosRadar();
     cerrarTramoAutomatico(Date.now(), false);
     ocultarCamaraRuta();
@@ -4257,13 +4333,15 @@ if (typeof L !== 'undefined') (function () {
     var nuevo = { nombre: nombre, modo: document.getElementById('rutaModo').value, a: pto(puntoA), b: pto(puntoB), paradas: paradas.map(pto) };
     var i = presets.findIndex(function (x) { return x.nombre === nombre; });
     if (i >= 0) presets[i] = nuevo; else { presets.push(nuevo); i = presets.length - 1; }
-    if (guardarPresets()) { pintarPresets(i); document.getElementById('presetNombre').value = ''; rutaAviso('Ruta «' + nombre + '» guardada.'); }
+    if (guardarPresets()) { presetRutaActiva = nuevo; pintarPresets(i); document.getElementById('presetNombre').value = ''; rutaAviso('Ruta «' + nombre + '» guardada.'); }
   });
   async function cargarPreset(i, iniciar) {
     var p = presets[i];
     if (!p) { rutaAviso('No hay ninguna ruta guardada elegida.'); return; }
     document.getElementById('menuRuta').open = true;
-    if (guiaActiva) detenerGuia();
+    detenerGuia();
+    presetRutaActiva = p;
+    rutaDatos = null;
     if (puntoA && !p.a) { mapa.removeLayer(puntoA); puntoA = null; }
     paradas.forEach(function (m) { mapa.removeLayer(m); }); paradas = [];
     document.getElementById('rutaModo').value = p.modo;
@@ -4279,7 +4357,8 @@ if (typeof L !== 'undefined') (function () {
   document.getElementById('presetBorrar').addEventListener('click', function () {
     var i = parseInt(presetSel.value, 10);
     if (isNaN(i) || !presets[i]) return;
-    var nombre = presets[i].nombre;
+    var borrada = presets[i], nombre = borrada.nombre;
+    if (borrada === presetRutaActiva) quitarRuta();
     presets.splice(i, 1); guardarPresets(); pintarPresets(); rutaAviso('Ruta «' + nombre + '» borrada.');
   });
   pintarPresets();
@@ -4473,7 +4552,10 @@ if (typeof L !== 'undefined') (function () {
       } catch (err) { fallos.push(nombre + ': no accesible'); }
     }
     if (ok) { camMsgMenu(camaras.length + ' cámaras cargadas' + (fechaCam ? ' (listado del ' + fechaCam + ')' : '') + '.'); dibujarCamaras(); refrescarCamaraRuta(); }
-    else camMsgMenu('No se ha podido cargar el listado de la DGT (' + fallos.join('; ') + '). Descarga el XML y cárgalo con el botón de abajo.');
+    else {
+      camMsgMenu('No se ha podido cargar el listado de la DGT (' + fallos.join('; ') + '). Descarga el XML y cárgalo con el botón de abajo.');
+      if (guiaActiva && camRutaActivada()) camRutaEstado.textContent = 'No se pudo cargar el catálogo de cámaras.';
+    }
   }
   function fuenteCamara(m) {
     var u = m.url;
@@ -4486,12 +4568,15 @@ if (typeof L !== 'undefined') (function () {
     u.searchParams.set('t', Date.now());
     return u.href;
   }
-  function mostrarImagenCamara(imagen, estado, camara) {
+  function mostrarImagenCamara(imagen, estado, camara, alFallar) {
     imagen.hidden = true;
     estado.hidden = false;
     estado.textContent = 'Cargando imagen…';
     imagen.onload = function () { imagen.hidden = false; estado.hidden = true; };
-    imagen.onerror = function () { imagen.hidden = true; estado.hidden = false; estado.textContent = 'Imagen no disponible.'; };
+    imagen.onerror = function () {
+      imagen.hidden = true; estado.hidden = false; estado.textContent = 'Imagen no disponible.';
+      if (alFallar) alFallar();
+    };
     imagen.src = urlCamara(camara);
   }
   function retirarImagenCamara(imagen) {
@@ -4529,7 +4614,7 @@ if (typeof L !== 'undefined') (function () {
   var aperturaExplorador = 0;
   document.getElementById('camExplorarAbrir').addEventListener('click', async function () {
     var apertura = ++aperturaExplorador;
-    ocultarCamaraRuta();
+    esconderPanelCamaraRuta();
     camExplorarNombre.textContent = '';
     camExplorarMsg.hidden = false; camExplorarMsg.textContent = 'Cargando cámaras…';
     camExplorarAnterior.disabled = camExplorarSiguiente.disabled = true;
@@ -4545,7 +4630,7 @@ if (typeof L !== 'undefined') (function () {
   });
   document.getElementById('camExplorarCerrar').addEventListener('click', function () { camExplorador.close(); });
   camExplorador.addEventListener('close', function () {
-    if (!camExplorador.open) { retirarImagenCamara(camExplorarImg); ordenCamaras = []; }
+    if (!camExplorador.open) { retirarImagenCamara(camExplorarImg); ordenCamaras = []; refrescarCamaraRuta(); }
   });
   camExplorarAnterior.addEventListener('click', function () { avanzarExplorador(-1); });
   camExplorarSiguiente.addEventListener('click', function () { avanzarExplorador(1); });
@@ -4576,16 +4661,18 @@ if (typeof L !== 'undefined') (function () {
 
   var camRutaAviso = document.getElementById('camRutaAviso'), camRutaDistancia = document.getElementById('camRutaDistancia');
   var camRutaPanel = document.getElementById('camRuta'), camRutaImg = document.getElementById('camRutaImg');
+  var enlaceCamaraRuta = document.getElementById('camRutaEnlace');
   var camRutaActual = null, camRutaOmitidas = new Set(), camRutaTiempo = 0;
   var camRutaSiempre = document.getElementById('camRutaSiempre'), camRutaPosicion = null;
-  var camarasEnRuta = new WeakMap();
+  var camarasEnRuta = new WeakMap(), camRutaEstado = document.getElementById('camRutaEstado');
+  function camRutaActivada() { return camRutaAviso.checked || camRutaSiempre.checked; }
   function buscarCamaraEnRuta(ruta, avance, distancia) {
     var cache = camarasEnRuta.get(ruta);
     if (!cache || cache.catalogo !== camaras) {
       var puntos = [];
       camaras.forEach(function (camara) {
-        asociarPuntoRuta(ruta, camara, 32, false).forEach(function (paso) {
-          puntos.push({ camara: camara, s: paso.s, ruta: ruta });
+        asociarPuntoRuta(ruta, camara, 60, false).forEach(function (paso) {
+          puntos.push({ camara: camara, s: paso.s, ruta: ruta, catalogo: camaras });
         });
       });
       puntos.sort(function (a, b) { return a.s - b.s; });
@@ -4600,6 +4687,10 @@ if (typeof L !== 'undefined') (function () {
   }
   function ocultarCamaraRuta() {
     camRutaPosicion = null;
+    camRutaEstado.textContent = '';
+    esconderPanelCamaraRuta();
+  }
+  function esconderPanelCamaraRuta() {
     if (camRutaPanel.hidden) return;
     camRutaPanel.hidden = true;
     document.body.classList.remove('con-camara-ruta');
@@ -4607,21 +4698,30 @@ if (typeof L !== 'undefined') (function () {
     retirarImagenCamara(camRutaImg);
   }
   function comprobarCamaraRuta(ruta, avance) {
-    if (camAbierta || camExplorador.open || !camaras.length || (!camRutaAviso.checked && !camRutaSiempre.checked)) {
-      ocultarCamaraRuta();
-      camRutaPosicion = { ruta: ruta, avance: avance };
+    camRutaPosicion = { ruta: ruta, avance: avance };
+    if (!camRutaActivada()) {
+      esconderPanelCamaraRuta();
+      camRutaEstado.textContent = '';
       return;
     }
-    camRutaPosicion = { ruta: ruta, avance: avance };
+    if (camAbierta || camExplorador.open) { esconderPanelCamaraRuta(); return; }
+    if (!camaras.length) {
+      esconderPanelCamaraRuta();
+      if (camPeticion || !camRutaEstado.textContent) camRutaEstado.textContent = 'Cargando el catálogo de cámaras…';
+      return;
+    }
     var distancia = camRutaSiempre.checked ? Infinity : Number(camRutaDistancia.value);
     var anterior = camRutaActual;
-    var proxima = anterior && anterior.ruta === ruta && anterior.s - avance >= -12 && anterior.s - avance <= distancia
+    var proxima = anterior && anterior.ruta === ruta && anterior.catalogo === camaras &&
+      anterior.s - avance >= -12 && anterior.s - avance <= distancia
       ? anterior : buscarCamaraEnRuta(ruta, avance, distancia);
     if (!proxima) {
-      ocultarCamaraRuta();
-      camRutaPosicion = { ruta: ruta, avance: avance };
+      esconderPanelCamaraRuta();
+      camRutaEstado.textContent = camRutaSiempre.checked ? 'No hay cámaras catalogadas por delante en esta ruta.'
+        : 'No hay cámaras de la ruta dentro de la distancia elegida.';
       return;
     }
+    camRutaEstado.textContent = '';
     camRutaActual = proxima;
     camRutaPanel.hidden = false;
     document.body.classList.add('con-camara-ruta');
@@ -4629,7 +4729,11 @@ if (typeof L !== 'undefined') (function () {
     document.getElementById('camRutaCamDist').textContent = fmtDist(Math.max(0, proxima.s - avance));
     if (!anterior || anterior.camara !== proxima.camara || Date.now() - camRutaTiempo >= 60000) {
       camRutaTiempo = Date.now();
-      mostrarImagenCamara(camRutaImg, document.getElementById('camRutaMsg'), proxima.camara);
+      enlaceCamaraRuta.hidden = true;
+      enlaceCamaraRuta.href = proxima.camara.url;
+      mostrarImagenCamara(camRutaImg, document.getElementById('camRutaMsg'), proxima.camara, function () {
+        enlaceCamaraRuta.hidden = false;
+      });
     }
   }
   function refrescarCamaraRuta() {
@@ -4644,15 +4748,13 @@ if (typeof L !== 'undefined') (function () {
       guardarPreferenciaControl(control, casilla);
       camRutaDistancia.disabled = camRutaSiempre.checked;
       refrescarCamaraRuta();
-      if (guiaActiva && (camRutaAviso.checked || camRutaSiempre.checked)) cargarCamaras().then(refrescarCamaraRuta);
+      if (guiaActiva && camRutaActivada()) cargarCamaras().then(refrescarCamaraRuta);
     });
   });
   camRutaDistancia.disabled = camRutaSiempre.checked;
   document.getElementById('camRutaCerrar').addEventListener('click', function () {
     if (camRutaActual) camRutaOmitidas.add(camRutaActual.camara.url);
-    var posicion = camRutaPosicion;
-    ocultarCamaraRuta();
-    camRutaPosicion = posicion;
+    esconderPanelCamaraRuta();
     refrescarCamaraRuta();
   });
   function ampliarCamara(ampliada) {
@@ -4718,7 +4820,7 @@ if (typeof L !== 'undefined') (function () {
     img.src = urlCamara(camAbierta);
   }
   function abrirCamara(m) {
-    ocultarCamaraRuta();
+    esconderPanelCamaraRuta();
     camAbierta = m;
     document.getElementById('camTitulo').textContent = m.nombre;
     document.getElementById('camPanelMsg').textContent = '';
@@ -4730,6 +4832,7 @@ if (typeof L !== 'undefined') (function () {
     camPanel.hidden = true; camAbierta = null; clearInterval(camTimer);
     ampliarCamara(false);
     document.getElementById('camImg').removeAttribute('src');
+    refrescarCamaraRuta();
   }
   document.getElementById('camCerrar').addEventListener('click', cerrarCamara);
   camAmpliar.addEventListener('click', alternarCamara);
