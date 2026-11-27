@@ -291,7 +291,8 @@
   #navAjustesBtn { position: absolute; z-index: 1060; right: 10px; bottom: calc(var(--hudH, 0px) + 15px); min-width: 44px; min-height: 44px; padding: 4px; font-size: 24px; }
   body.ruta .leaflet-bottom.leaflet-right { margin-bottom: 58px; }
   #guia { right: 62px; bottom: calc(var(--hudH, 0px) + 14px); }
-  main { --camRutaLado: min(clamp(140px, 45vw, 260px), 44vh); }
+  main { --camRutaLado: min(clamp(152px, 49vw, 285px), 48vh); }
+  main:has(#radarFicha:not([hidden])) { --camRutaLado: min(clamp(152px, 49vw, 285px), 48vh, calc(100vw - min(160px, 44vw) - 26px)); }
   #camRuta { right: 10px; bottom: calc(var(--hudH, 0px) + 63px); width: var(--camRutaLado); height: var(--camRutaLado); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
   #camRuta[hidden] { display: none; }
   #camRuta .cam-ruta-foto { display: grid; place-items: center; min-height: 0; background: var(--bg); border-radius: 6px; overflow: hidden; }
