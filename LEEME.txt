@@ -12,7 +12,7 @@ carpeta está publicada con dirección https://.
 GitHub Pages:
   1. Sube los archivos a la raíz del repositorio, con index.html y .nojekyll
      al mismo nivel. Incluye catalogos-mapa.js, camaras.json, sw.js,
-     manifest.webmanifest y los tres iconos PNG.
+     manifest.webmanifest, radar-semaforo.jpg y los tres iconos PNG.
   2. En Settings > Pages, selecciona Deploy from a branch, main y / (root).
   3. Cuando termine el despliegue, abre la URL que muestra GitHub Pages.
      Para actualizar, sube los archivos modificados a la misma rama.
@@ -64,6 +64,13 @@ QUÉ INCLUYE
     barras de grosor de las capas activas.
   - Cámaras de tráfico de la DGT (menú > Cámaras): se abren pequeñas en la app
     o en grande en una pestaña nueva.
+  - Avisos de radares asociados al trazado y al sentido durante el guiado. El tramo
+    se mide automáticamente si se reconocen su inicio y su final en la ruta.
+    En Ajustes de navegación puedes elegir el volumen y el audio de cada pitido.
+    Los radares fijos, móviles y láser muestran el límite cuando está disponible.
+    El radar de semáforo avisa con su propio pitido y una foto ilustrativa.
+    En Avisos personalizados puedes guardar un punto, elegir el sentido y
+    añadir un texto, una foto y un pitido distinto para ese punto.
   - Carga de tus propios radares desde un archivo.
   - Límites municipales, concellos y parroquias de Galicia, Street View,
     fotos aéreas de 1956-57 y 1981-86, relieve y mapas base del IGN.

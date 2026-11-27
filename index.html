@@ -38,7 +38,7 @@
   select { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font-size: 14px; }
   input[type=range] { width: 100%; accent-color: var(--accent); }
   .nota { color: var(--muted); font-size: 12.5px; line-height: 1.45; margin: 6px 0 0; }
-  #mapa { position: absolute; top: 0; bottom: 0; left: 270px; right: 0; background: #cfd8d3; }
+  #mapa { -webkit-touch-callout: none; position: absolute; top: 0; bottom: 0; left: 270px; right: 0; background: #cfd8d3; }
   #estado { position: absolute; z-index: 1000; left: 286px; bottom: 12px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 7px 11px; font-size: 13px; display: flex; gap: 14px; flex-wrap: wrap; max-width: calc(100% - 300px); }
   #estado b { color: var(--km); }
   .km-etq { background: var(--km); color: #fff; border: 0; border-radius: 4px; padding: 1px 5px; font-weight: 600; font-size: 11px; box-shadow: none; }
@@ -201,10 +201,10 @@
   .curva-tarjeta.n4 { background: #eab308; color: #111; }
   .curva-tarjeta.n5 { background: #84cc16; color: #111; }
   .curva-tarjeta.n6 { background: #22c55e; color: #111; }
-  body.sinbuscador header { position: absolute; top: 0; left: 0; z-index: 1100; background: transparent; border: 0; padding: calc(8px + env(safe-area-inset-top)) 8px 8px; }
+  body.sinbuscador > header { position: absolute; top: 0; left: 0; z-index: 1100; background: transparent; border: 0; padding: calc(8px + env(safe-area-inset-top)) 8px 8px; }
   body.sinbuscador #buscar, body.sinbuscador header h1 { display: none; }
   body.sinbuscador #btnMenu { box-shadow: 0 1px 8px rgba(0,0,0,.45); }
-  body.sinbuscador #curvaBox { top: calc(4px + env(safe-area-inset-top)); }
+  body.sinbuscador #curvaBox { top: calc(48px + env(safe-area-inset-top)); }
   .cam-icono { background: none; border: 0; }
   .cam-icono span { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 7px; background: #0f766e; font-size: 14px; border: 2px solid #fff; box-shadow: 0 0 4px rgba(0,0,0,.55); }
   #camPanel { position: absolute; right: 10px; top: 10px; width: min(500px, calc(100% - 20px)); z-index: 1070; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.45); padding: 8px; }
@@ -222,6 +222,18 @@
   #camPanel.ampliada { position: fixed; inset: 8px; width: auto; z-index: 5000; display: flex; flex-direction: column; }
   #camPanel.ampliada #camCuerpo { flex: 1; min-height: 0; }
   #camPanel.ampliada #camImg { width: 100%; height: 100%; min-height: 0; cursor: zoom-out; }
+  #camExplorar { width: min(560px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 14px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  #camExplorar::backdrop { background: rgba(0,0,0,.65); }
+  #camExplorar header, #camRuta header { display: flex; justify-content: space-between; align-items: center; flex-wrap: nowrap; padding: 0 0 6px; gap: 6px; border: 0; }
+  #camDeslizar { display: grid; place-items: center; touch-action: none; min-height: 140px; aspect-ratio: 16/10; background: var(--bg); border-radius: 8px; }
+  #camDeslizar img { display: block; width: 100%; height: 100%; max-height: 55vh; object-fit: contain; }
+  #camExplorar img[hidden], #camRuta img[hidden] { display: none; }
+  #camExplorar footer { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
+  #camRuta { position: absolute; right: 8px; bottom: calc(var(--hudH, 0px) + 10px); width: clamp(154px, 35vw, 285px); z-index: 1065; padding: 7px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 2px 12px rgba(0,0,0,.28); font-size: 12px; }
+  #camRuta b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #camRuta button { padding: 4px 8px; }
+  #camRuta img { display: block; width: 100%; max-height: 23vh; object-fit: contain; }
+  #camRutaCamDist { color: var(--muted); margin-top: 4px; }
   @media (max-width: 760px) {
     header h1 span { display: none; }
     #buscar { min-width: 0; }
@@ -246,7 +258,51 @@
   #hudBotones { gap: 8px; }
   #hud button { padding: 9px 12px; font-size: 14px; flex: 1 1 auto; }
   #orient button { padding: 10px 12px; font-size: 16px; }
-  .curva-tarjeta b { font-size: 30px; }
+  #curvaBox { gap: clamp(3px, 1.4vw, 8px); max-width: calc(100% - 16px); pointer-events: none; }
+  .curva-tarjeta { gap: 3px; padding: 6px clamp(4px, 1.3vw, 11px); }
+  .curva-tarjeta b { font-size: 45px; }
+  .curva-tarjeta svg { width: 54px; height: auto; }
+  @media (max-width: 420px) {
+    #curvaBox:has(.curva-tarjeta:nth-child(3)) b { font-size: clamp(30px, 10vw, 45px); }
+    #curvaBox:has(.curva-tarjeta:nth-child(3)) svg { width: clamp(36px, 11vw, 54px); }
+  }
+  #menuNavegacion, #menuNavegacion button, #menuNavegacion select { font-size: 16px; }
+  #hudOpciones .op { font-size: 17px; }
+  #hudMedia { border: 1px solid var(--line); border-radius: 12px; padding: 6px 9px; margin-bottom: 5px; background: var(--bg); text-align: center; }
+  #hudMedia strong { font-size: 34px; line-height: 1; }
+  #hudMedia small, #radarLimite small { display: block; }
+  #hudMedia.excede { border-color: #ef4444; color: #e64646; }
+  #avisosRadarHud { position: absolute; z-index: 1060; left: 10px; bottom: calc(var(--hudH, 0px) + 65px); display: grid; justify-items: start; gap: 6px; max-width: min(48vw, 220px); pointer-events: none; }
+  #radarLimite { min-width: 74px; padding: 6px 10px; border: 2px solid #ef4444; border-radius: 12px; background: var(--panel); text-align: center; box-shadow: 0 2px 8px #0005; }
+  #radarLimite strong { display: block; font-size: 36px; line-height: 1; }
+  #radarLimite.excede { background: #b91c1c; color: white; }
+  #radarFicha { width: min(160px, 44vw); padding: 7px; border: 2px solid #fca5a5; border-radius: 10px; background: #a51420; color: #fff; box-shadow: 0 2px 8px #0005; overflow-wrap: anywhere; }
+  #radarFicha b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.2; }
+  #radarFicha small { display: block; opacity: .92; }
+  #radarFichaTexto { margin: 3px 0 0; font-size: 13px; line-height: 1.18; }
+  #radarFichaFoto { display: block; width: 100%; height: min(86px, 14vh); margin-top: 5px; border-radius: 5px; object-fit: cover; background: #630e15; }
+  #radarFicha [hidden] { display: none; }
+  body.con-camara-ruta:has(#radarFicha:not([hidden])) #guia { right: 10px; bottom: calc(var(--hudH, 0px) + var(--camRutaLado) + 70px); }
+  #radarPuntoBanner { position: absolute; z-index: 1100; left: 50%; top: calc(62px + env(safe-area-inset-top)); transform: translateX(-50%); width: max-content; max-width: 92%; padding: 7px 9px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 2px 8px #0005; }
+  #avisoRadarForm { display: grid; gap: 5px; padding-bottom: 8px; }
+  #avisoRadarForm input:not([type=file]), #avisoRadarForm textarea { width: 100%; padding: 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); font: inherit; }
+  #avisoRadarForm input[type=file] { max-width: 100%; }
+  #avisosRadarLista { padding-left: 18px; overflow-wrap: anywhere; }
+  #navAjustesBtn { position: absolute; z-index: 1060; right: 10px; bottom: calc(var(--hudH, 0px) + 15px); min-width: 44px; min-height: 44px; padding: 4px; font-size: 24px; }
+  body.ruta .leaflet-bottom.leaflet-right { margin-bottom: 58px; }
+  #guia { right: 62px; bottom: calc(var(--hudH, 0px) + 14px); }
+  main { --camRutaLado: min(clamp(140px, 45vw, 260px), 44vh); }
+  #camRuta { right: 10px; bottom: calc(var(--hudH, 0px) + 63px); width: var(--camRutaLado); height: var(--camRutaLado); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  #camRuta[hidden] { display: none; }
+  #camRuta .cam-ruta-foto { display: grid; place-items: center; min-height: 0; background: var(--bg); border-radius: 6px; overflow: hidden; }
+  #camRuta img { height: 100%; max-height: none; }
+  #camRutaCamDist { color: var(--ink); font-weight: 700; }
+  body.con-camara-ruta #guia { right: calc(var(--camRutaLado) + 18px); bottom: calc(var(--hudH, 0px) + 66px); }
+  @media (max-width: 360px) { body.con-camara-ruta #guia { bottom: calc(var(--hudH, 0px) + 144px); } }
+  body.con-camara-ruta .leaflet-bottom.leaflet-right { margin-bottom: calc(var(--camRutaLado) + 66px); }
+  #pitidosAjustes { display: grid; gap: 8px; padding-bottom: 8px; }
+  #pitidosAjustes fieldset { min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
+  #pitidosAjustes input[type=file] { max-width: 100%; font-size: 14px; }
   aside button, aside select, aside input[type=text], aside input[type=search], aside input[type=number] { min-height: 40px; }
   label.op { padding: 7px 0; }
   #resumen { padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); }
@@ -271,7 +327,55 @@
       <option value="conducir">Conducir</option>
       <option value="andar">Andar</option>
     </select>
-    <details class="menu-capas"><summary>Datos de navegación</summary><div id="hudOpciones"></div></details>
+    <details id="menuNavegacion" class="menu-capas"><summary>Ajustes de navegación</summary>
+      <div id="hudOpciones" aria-label="Datos visibles en navegación"></div>
+      <details class="menu-capas menu-campos">
+        <summary>Aviso de radares cercanos</summary>
+        <label class="op"><input type="checkbox" id="radarAviso" checked> Activar los avisos en el guiado de ruta</label>
+        <label for="radarDistancia">Distancia de aviso</label>
+        <select id="radarDistancia"><option value="150">150 m</option><option value="300" selected>300 m</option><option value="500">500 m</option><option value="800">800 m</option><option value="1000">1.000 m</option></select>
+      </details>
+      <details class="menu-capas menu-campos">
+        <summary>Avisos personalizados</summary>
+        <form id="avisoRadarForm">
+          <label for="avisoRadarNombre">Nombre del aviso</label>
+          <input id="avisoRadarNombre" maxlength="65" required type="text">
+          <label for="avisoRadarTexto">Texto del aviso (opcional)</label>
+          <textarea id="avisoRadarTexto" rows="2" maxlength="100"></textarea>
+          <label for="avisoRadarVia">Carretera (opcional)</label>
+          <input id="avisoRadarVia" maxlength="50" placeholder="A-55" type="text">
+          <label for="avisoRadarSentido">Sentido</label>
+          <select id="avisoRadarSentido">
+            <option value="Ambos">Ambos sentidos</option><option value="N">Norte</option><option value="NE">Noreste</option>
+            <option value="E">Este</option><option value="SE">Sureste</option><option value="S">Sur</option>
+            <option value="SW">Suroeste</option><option value="W">Oeste</option><option value="NW">Noroeste</option>
+          </select>
+          <label for="avisoRadarFoto">Foto (opcional)</label>
+          <input id="avisoRadarFoto" type="file" accept="image/*">
+          <label for="avisoRadarSonido">Pitido de este punto (opcional)</label>
+          <input id="avisoRadarSonido" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus">
+          <button id="avisoRadarElegir" type="button" class="sec2">Elegir punto en el mapa</button>
+          <div id="avisoRadarPos" class="nota">Punto sin elegir.</div>
+          <button id="avisoRadarGuardar" type="submit">Guardar aviso</button>
+          <p id="avisoRadarMsg" class="nota" role="status"></p>
+        </form>
+        <ul id="avisosRadarLista" aria-label="Avisos guardados" hidden></ul>
+      </details>
+      <details class="menu-capas menu-campos">
+        <summary>Radar de tramo</summary>
+        <label for="tramoLimite">Límite (km/h)</label>
+        <input id="tramoLimite" type="number" min="10" max="200" value="100">
+        <label class="op"><input type="checkbox" id="pitMedia" checked> Pitido por velocidad media</label>
+        <label class="op"><input type="checkbox" id="pitActual" checked> Pitido por velocidad actual</label>
+      </details>
+      <details class="menu-capas menu-campos"><summary>Próxima cámara de la ruta</summary>
+        <label class="op"><input type="checkbox" id="camRutaAviso"> Mostrar la cámara dentro de la distancia elegida</label>
+        <label class="op"><input type="checkbox" id="camRutaSiempre"> Mostrar siempre la próxima cámara de la ruta</label>
+        <label for="camRutaDistancia">Mostrar cámara a</label>
+        <select id="camRutaDistancia"><option value="100">100 m</option><option value="250">250 m</option><option value="500" selected>500 m</option><option value="750">750 m</option><option value="1000">1.000 m</option><option value="1500">1.500 m</option></select>
+      </details>
+      <details class="menu-capas"><summary>Pitidos y volumen</summary><div id="pitidosAjustes"></div></details>
+    </details>
     <details id="menuRuta" class="menu-capas menu-campos">
       <summary>Ruta de A a B</summary>
       <select id="rutaModo" aria-label="Medio de transporte">
@@ -375,21 +479,6 @@
         <button type="button" id="curvasReset" class="sec2">Restablecer ajustes de curvas</button>
       </details>
       <details class="menu-capas menu-campos">
-        <summary>Aviso de radares cercanos</summary>
-        <label class="op"><input type="checkbox" id="radarAviso"> Avisar al acercarme en navegación</label>
-        <label for="radarDistancia">Distancia de aviso</label>
-        <select id="radarDistancia"><option value="150">150 m</option><option value="300" selected>300 m</option><option value="500">500 m</option><option value="800">800 m</option><option value="1000">1.000 m</option></select>
-        <button type="button" id="radarProbar" class="sec2">Probar sonido de radar</button>
-      </details>
-      <details class="menu-capas menu-campos">
-        <summary>Radar de tramo</summary>
-        <label for="tramoLimite">Límite (km/h)</label>
-        <input id="tramoLimite" type="number" min="10" max="200" value="100">
-        <label class="op"><input type="checkbox" id="pitMedia" checked> Pitido por velocidad media</label>
-        <label class="op"><input type="checkbox" id="pitActual" checked> Pitido por velocidad actual</label>
-        <button type="button" id="pitProbar" class="sec2">Probar pitido</button>
-      </details>
-      <details class="menu-capas menu-campos">
         <summary>Importar radares y cámaras</summary>
         <label for="radarArchivo">Radares</label>
         <input type="file" id="radarArchivo" accept=".gpx,.kml,.csv,.json,.geojson,.txt,.js">
@@ -423,6 +512,9 @@
       <p id="sitiosMsg" class="nota" role="status"></p>
     </details>
 
+    <details id="menuCamaras" class="menu-capas">
+      <summary>Ajustes de cámaras</summary>
+      <button type="button" id="camExplorarAbrir">Explorar cámaras al azar</button>
     <details id="menuCamPresets" class="menu-capas">
       <summary>Presets de cámaras</summary>
       <select id="camPreset" aria-label="Preset de cámaras"></select>
@@ -437,11 +529,23 @@
       </form>
       <p id="camPresetMsg" class="nota" role="status"></p>
     </details>
+    </details>
     <label class="op"><input type="checkbox" id="ocultarBuscador"> Ocultar buscador</label>
   </aside>
   <div id="mapa"></div>
   <div id="guia" hidden aria-live="polite"><div id="guiaIcono" aria-hidden="true">↑</div><b id="guiaDist"></b><span id="guiaInst" hidden></span><span id="guiaResto" hidden></span></div>
   <div id="curvaBox" hidden aria-live="polite"></div>
+  <dialog id="camExplorar" aria-labelledby="camExplorarTitulo">
+    <header><b id="camExplorarTitulo">Cámaras al azar</b><button type="button" id="camExplorarCerrar" aria-label="Cerrar explorador">✕</button></header>
+    <p id="camExplorarNombre" aria-live="polite"></p>
+    <div id="camDeslizar"><img id="camExplorarImg" alt="Imagen de la cámara" hidden><span id="camExplorarMsg" role="status">Cargando cámaras…</span></div>
+    <footer><button type="button" id="camExplorarAnterior">Anterior</button><button type="button" id="camExplorarSiguiente">Siguiente</button></footer>
+  </dialog>
+  <section id="camRuta" aria-label="Cámara próxima en la ruta" hidden>
+    <header><b id="camRutaNombre"></b><button type="button" id="camRutaCerrar" aria-label="Ocultar esta cámara">✕</button></header>
+    <div class="cam-ruta-foto"><img id="camRutaImg" alt="Imagen de tráfico" hidden><span id="camRutaMsg" role="status" hidden></span></div>
+    <div id="camRutaCamDist"></div>
+  </section>
   <div id="camPanel" hidden role="dialog" aria-label="Cámara de tráfico">
     <div id="camBarra"><button type="button" id="camAmpliar" aria-expanded="false" aria-controls="camCuerpo"><b id="camTitulo"></b> <span id="camTamano">Ampliar</span></button><button type="button" id="camCerrar" aria-label="Cerrar la cámara">✕</button></div>
     <div id="camCuerpo"><img id="camImg" alt="Imagen de la cámara de tráfico"><div id="camMsg" hidden></div></div>
@@ -451,19 +555,26 @@
   <div id="orient" hidden>
     <button type="button" id="lockBtn" aria-label="Bloquear el mapa sobre la flecha o dejarlo libre">🔒 Bloqueado</button>
     <button type="button" id="orientBtn" aria-label="Orientación del mapa"><span id="orientFlecha">↑</span> <span id="orientTxt">Norte arriba</span></button>
-    <button type="button" id="guiaMuteNav" aria-label="Silenciar o activar la voz de la ruta">➜🔊</button>
-    <button type="button" id="guiaMuteCur" aria-label="Silenciar o activar la voz de las curvas">↰🔊</button>
-    <button type="button" id="guiaParar" aria-label="Parar el guiado" hidden>■</button>
   </div>
+  <button type="button" id="navAjustesBtn" aria-label="Ajustes de navegación" hidden>⚙</button>
+  <div id="avisosRadarHud">
+    <div id="radarFicha" role="status" hidden><small id="radarFichaTipo"></small><b id="radarFichaNombre" hidden></b><p id="radarFichaTexto" hidden></p><img id="radarFichaFoto" alt="Foto del aviso personalizado" hidden></div>
+    <div id="radarLimite" hidden><small id="radarLimiteTipo"></small><strong></strong><small>km/h</small></div>
+  </div>
+  <div id="radarPuntoBanner" hidden>Toca el mapa para situar el aviso. <button id="avisoRadarCancelar" type="button">Cancelar</button></div>
   <div id="atrib" hidden></div>
   <div id="hud" hidden aria-live="off">
-    <div id="hudVel"><span id="hudKmh">--</span><small>km/h</small></div>
+    <div>
+      <div id="hudMedia" hidden><small>Media del tramo</small><strong>—</strong><small>km/h</small></div>
+      <div id="hudVel"><span id="hudKmh">--</span><small>km/h</small></div>
+    </div>
     <div id="hudInfo">
       <div id="hudRuta"></div>
       <div id="hudSentido"></div>
       <div id="hudMuni"></div>
       <div id="hudParro"></div>
       <div id="hudComarca"></div>
+      <div id="hudPaisaxe"></div>
       <div id="hudArea"></div>
       <div id="hudExtra"></div>
       <div id="hudAlt"></div>
@@ -522,7 +633,7 @@ if (typeof L === 'undefined') { document.getElementById('fallo').style.display =
 <script>
 if (typeof L !== 'undefined') (function () {
   var usarProxy = /^https?:$/.test(location.protocol) && !/(^|\.)github\.io$/i.test(location.hostname);
-  var mapa = L.map('mapa', { zoomControl: true }).setView([40.2, -3.7], 6);
+  var mapa = L.map('mapa', { zoomControl: true, tapHold: false }).setView([40.2, -3.7], 6);
   mapa.attributionControl.setPrefix(false);
 
   var capasZoom = {
@@ -1215,7 +1326,13 @@ if (typeof L !== 'undefined') (function () {
   var radarCatalogoMarcadores = new Map();
   var radaresMapa = new Map();
   var radarCatalogoPuntos = null, radarCatalogoCargando = false;
-  var radarPropiosPuntos = [];
+  var radarPropiosPuntos = [], avisosPersonales = [];
+  try {
+    var avisosGuardados = JSON.parse(localStorage.getItem('avisosRadarPersonales') || '[]');
+    if (Array.isArray(avisosGuardados)) avisosPersonales = avisosGuardados.filter(function (p) {
+      return p && p.id && Number.isFinite(p.lat) && Number.isFinite(p.lon);
+    });
+  } catch (err) {}
   var radarCatalogoControl = document.getElementById('radarCatalogo');
   var radarCatalogoMsg = document.getElementById('radarCatalogoMsg');
   function ctr(t) { return '<span class="contra">' + escHtml(t) + '</span>'; }
@@ -1236,22 +1353,25 @@ if (typeof L !== 'undefined') (function () {
     if (!isNaN(lat) && !isNaN(lon)) {
       var nom = primero(nodo, ['name', 'title', 'nombre', 'titulo', 'description', 'descripcion', 'desc']);
       nom = isNaN(nom) && typeof nom === 'string' ? nom.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '';
-      var lim = limiteDeTexto(primero(nodo, ['maxspeed', 'velocidad', 'speed', 'limite']) || nom);
-      pts.push({ lat: lat, lon: lon, nombre: nom, lim: typeof lim === 'string' ? lim : '' });
+      var lim = limiteDeTexto(primero(nodo, ['maxspeed', 'velocidad', 'speed', 'limite', 'lim']) || nom);
+      pts.push({ lat: lat, lon: lon, nombre: nom, lim: lim, categoria: primero(nodo, ['categoria', 'category', 'tipo', 'type']) || '', direccion: primero(nodo, ['direccion', 'direction', 'rumbo', 'sentido', 'bearing']), via: primero(nodo, ['via', 'road', 'ref']) || '' });
       return;
     }
     Object.keys(nodo).forEach(function (k) { buscarPuntosJson(nodo[k], pts, prof + 1); });
   }
   function leerRadares(txt) {
     var pts = [], t = txt.trim();
+    if (!t) return pts;
     if (t.charAt(0) === '{' || t.charAt(0) === '[') {
       var j = JSON.parse(t);
       (j.features || []).forEach(function (f) {
         var c = f.geometry && f.geometry.type === 'Point' ? f.geometry.coordinates : null;
         if (!c) return;
         var p = f.properties || {}, nom = p.name || p.nombre || p.Name || p.title || '';
-        var punto = { lat: c[1], lon: c[0], nombre: nom, lim: limiteDeTexto(p.maxspeed || p.velocidad || p.speed || nom) };
-        if (typeof p.category === 'string') punto.categoria = p.category;
+        var punto = { lat: c[1], lon: c[0], nombre: nom, lim: limiteDeTexto(p.maxspeed || p.velocidad || p.speed || p.limite || p.lim || nom) };
+        punto.categoria = p.categoria || p.category || p.tipo || p.type;
+        punto.direccion = p.direccion ?? p.direction ?? p.rumbo ?? p.sentido ?? p.bearing;
+        punto.via = p.via || p.road || p.ref;
         pts.push(punto);
       });
       if (!pts.length) buscarPuntosJson(j, pts, 0);
@@ -1275,19 +1395,24 @@ if (typeof L !== 'undefined') (function () {
       var iLat = cab.findIndex(function (h) { return /^(lat|latitud|latitude|y)$/.test(h); });
       var iLon = cab.findIndex(function (h) { return /^(lon|lng|long|longitud|longitude|x)$/.test(h); });
       var iNom = cab.findIndex(function (h) { return /^(name|nombre|descripcion|description|desc)$/.test(h); });
+      var iDir = cab.findIndex(function (h) { return /^(direccion|direction|sentido|rumbo|bearing)$/.test(h); });
+      var iVia = cab.findIndex(function (h) { return /^(via|road|ref|carretera)$/.test(h); });
+      var iTipo = cab.findIndex(function (h) { return /^(tipo|type|categoria|category)$/.test(h); });
+      var iLim = cab.findIndex(function (h) { return /^(lim|limite|maxspeed|speed|velocidad)$/.test(h); });
       var conCab = iLat >= 0 && iLon >= 0;
       for (var i = conCab ? 1 : 0; i < lineas.length; i++) {
         var c = lineas[i].split(sep).map(function (h) { return h.trim().replace(/^"|"$/g, ''); });
         var lat, lon, nom;
         if (conCab) {
-          lat = parseFloat(c[iLat].replace(',', '.')); lon = parseFloat(c[iLon].replace(',', '.'));
+          lat = parseFloat((c[iLat] || '').replace(',', '.')); lon = parseFloat((c[iLon] || '').replace(',', '.'));
           nom = iNom >= 0 ? c[iNom] : c.slice(0, 5).join(' ');
         } else {
           var a = parseFloat(c[0]), b = parseFloat(c[1]);
           if (a >= 34 && a <= 45 && b > -20 && b < 6) { lat = a; lon = b; } else { lon = a; lat = b; }   // formato "lon,lat" o "lat,lon"
           nom = c.slice(2).join(' ');
         }
-        pts.push({ lat: lat, lon: lon, nombre: nom || '', lim: limiteDeTexto(nom) });
+        pts.push({ lat: lat, lon: lon, nombre: nom || '', lim: limiteDeTexto((conCab && c[iLim]) || nom),
+          via: conCab ? c[iVia] : undefined, direccion: conCab ? c[iDir] : undefined, categoria: conCab ? c[iTipo] : undefined });
       }
     }
     return pts.filter(function (p) { return isFinite(p.lat) && isFinite(p.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180; });
@@ -1304,6 +1429,7 @@ if (typeof L !== 'undefined') (function () {
       var clave = claveRadar(p);
       if (!puntos.has(clave)) puntos.set(clave, p);
     });
+    avisosPersonales.forEach(function (p) { puntos.set('personal:' + p.id, p); });
     radaresMapa = puntos;
     pintarRadarCatalogo();
   }
@@ -1328,7 +1454,7 @@ if (typeof L !== 'undefined') (function () {
     radaresMapa.forEach(function (p, clave) {
       var ll = [p.lat, p.lon];
       if (radarCatalogoMarcadores.has(clave) || !vista.contains(ll)) return;
-      var marcador = L.circleMarker(ll, { pane: 'radarPane', renderer: radarCatalogoLienzo, radius: 6, color: '#fff', weight: 1.5, fillColor: '#2563eb', fillOpacity: 1 })
+      var marcador = L.circleMarker(ll, { pane: 'radarPane', renderer: radarCatalogoLienzo, radius: 6, color: '#fff', weight: 1.5, fillColor: p.id ? '#b91c1c' : '#2563eb', fillOpacity: 1 })
         .bindPopup(popupRadar(p)).addTo(radarCatalogoGrupo);
       radarCatalogoMarcadores.set(clave, { punto: p, marcador: marcador });
     });
@@ -1527,6 +1653,11 @@ if (typeof L !== 'undefined') (function () {
     queueMicrotask(function () { mapa.removeLayer(anterior); });
   });
   mapa.on('click', function (e) {
+    if (rutaElegir === 'avisoRadar') {
+      var punto = e.originalEvent ? latlngDePulsacion(e.originalEvent) : e.latlng;
+      elegirPuntoAvisoRadar(punto);
+      return;
+    }
     if (modoSV) { abrirSV(e.latlng); return; }
     if (rutaElegir) {
       var cual = rutaElegir; rutaElegir = null; mapa.getContainer().classList.remove('soltando');
@@ -1534,20 +1665,74 @@ if (typeof L !== 'undefined') (function () {
       else { ponerPunto(cual, e.latlng); rutaAviso(cual === 'B' ? 'Destino colocado. Pulsa «Calcular ruta».' : 'Origen colocado.'); }
       return;
     }
+  });
+  var superficieMapa = mapa.getContainer(), pulsacionMapa = null, pulsacionConsumida = null;
+  function cancelarPulsacionMapa() {
+    if (pulsacionMapa) clearTimeout(pulsacionMapa.timer);
+    pulsacionMapa = null;
+  }
+  function esFondoMapa(e) {
+    return !e.target.closest('.leaflet-control, .leaflet-marker-icon, .leaflet-popup');
+  }
+  superficieMapa.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' || modoSV || rutaElegir) return;
+    if (!e.isPrimary) { cancelarPulsacionMapa(); return; }
+    if (!esFondoMapa(e)) return;
+    pulsacionConsumida = null;
+    cancelarPulsacionMapa();
+    pulsacionMapa = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: setTimeout(function () {
+      cancelarPulsacionMapa();
+      if (modoSV || rutaElegir) return;
+      pulsacionConsumida = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      colocarMarcaConsulta(latlngDePulsacion(e));
+    }, 1000) };
+  }, true);
+  window.addEventListener('pointermove', function (e) {
+    if (pulsacionMapa && e.pointerId === pulsacionMapa.id &&
+        Math.hypot(e.clientX - pulsacionMapa.x, e.clientY - pulsacionMapa.y) > 9) cancelarPulsacionMapa();
+  });
+  ['pointerup', 'pointercancel'].forEach(function (tipo) {
+    window.addEventListener(tipo, function (e) {
+      if (pulsacionMapa && e.pointerId === pulsacionMapa.id) cancelarPulsacionMapa();
+      if (pulsacionConsumida && e.pointerId === pulsacionConsumida.id) pulsacionConsumida.fin = Date.now();
+    }, true);
+  });
+  superficieMapa.addEventListener('click', function (e) {
+    if (!pulsacionConsumida || !pulsacionConsumida.fin || Date.now() - pulsacionConsumida.fin > 500 ||
+        Math.hypot(e.clientX - pulsacionConsumida.x, e.clientY - pulsacionConsumida.y) > 12) return;
+    pulsacionConsumida = null;
+    e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
+  mapa.on('dragstart zoomstart', cancelarPulsacionMapa);
+  superficieMapa.addEventListener('contextmenu', function (e) {
+    if (!esFondoMapa(e)) return;
+    e.preventDefault();
+    if ((e.pointerType && e.pointerType !== 'mouse') || e.sourceCapabilities?.firesTouchEvents || e.button !== 2 || modoSV || rutaElegir) return;
+    colocarMarcaConsulta(latlngDePulsacion(e));
+  });
+  function latlngDePulsacion(e) {
+    if (!orientRumbo || !seguir || !modoRuta || !rotAcum) return mapa.mouseEventToLatLng(e);
+    var rect = superficieMapa.getBoundingClientRect(), centro = mapa.getSize().divideBy(2);
+    var x = e.clientX - rect.left - rect.width / 2, y = e.clientY - rect.top - rect.height / 2;
+    var a = rotAcum * Math.PI / 180;
+    return mapa.containerPointToLatLng(centro.add(L.point(x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a))));
+  }
+  function colocarMarcaConsulta(ll) {
+    document.body.classList.remove('menu');
     if (marca) {
       var anterior = marca;
       marca = null;
       mapa.removeLayer(anterior);
     }
-    var punto = marca = L.marker(e.latlng).addTo(mapa);
-    var lat = e.latlng.lat, lng = e.latlng.lng;
+    var punto = marca = L.marker(ll).addTo(mapa);
+    var lat = ll.lat, lng = ll.lng;
     var svUrl = 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + lat.toFixed(6) + ',' + lng.toFixed(6);
     var parro = '', lugarTxt = 'Buscando municipio…';
     var contenido = document.createElement('div'), datosPunto = document.createElement('div');
     var guardarPunto = document.createElement('button');
     guardarPunto.type = 'button'; guardarPunto.textContent = 'Guardar marcador';
     guardarPunto.addEventListener('click', function () {
-      prepararSitio(e.latlng, nombreMunicipio);
+      prepararSitio(ll, nombreMunicipio);
       punto.closePopup();
     });
     contenido.append(datosPunto, guardarPunto);
@@ -1561,7 +1746,7 @@ if (typeof L !== 'undefined') (function () {
     }
     pintar();
     punto.bindPopup(contenido).openPopup();
-    if (mapa.hasLayer(parroGrupo) && GAL_BOUNDS.contains(e.latlng)) {
+    if (mapa.hasLayer(parroGrupo) && GAL_BOUNDS.contains(ll)) {
       var qp = PARRO_URL + '/21/query?f=json&geometry=' + lng + ',' + lat +
         '&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=PARROQUIA&returnGeometry=false';
       fetch(qp).then(function (r) { return r.json(); }).then(function (d) {
@@ -1569,7 +1754,7 @@ if (typeof L !== 'undefined') (function () {
         if (f && f.attributes && f.attributes.PARROQUIA) { parro = f.attributes.PARROQUIA; pintar(); }
       }).catch(function () {});
     }
-    var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=es&lat=' + e.latlng.lat + '&lon=' + e.latlng.lng;
+    var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=es&lat=' + ll.lat + '&lon=' + ll.lng;
     fetch(url).then(function (r) { return r.json(); }).then(function (d) {
       var a = d.address || {};
       var muni = a.city || a.town || a.village || a.municipality || a.hamlet || '';
@@ -1578,7 +1763,7 @@ if (typeof L !== 'undefined') (function () {
       lugarTxt = nombreMunicipio || 'Sin datos para este punto';
       pintar();
     }).catch(function () { lugarTxt = 'No se pudo consultar el municipio'; pintar(); });
-  });
+  }
 
   // Marcadores guardados y carpetas
   var sitios = { carpetas: [], puntos: [] }, sitioPendiente = null;
@@ -1854,18 +2039,19 @@ if (typeof L !== 'undefined') (function () {
   var hudOpciones = document.getElementById('hudOpciones'), datosHud = {};
   var ultimaLecturaHud = null;
   [['hudVel', 'Velocidad'], ['hudRumbo', 'Rumbo'], ['hudRuta', 'Carretera y kilómetro'], ['hudSentido', 'Sentido'],
-    ['hudMuni', 'Municipio y provincia'], ['hudParro', 'Parroquia'], ['hudComarca', 'Comarca'], ['hudArea', 'Gran área paisaxística'],
-    ['hudExtra', 'Ritmo a pie'], ['hudAlt', 'Altitud'], ['hudSol', 'Salida y puesta de sol'], ['hudViaje', 'Resumen del viaje'], ['hudTramo', 'Resumen del tramo']
+    ['hudMuni', 'Municipio y provincia'], ['hudParro', 'Parroquia'], ['hudComarca', 'Comarca'], ['hudPaisaxe', 'Comarca paisaxística'], ['hudArea', 'Gran área paisaxística'],
+    ['hudExtra', 'Ritmo a pie'], ['hudAlt', 'Altitud'], ['hudSol', 'Salida y puesta de sol'], ['hudViaje', 'Resumen del viaje'], ['hudTramo', 'Resumen del tramo'], ['hudMedia', 'Velocidad media del tramo']
   ].forEach(function (opcion) {
     var dato = document.getElementById(opcion[0]), etiqueta = document.createElement('label'), casilla = document.createElement('input');
     casilla.id = 'mostrar_' + opcion[0]; casilla.type = 'checkbox'; casilla.checked = true;
     restaurarPreferenciaControl(casilla, true);
     datosHud[opcion[0]] = dato;
-    dato.hidden = !casilla.checked;
+    dato.hidden = opcion[0] === 'hudMedia' || !casilla.checked;
     etiqueta.className = 'op'; etiqueta.append(casilla, opcion[1]); hudOpciones.appendChild(etiqueta);
     casilla.addEventListener('change', function () {
       guardarPreferenciaControl(casilla, true);
-      dato.hidden = !casilla.checked;
+      if (opcion[0] === 'hudMedia') pintarMed();
+      else dato.hidden = !casilla.checked;
       if (modoRuta && ultimaLecturaHud) actualizarHud(ultimaLecturaHud.r, ultimaLecturaHud.ll, ultimaLecturaHud.prec);
     });
   });
@@ -1947,6 +2133,7 @@ if (typeof L !== 'undefined') (function () {
   var lugar = { muni: '', prov: '', parro: '', ll: null, t: 0, buscando: false, hasta: 0 };
   var territoriosHud = {
     hudComarca: { url: PARRO_URL, capas: [9, 10], campo: 'COMARCA', prefijo: 'Comarca: ' },
+    hudPaisaxe: { url: PAISAXE_URL.replace(/\/$/, ''), capas: [4], campo: 'COMARCA', prefijo: 'Comarca paisaxística: ' },
     hudArea: { url: PAISAXE_URL.replace(/\/$/, ''), capas: [2], campo: 'GRANAREA', prefijo: 'Gran área paisaxística: ' }
   };
   async function buscarTerritorioHud(config, ll) {
@@ -2286,9 +2473,8 @@ if (typeof L !== 'undefined') (function () {
     var muestraGPS = typeof pos.timestamp === 'number' ? Math.min(ahora, pos.timestamp) : ahora;
     if (r.v !== null && ahora - muestraGPS <= 5000) {
       velocidadTramo = { v: r.v, t: muestraGPS };
-      if (tramo && !tramo.fin) actualizarTramo(tramo, muestraGPS, r.v);
+      if (tramo && !tramo.fin && !tramo.automatico) actualizarTramo(tramo, muestraGPS, r.v);
     }
-    if (ahora - muestraGPS <= 5000) comprobarRadares(ll, prec);
     var gpsAlt = (typeof pos.coords.altitude === 'number') ? pos.coords.altitude : null;
     if (gpsAlt === null && ((modoRuta && !datosHud.hudAlt.hidden) || (viaje && !viaje.fin))) consultarAltitud(ll);
     altActual = gpsAlt !== null ? gpsAlt : (altDEM && ahora - altDEM.t < 180000 ? altDEM.v : null);
@@ -2316,7 +2502,9 @@ if (typeof L !== 'undefined') (function () {
       mapa.setView(ll, mapa.getZoom(), { animate: false });
     }
     if (modoRuta) actualizarHud(r, ll, prec);
-    if (guiaActiva) actualizarGuia(ll, prec);
+    if (guiaActiva) actualizarGuia(ll, prec, ahora - muestraGPS <= 5000 ? {
+      t: muestraGPS, v: Number.isFinite(pos.coords.speed) && pos.coords.speed >= 0 ? pos.coords.speed : r.v, rumbo: r.mov ? r.rumbo : null
+    } : null);
     else if (modoRuta === 'conducir' && document.getElementById('curvasLibre').checked) actualizarCurvasLibre(ll, r, prec);
     else document.getElementById('curvaBox').hidden = true;
     document.getElementById('lugar').textContent = 'Tu ubicación (precisión ±' + prec + ' m)';
@@ -2330,6 +2518,8 @@ if (typeof L !== 'undefined') (function () {
     if (ubicWatch !== null) { navigator.geolocation.clearWatch(ubicWatch); ubicWatch = null; }
     mostrarUbicacion(false);
     velocidadTramo = null;
+    reiniciarLecturaRadar();
+    ocultarCamaraRuta();
   }
 
   function iniciarUbic() {
@@ -2445,71 +2635,132 @@ if (typeof L !== 'undefined') (function () {
     if (velocidad !== null) ses.max = Math.max(ses.max, velocidad * 3.6);
   }
   function datosTramo(ses, ahora) {
+    if (ses.automatico) return { distancia: ses.dist, media: ses.medido > 0 ? ses.dist * 3600 / ses.medido : null };
     var dt = ses.fin ? 0 : intervaloTramo(ses, ahora);
     var distancia = ses.dist + ses.v * dt / 1000, medido = ses.medido + dt;
     return { distancia: distancia, media: medido ? distancia / (medido / 1000) * 3.6 : (ses.v === null ? null : ses.v * 3.6) };
   }
-  // ---- Pitido de aviso ----
-  var audioCtx = null, ultPitido = 0, velActualKmh = 0;
+  // ---- Sonidos de navegación ----
+  var audioCtx = null, velActualKmh = 0;
+  var pitidos = {
+    fijo: { nombre: 'Radar fijo', tonos: [540, 720, 960] },
+    exceso: { nombre: 'Exceso de velocidad en radar fijo', tonos: [1550, 730, 1550, 730, 1550, 730], onda: 'sawtooth' },
+    movil: { nombre: 'Radar móvil y láser', tonos: [540, 720, 960] },
+    personalizado: { nombre: 'Avisos personalizados', tonos: [580, 880, 580] },
+    semaforo: { nombre: 'Radar de semáforo', tonos: [880, 620, 880] },
+    otro: { nombre: 'Otros avisos de radar', tonos: [540, 720, 960] },
+    inicio: { nombre: 'Inicio de tramo', tonos: [480, 650, 840] },
+    fin: { nombre: 'Fin de tramo', tonos: [840, 650, 480] },
+    media: { nombre: 'Exceso de velocidad media', tonos: [1000, 1000], onda: 'square' },
+    actual: { nombre: 'Exceso de velocidad actual en el tramo', tonos: [650, 1050], onda: 'square' }
+  };
   function audioListo() {
     try {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
     } catch (err) {}
   }
-  function pitar(forzar) {
-    var ahora = Date.now();
-    if (!forzar && ahora - ultPitido < 3000) return;      // como mucho un aviso cada 3 segundos
-    ultPitido = ahora;
+  function sonarPitido(tipo, espera, audioDelPunto) {
+    var sonido = pitidos[tipo], nivel = Number(sonido.volumen.value) / 100;
+    if (!nivel) return;
     audioListo();
     if (!audioCtx) return;
-    try {
-      [0, 0.22].forEach(function (d) {
-        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = 'square'; o.frequency.value = 1000; g.gain.value = 0.2;
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(audioCtx.currentTime + d); o.stop(audioCtx.currentTime + d + 0.15);
-      });
-    } catch (err) {}
+    var t0 = audioCtx.currentTime + (espera || 0);
+    var buffer = audioDelPunto || sonido.buffer;
+    if (buffer) {
+      var fuente = audioCtx.createBufferSource(), ganancia = audioCtx.createGain();
+      fuente.buffer = buffer;
+      ganancia.gain.value = nivel;
+      fuente.connect(ganancia).connect(audioCtx.destination);
+      fuente.start(t0);
+      return;
+    }
+    var paso = tipo === 'exceso' ? 0.16 : 0.12;
+    sonido.tonos.forEach(function (hz, i) {
+      var t = t0 + i * paso, fin = t + paso * 0.85;
+      var tono = audioCtx.createOscillator(), volumen = audioCtx.createGain();
+      tono.type = sonido.onda || 'sine';
+      tono.frequency.setValueAtTime(hz, t);
+      if (tipo === 'exceso') tono.frequency.exponentialRampToValueAtTime(hz * 0.7, fin);
+      volumen.gain.setValueAtTime(0, t);
+      volumen.gain.linearRampToValueAtTime(nivel * 0.32, t + 0.012);
+      volumen.gain.setValueAtTime(nivel * 0.32, fin - 0.02);
+      volumen.gain.linearRampToValueAtTime(0, fin);
+      tono.connect(volumen).connect(audioCtx.destination);
+      tono.start(t); tono.stop(fin);
+    });
   }
-  document.getElementById('pitProbar').addEventListener('click', function () { pitar(true); });
+  var basePitidos = window.indexedDB ? new Promise(function (resolver, rechazar) {
+    var abrir = indexedDB.open('mapa-sonidos', 1);
+    abrir.onupgradeneeded = function () { abrir.result.createObjectStore('pitidos'); };
+    abrir.onsuccess = function () { resolver(abrir.result); };
+    abrir.onerror = function () { rechazar(abrir.error); };
+  }) : Promise.reject(new Error('IndexedDB'));
+  async function archivoPitido(tipo, archivo) {
+    var base = await basePitidos;
+    return new Promise(function (resolver, rechazar) {
+      var tx = base.transaction('pitidos', archivo === undefined ? 'readonly' : 'readwrite');
+      var tabla = tx.objectStore('pitidos');
+      var req = archivo === undefined ? tabla.get(tipo) : archivo === null ? tabla.delete(tipo) : tabla.put(archivo, tipo);
+      tx.oncomplete = function () { resolver(req.result); };
+      tx.onabort = function () { rechazar(tx.error); };
+    });
+  }
+  async function decodificarPitido(archivo) {
+    if (archivo.size > 10 * 1024 * 1024) throw new Error('El archivo supera los 10 MB.');
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    var buffer = await audioCtx.decodeAudioData(await archivo.arrayBuffer());
+    if (buffer.duration > 10) throw new Error('El sonido dura más de 10 segundos.');
+    return buffer;
+  }
+  Object.keys(pitidos).forEach(function (tipo) {
+    var sonido = pitidos[tipo], fila = document.createElement('fieldset'), titulo = document.createElement('legend');
+    var etiqueta = document.createElement('label'), carga = document.createElement('input');
+    var nota = document.createElement('p'), volumen = sonido.volumen = document.createElement('input');
+    titulo.textContent = sonido.nombre;
+    volumen.type = 'range'; volumen.id = 'volPitido_' + tipo; volumen.min = '0'; volumen.max = '100'; volumen.value = '75';
+    restaurarPreferenciaControl(volumen, false);
+    var porcentaje = document.createElement('span');
+    function mostrarVolumen() { porcentaje.textContent = 'Volumen ' + volumen.value + ' %'; }
+    mostrarVolumen();
+    etiqueta.append(porcentaje, volumen);
+    volumen.addEventListener('input', function () { mostrarVolumen(); guardarPreferenciaControl(volumen, false); });
+    carga.type = 'file'; carga.accept = 'audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus';
+    carga.setAttribute('aria-label', 'Archivo personalizado para ' + sonido.nombre);
+    nota.className = 'nota'; nota.setAttribute('role', 'status');
+    var probar = botonSitios('Probar', function () { sonarPitido(tipo); });
+    var quitar = botonSitios('Restaurar original', async function () {
+      try {
+        await archivoPitido(tipo, null);
+        sonido.buffer = null; nota.textContent = ''; quitar.hidden = true;
+      } catch (err) { nota.textContent = 'No se pudo restaurar el sonido.'; }
+    });
+    quitar.hidden = true;
+    carga.addEventListener('change', async function () {
+      var archivo = carga.files[0];
+      if (!archivo) return;
+      audioListo();
+      carga.disabled = quitar.disabled = true;
+      try {
+        var buffer = await decodificarPitido(archivo);
+        await archivoPitido(tipo, archivo);
+        sonido.buffer = buffer; nota.textContent = archivo.name; quitar.hidden = false;
+      } catch (err) {
+        nota.textContent = archivo.size > 10 * 1024 * 1024 || err.message === 'El sonido dura más de 10 segundos.'
+          ? err.message : 'No se pudo leer o guardar el audio personalizado.';
+      } finally { carga.value = ''; carga.disabled = quitar.disabled = false; }
+    });
+    carga.disabled = true;
+    archivoPitido(tipo).then(async function (archivo) {
+      if (!archivo) return;
+      sonido.buffer = await decodificarPitido(archivo);
+      nota.textContent = archivo.name; quitar.hidden = false;
+    }).catch(function () {}).finally(function () { carga.disabled = false; });
+    fila.append(titulo, etiqueta, carga, probar, quitar, nota);
+    document.getElementById('pitidosAjustes').appendChild(fila);
+  });
 
   var radarAviso = document.getElementById('radarAviso'), radarDistancia = document.getElementById('radarDistancia');
-  var radaresCercanos = new Set();
-  function sonarRadar() {
-    audioListo();
-    if (!audioCtx) return;
-    try {
-      [540, 720, 960].forEach(function (hz, i) {
-        var t = audioCtx.currentTime + i * 0.12;
-        var tono = audioCtx.createOscillator(), volumen = audioCtx.createGain();
-        tono.type = 'sine'; tono.frequency.value = hz;
-        volumen.gain.setValueAtTime(0, t);
-        volumen.gain.linearRampToValueAtTime(0.27, t + 0.02);
-        volumen.gain.linearRampToValueAtTime(0, t + 0.1);
-        tono.connect(volumen); volumen.connect(audioCtx.destination);
-        tono.start(t); tono.stop(t + 0.11);
-      });
-    } catch (err) {}
-  }
-  function comprobarRadares(ll, precision) {
-    if (!modoRuta || !radarAviso.checked || precision > 100) return;
-    var radio = Number(radarDistancia.value), margen = radio + 80;
-    var latMax = margen / 110500, lonMax = margen / (110500 * Math.max(0.1, Math.cos(ll.lat * Math.PI / 180)));
-    var cercanos = new Set(), nuevo = false;
-    [radarCatalogoPuntos || [], radarPropiosPuntos].forEach(function (puntos) {
-      puntos.forEach(function (p) {
-        if (Math.abs(p.lat - ll.lat) > latMax || Math.abs(p.lon - ll.lng) > lonMax) return;
-        var d = ll.distanceTo([p.lat, p.lon]);
-        if (d > margen) return;
-        var clave = Number(p.lat).toFixed(5) + ',' + Number(p.lon).toFixed(5);
-        if (radaresCercanos.has(clave)) cercanos.add(clave);
-        else if (d <= radio) { cercanos.add(clave); nuevo = true; }
-      });
-    });
-    radaresCercanos = cercanos;
-    if (nuevo) sonarRadar();
-  }
   function guardarPreferenciaControl(control, casilla) {
     try { localStorage.setItem(control.id, casilla ? (control.checked ? '1' : '0') : control.value); } catch (err) {}
   }
@@ -2518,33 +2769,54 @@ if (typeof L !== 'undefined') (function () {
       var dato = localStorage.getItem(control.id);
       if (dato === null) return;
       if (casilla) control.checked = dato === '1';
-      else if (control.type === 'range' || Array.from(control.options).some(function (op) { return op.value === dato; })) control.value = dato;
+      else if (control.type === 'range' || control.type === 'number' || Array.from(control.options).some(function (op) { return op.value === dato; })) control.value = dato;
     } catch (err) {}
   }
   restaurarPreferenciaControl(radarAviso, true);
   restaurarPreferenciaControl(radarDistancia, false);
   radarAviso.addEventListener('change', function () {
     guardarPreferenciaControl(radarAviso, true);
-    radaresCercanos.clear();
+    limpiarAvisosRadar();
     if (radarAviso.checked) { audioListo(); cargarRadarCatalogo(); }
   });
   radarDistancia.addEventListener('change', function () { guardarPreferenciaControl(radarDistancia, false); });
-  document.getElementById('radarProbar').addEventListener('click', sonarRadar);
   if (radarAviso.checked) cargarRadarCatalogo();
 
+  var ultPitidosTramo = {};
+  ['pitMedia', 'pitActual'].forEach(function (id) {
+    var control = document.getElementById(id);
+    restaurarPreferenciaControl(control, true);
+    control.addEventListener('change', function () { guardarPreferenciaControl(control, true); });
+  });
   function pintarMed() {
+    var mediaPanel = datosHud.hudMedia;
+    mediaPanel.hidden = !tramo || !document.getElementById('mostrar_hudMedia').checked;
     hudViaje.textContent = viaje ? textoSesion('Viaje', viaje) : '';
     if (tramo) {
       var ahora = Date.now(), datos = datosTramo(tramo, ahora), media = datos.media;
-      var lim = parseFloat(document.getElementById('tramoLimite').value);
+      var lim = tramo.limite ?? Number(document.getElementById('tramoLimite').value);
       var superaMedia = media !== null && media - lim > 0.000001;
       var txt = 'Tramo ' + fmtTiempo((tramo.fin || ahora) - tramo.t0) + ' · ' + (datos.distancia / 1000).toFixed(1).replace('.', ',') +
         ' km · máx ' + Math.round(tramo.max) + ' · media ' + (media === null ? '—' : Math.round(media)) + ' km/h';
       if (lim > 0 && media !== null) txt += superaMedia ? ' · SUPERAS el límite en ' + Math.round(media - lim) + ' km/h' : ' · límite ' + lim;
       hudTramo.textContent = txt;
       hudTramo.classList.toggle('excede', lim > 0 && superaMedia);
-      if (!tramo.fin && lim > 0 && velocidadTramo && ahora - velocidadTramo.t <= 5000 && ((document.getElementById('pitMedia').checked && superaMedia) ||
-          (document.getElementById('pitActual').checked && velocidadTramo.v * 3.6 - lim > 0.000001))) pitar();
+      mediaPanel.querySelector('strong').textContent = media === null ? '—' : Math.round(media);
+      mediaPanel.classList.toggle('excede', lim > 0 && superaMedia);
+      if (!tramo.fin && lim > 0 && velocidadTramo && ahora - velocidadTramo.t <= 5000) {
+        var excesoActual = document.getElementById('pitActual').checked && velocidadTramo.v * 3.6 - lim > 0.000001;
+        if (document.getElementById('pitMedia').checked && superaMedia && ahora - (ultPitidosTramo.media || 0) >= 5000) {
+          ultPitidosTramo.media = ahora;
+          sonarPitido('media');
+          if (excesoActual && ahora - (ultPitidosTramo.actual || 0) >= 5000) {
+            ultPitidosTramo.actual = ahora;
+            sonarPitido('actual', 0.45);
+          }
+        } else if (excesoActual && ahora - (ultPitidosTramo.actual || 0) >= 5000) {
+          ultPitidosTramo.actual = ahora;
+          sonarPitido('actual');
+        }
+      }
     } else { hudTramo.textContent = ''; hudTramo.classList.remove('excede'); }
   }
   function alternar(ses, btn, ini, fin) {
@@ -2581,8 +2853,9 @@ if (typeof L !== 'undefined') (function () {
     audioListo();
     var termina = tramo && !tramo.fin;
     tramo = alternar(tramo, btnTramo, 'Iniciar tramo', 'Finalizar tramo');
-    if (termina) actualizarTramo(tramo, tramo.fin, tramo.v);
-    else {
+    if (termina && !tramo.automatico) actualizarTramo(tramo, tramo.fin, tramo.v);
+    else if (!termina) {
+      ultPitidosTramo = {};
       tramo.v = velocidadTramo && tramo.t0 - velocidadTramo.t <= 5000 ? velocidadTramo.v : null;
       tramo.medido = 0;
       tramo.max = tramo.v === null ? 0 : tramo.v * 3.6;
@@ -2805,6 +3078,12 @@ if (typeof L !== 'undefined') (function () {
     if (seguir && ubicPunto) mapa.setView(ubicPunto.getLatLng(), zoomRuta, { animate: false });
   }
 
+  document.getElementById('navAjustesBtn').addEventListener('click', function () {
+    var menu = document.getElementById('menuNavegacion');
+    menu.open = true;
+    document.body.classList.add('menu');
+    menu.scrollIntoView({ block: 'start', inline: 'nearest' });
+  });
   function setModo(m) {
     var yaNavegaba = !!modoRuta;
     if (!m && ((viaje && !viaje.fin) || (tramo && !tramo.fin)) && !confirm('Hay un viaje o un tramo en curso. ¿Salir y perderlo?')) {
@@ -2820,10 +3099,11 @@ if (typeof L !== 'undefined') (function () {
     modoRuta = m || null;
     hud.hidden = !modoRuta;
     document.getElementById('orient').hidden = !modoRuta;
+    document.getElementById('navAjustesBtn').hidden = !modoRuta;
     aplicarOrientacion();
     if (bloqueoPantalla) { try { bloqueoPantalla.release(); } catch (err) {} bloqueoPantalla = null; }
-    if (!modoRuta) { seguir = false; ultimaLecturaHud = null; radaresCercanos.clear(); cargarKm(); return; }
-    if (radarAviso.checked) audioListo();
+    if (!modoRuta) { seguir = false; ultimaLecturaHud = null; limpiarAvisosRadar(); cargarKm(); return; }
+    audioListo();
     mostrarUbicacion(true);
     hudKmh.textContent = '--'; hudCard.textContent = '--'; hudGrados.textContent = ''; hudExtra.textContent = '';
     ponerSeguir(yaNavegaba ? seguir : true, yaNavegaba ? undefined : modoRuta === 'conducir' ? 17 : 18);
@@ -2915,6 +3195,7 @@ if (typeof L !== 'undefined') (function () {
     document.getElementById('rutaBTxt').textContent = f(puntoB, 'sin elegir');
   }
   function elegirEnMapa(cual) {
+    cancelarMapaAvisoRadar(false);
     rutaElegir = rutaElegir === cual ? null : cual;
     mapa.getContainer().classList.toggle('soltando', !!rutaElegir);
     rutaAviso(rutaElegir ? 'Pulsa en el mapa para colocar ' + (rutaElegir === 'P' ? 'la parada' : rutaElegir) + '.' : '');
@@ -2973,7 +3254,7 @@ if (typeof L !== 'undefined') (function () {
       var ultimoLeg = li === rt.legs.length - 1;
       leg.steps.forEach(function (st) {
         var m = st.maneuver || {}, loc = m.location || [0, 0];
-        var o = { tipo: m.type, mod: m.modifier || '', exit: m.exit, nombre: st.name || '', ref: st.ref || '', dist: st.distance, ll: [loc[1], loc[0]] };
+        var o = { tipo: m.type, mod: m.modifier || '', exit: m.exit, nombre: st.name || '', ref: st.ref || '', destino: st.destinations || '', dist: st.distance, ll: [loc[1], loc[0]] };
         o.texto = textoPaso(o);
         if (o.tipo === 'arrive') {
           if (ultimoLeg) o.final = true;
@@ -3033,6 +3314,430 @@ if (typeof L !== 'undefined') (function () {
     textoPuntos(); rutaAviso('Ruta quitada.');
   });
 
+  // ---- Avisos personalizados ----
+  var avisoRadarForm = document.getElementById('avisoRadarForm');
+  var avisoRadarMsg = document.getElementById('avisoRadarMsg');
+  var avisoRadarPos = document.getElementById('avisoRadarPos');
+  var avisoRadarBanner = document.getElementById('radarPuntoBanner');
+  var avisoRadarLL = null, audioAvisosRadar = new Map();
+  function cancelarMapaAvisoRadar(abrirMenu) {
+    if (rutaElegir !== 'avisoRadar') return;
+    rutaElegir = null;
+    avisoRadarBanner.hidden = true;
+    mapa.getContainer().classList.remove('soltando');
+    if (abrirMenu) document.body.classList.add('menu');
+  }
+  function elegirPuntoAvisoRadar(punto) {
+    avisoRadarLL = punto;
+    avisoRadarPos.textContent = punto.lat.toFixed(5) + ', ' + punto.lng.toFixed(5);
+    avisoRadarMsg.textContent = '';
+    cancelarMapaAvisoRadar(false);
+    queueMicrotask(function () { document.body.classList.add('menu'); });
+  }
+  document.getElementById('avisoRadarElegir').addEventListener('click', function () {
+    rutaElegir = 'avisoRadar';
+    mapa.getContainer().classList.add('soltando');
+    avisoRadarBanner.hidden = false;
+    document.body.classList.remove('menu');
+  });
+  document.getElementById('avisoRadarCancelar').addEventListener('click', function () { cancelarMapaAvisoRadar(true); });
+
+  function guardarAvisosRadar(lista) {
+    try { localStorage.setItem('avisosRadarPersonales', JSON.stringify(lista)); }
+    catch (err) { avisoRadarMsg.textContent = 'No se pudo guardar. Comprueba el almacenamiento del navegador.'; return false; }
+    avisosPersonales = lista;
+    actualizarRadaresMapa();
+    pintarAvisosRadarGuardados();
+    return true;
+  }
+  function pintarAvisosRadarGuardados() {
+    var lista = document.getElementById('avisosRadarLista');
+    lista.replaceChildren();
+    lista.hidden = !avisosPersonales.length;
+    avisosPersonales.forEach(function (p) {
+      var fila = document.createElement('li');
+      var quitar = botonSitios('Quitar', function () {
+        if (guardarAvisosRadar(avisosPersonales.filter(function (aviso) { return aviso.id !== p.id; }))) {
+          audioAvisosRadar.delete(p.id);
+          if (p.tieneAudio) archivoPitido('personal:' + p.id, null).catch(function () {});
+          avisoRadarMsg.textContent = 'Aviso quitado.';
+        }
+      });
+      quitar.setAttribute('aria-label', 'Quitar ' + p.nombre);
+      fila.append(p.nombre + ' ', quitar);
+      lista.appendChild(fila);
+    });
+  }
+  async function prepararFotoAviso(archivo) {
+    if (!archivo) return '';
+    var foto = await createImageBitmap(archivo);
+    try {
+      var lienzo = document.createElement('canvas'), escala = Math.min(1, 480 / Math.max(foto.width, foto.height));
+      lienzo.width = Math.max(1, Math.round(foto.width * escala));
+      lienzo.height = Math.max(1, Math.round(foto.height * escala));
+      var ctx = lienzo.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+      ctx.drawImage(foto, 0, 0, lienzo.width, lienzo.height);
+      return lienzo.toDataURL('image/jpeg', 0.78);
+    } finally { foto.close(); }
+  }
+  avisoRadarForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var boton = document.getElementById('avisoRadarGuardar');
+    if (boton.disabled) return;
+    var nombre = document.getElementById('avisoRadarNombre').value.trim();
+    var punto = avisoRadarLL;
+    if (!nombre || !punto) { avisoRadarMsg.textContent = 'Escribe un nombre y elige el punto en el mapa.'; return; }
+    var sonido = document.getElementById('avisoRadarSonido').files[0];
+    var foto = document.getElementById('avisoRadarFoto').files[0];
+    var nuevo = {
+      texto: document.getElementById('avisoRadarTexto').value.trim(),
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 10),
+      lat: punto.lat, lon: ((punto.lng + 180) % 360 + 360) % 360 - 180, nombre: nombre, categoria: 'Personalizado',
+      via: document.getElementById('avisoRadarVia').value.trim(),
+      direccion: document.getElementById('avisoRadarSentido').value
+    };
+    boton.disabled = true;
+    var buffer = null, claveAudio = 'personal:' + nuevo.id;
+    try {
+      if (sonido) { audioListo(); buffer = await decodificarPitido(sonido); }
+    } catch (err) {
+      avisoRadarMsg.textContent = sonido.size > 10 * 1024 * 1024 || err.message === 'El sonido dura más de 10 segundos.'
+        ? err.message : 'No se pudo abrir el pitido de este punto.';
+      boton.disabled = false;
+      return;
+    }
+    try {
+      nuevo.foto = await prepararFotoAviso(foto);
+    } catch (err) {
+      avisoRadarMsg.textContent = 'No se pudo abrir esa foto.';
+      boton.disabled = false;
+      return;
+    }
+    try {
+      if (buffer) {
+        await archivoPitido(claveAudio, sonido);
+        nuevo.tieneAudio = true;
+      }
+      if (!guardarAvisosRadar(avisosPersonales.concat(nuevo))) {
+        if (buffer) archivoPitido(claveAudio, null).catch(function () {});
+        return;
+      }
+      if (buffer) audioAvisosRadar.set(nuevo.id, buffer);
+      avisoRadarForm.reset();
+      avisoRadarLL = null;
+      avisoRadarPos.textContent = 'Punto sin elegir.';
+      avisoRadarMsg.textContent = 'Aviso guardado.';
+    } catch (err) { avisoRadarMsg.textContent = 'No se pudo guardar el pitido de este punto.'; }
+    finally { boton.disabled = false; }
+  });
+  avisosPersonales.forEach(function (aviso) {
+    if (!aviso.tieneAudio) return;
+    archivoPitido('personal:' + aviso.id).then(async function (archivo) {
+      if (!archivo) return;
+      var buffer = await decodificarPitido(archivo);
+      if (avisosPersonales.includes(aviso)) audioAvisosRadar.set(aviso.id, buffer);
+    }).catch(function () {});
+  });
+  pintarAvisosRadarGuardados();
+  if (avisosPersonales.length) actualizarRadaresMapa();
+
+  // ---- Puntos asociados al trazado y al sentido de la ruta ----
+  var CELDA_RUTA = 0.01;
+  function referenciasVia(texto) {
+    return (String(texto || '').toUpperCase().match(/\b[A-Z]{1,4}[- ]?\d{1,4}[A-Z]?\b/g) || [])
+      .map(function (ref) { return ref.replace(/[- ]/g, ''); });
+  }
+  function normalizarDireccion(texto) {
+    return String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+  }
+  function rumboCatalogo(valor) {
+    var texto = normalizarDireccion(valor);
+    if (/^\d{1,3}°?$/.test(texto)) return parseInt(texto, 10) % 360;
+    var palabras = { NORTE: 'N', NORESTE: 'NE', ESTE: 'E', SURESTE: 'SE', SUR: 'S', SUROESTE: 'SW', OESTE: 'W', NOROESTE: 'NW' };
+    var primera = texto.split(/[ /,;+.]/)[0];
+    var abreviatura = (palabras[primera] || primera).replace(/O/g, 'W');
+    var i = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'].indexOf(abreviatura);
+    return i < 0 ? null : i * 22.5;
+  }
+  function diferenciaRumbos(a, b) { return Math.abs((a - b + 540) % 360 - 180); }
+  function indiceSegmentosRuta(ruta) {
+    if (ruta.segmentosPorCelda) return ruta.segmentosPorCelda;
+    var indice = ruta.segmentosPorCelda = new Map(), paso = 0;
+    for (var i = 0; i + 1 < ruta.coords.length; i++) {
+      var a = ruta.coords[i], b = ruta.coords[i + 1], largo = ruta.acum[i + 1] - ruta.acum[i];
+      if (largo <= 0) continue;
+      while (paso + 1 < ruta.pasos.length && ruta.pasos[paso + 1].d <= ruta.acum[i] + 0.01) paso++;
+      var maniobra = ruta.pasos[paso] || {};
+      var seg = { a: a, b: b, s: ruta.acum[i], largo: largo, rumbo: brg(a, b), refs: referenciasVia(maniobra.ref),
+        destino: normalizarDireccion(maniobra.destino), nombre: normalizarDireccion(maniobra.nombre) };
+      for (var f = Math.floor(Math.min(a[0], b[0]) / CELDA_RUTA); f <= Math.floor(Math.max(a[0], b[0]) / CELDA_RUTA); f++) {
+        for (var c = Math.floor(Math.min(a[1], b[1]) / CELDA_RUTA); c <= Math.floor(Math.max(a[1], b[1]) / CELDA_RUTA); c++) {
+          var clave = f + ':' + c;
+          if (!indice.has(clave)) indice.set(clave, []);
+          indice.get(clave).push(seg);
+        }
+      }
+    }
+    return indice;
+  }
+  function asociarPuntoRuta(ruta, punto, margen, estricto) {
+    var grilla = indiceSegmentosRuta(ruta), candidatos = new Set(), aciertos = [];
+    var fila = Math.floor(punto.lat / CELDA_RUTA), col = Math.floor(punto.lon / CELDA_RUTA);
+    for (var df = -1; df <= 1; df++) {
+      for (var dc = -1; dc <= 1; dc++) {
+        (grilla.get((fila + df) + ':' + (col + dc)) || []).forEach(function (seg) { candidatos.add(seg); });
+      }
+    }
+    var refs = referenciasVia(punto.via), dir = rumboCatalogo(punto.direccion);
+    var destino = normalizarDireccion(punto.direccion), nombre = normalizarDireccion(punto.via);
+    var escala = 111320 * Math.cos(punto.lat * Math.PI / 180);
+    candidatos.forEach(function (seg) {
+      var mismaRef = refs.some(function (ref) { return seg.refs.includes(ref); });
+      if (refs.length && seg.refs.length && !mismaRef) return;
+      if (dir !== null && diferenciaRumbos(seg.rumbo, dir) > 65) return;
+      var ambos = /^(AMB[OA]S?|DOBLE SENTIDO|BOTH|LOS DOS)/.test(destino);
+      var mismoDestino = destino.length >= 3 && seg.destino.includes(destino);
+      var mismaVia = nombre.length >= 4 && (seg.nombre === nombre || seg.nombre.includes(nombre));
+      var tolerancia = margen;
+      if (!mismaRef && !mismaVia) tolerancia = Math.min(tolerancia, estricto ? 10 : 16);
+      if (estricto && dir === null && !ambos && !mismoDestino) tolerancia = Math.min(tolerancia, 8);
+      var ax = (seg.a[1] - punto.lon) * escala, ay = (seg.a[0] - punto.lat) * 110540;
+      var dx = (seg.b[1] - seg.a[1]) * escala, dy = (seg.b[0] - seg.a[0]) * 110540;
+      var t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy)));
+      var d = Math.hypot(ax + t * dx, ay + t * dy);
+      if (d <= tolerancia) aciertos.push({ s: seg.s + t * seg.largo, d: d });
+    });
+    aciertos.sort(function (a, b) { return a.s - b.s; });
+    var pasos = [];
+    for (var i = 0; i < aciertos.length;) {
+      var mejor = aciertos[i++];
+      while (i < aciertos.length && aciertos[i].s - aciertos[i - 1].s <= 2 * margen) {
+        if (aciertos[i].d < mejor.d) mejor = aciertos[i];
+        i++;
+      }
+      pasos.push(mejor);
+    }
+    return pasos;
+  }
+  function indiceAvisoDesde(puntos, s) {
+    var a = 0, b = puntos.length;
+    while (a < b) {
+      var m = (a + b) >> 1;
+      if (puntos[m].s < s) a = m + 1;
+      else b = m;
+    }
+    return a;
+  }
+
+  var panelRadar = document.getElementById('radarLimite'), fichaRadar = document.getElementById('radarFicha');
+  var valorRadar = panelRadar.querySelector('strong'), tipoLimiteRadar = document.getElementById('radarLimiteTipo');
+  var tipoFichaRadar = document.getElementById('radarFichaTipo'), nombreFichaRadar = document.getElementById('radarFichaNombre');
+  var fotoFichaRadar = document.getElementById('radarFichaFoto'), textoFichaRadar = document.getElementById('radarFichaTexto');
+  var fichaMostrada = null;
+  var etiquetasRadar = { fijo: 'Radar fijo', movil: 'Radar móvil', laser: 'Radar móvil láser', personalizado: 'Aviso personalizado',
+    semaforo: 'Radar de semáforo', stop: 'Control de STOP', linea: 'Control de línea continua', otro: 'Aviso de radar' };
+  function mostrarFichaRadar(paso) {
+    var radar = paso && paso.radar;
+    if (fichaMostrada === radar) return;
+    fichaMostrada = radar;
+    fichaRadar.hidden = !radar;
+    if (!radar) { fotoFichaRadar.hidden = true; fotoFichaRadar.removeAttribute('src'); return; }
+    tipoFichaRadar.textContent = radar.etiqueta;
+    nombreFichaRadar.textContent = radar.tipo === 'personalizado' ? radar.nombre : '';
+    nombreFichaRadar.hidden = !nombreFichaRadar.textContent;
+    textoFichaRadar.textContent = radar.texto || '';
+    textoFichaRadar.hidden = !textoFichaRadar.textContent;
+    fotoFichaRadar.alt = radar.tipo === 'semaforo' ? 'Imagen ilustrativa de un radar de semáforo' : 'Foto del aviso personalizado';
+    fotoFichaRadar.hidden = !radar.foto;
+    if (radar.foto) fotoFichaRadar.src = radar.foto;
+    else fotoFichaRadar.removeAttribute('src');
+  }
+  function excedeRadar(paso, velocidad) {
+    return !!paso && velocidad !== null && velocidad * 3.6 > paso.radar.limite + 0.000001;
+  }
+  var avisosRadarDados = new Set(), estadoRadar = { previo: null, exceso: null, ultimoExceso: 0 };
+  var radaresEnRuta = new WeakMap();
+  function limpiarAvisosRadar() {
+    avisosRadarDados.clear();
+    reiniciarLecturaRadar();
+  }
+  function reiniciarLecturaRadar() {
+    estadoRadar.previo = null;
+    estadoRadar.exceso = null;
+    panelRadar.hidden = true;
+    mostrarFichaRadar(null);
+  }
+  function tipoRadar(punto) {
+    var texto = normalizarDireccion(punto.categoria || punto.tipo);
+    var nombre = normalizarDireccion(punto.nombre), abreviatura = nombre.split(/\s+/)[0];
+    if (texto.includes('PERSONALIZAD')) return 'personalizado';
+    if (texto.includes('INICIO') || abreviatura === 'ITRA') return 'inicio';
+    if (texto.includes('FIN') || abreviatura === 'FTRA') return 'fin';
+    if (/MOVIL|CAMUFLAD|LASER/.test(texto) || /RADAR (?:MOVIL|CAMUFLADO|LASER)/.test(nombre)) return 'movil';
+    if (/FIJO/.test(texto) || /RADAR FIJO/.test(nombre) || /^F\d{2,3}$/.test(abreviatura)) return 'fijo';
+    if (texto.includes('SEMAFORO') || abreviatura === 'SEM') return 'semaforo';
+    if (/\bSTOP\b/.test(texto) || abreviatura === 'STOP') return 'stop';
+    if (texto.includes('LINEA CONTINUA')) return 'linea';
+    return 'otro';
+  }
+  function datosRadar(punto) {
+    var nombre = String(punto.nombre || '').split(/\s+Por Equipo Todoradares/i)[0];
+    var sentido = nombre.match(/\bDIR(?:ECCI[ÓO]N)?[ .,:-]+(.+)/i);
+    var limite = nombre.match(/\bF0?(\d{2,3})\b/i);
+    var antesDir = (sentido ? nombre.slice(0, sentido.index) : nombre).trim()
+      .replace(/^(?:(?:ITRA|FTRA|SEM|STOP)|F?\d{2,3}L?)\s+\S+\s*/i, '')
+      .replace(/\bF\d{2,3}\b/gi, '');
+    var tipo = tipoRadar(punto);
+    var via = punto.via || (tipo === 'personalizado' ? '' : referenciasVia(antesDir.split(/\s+km\s*\d/i)[0])[0] || antesDir.split(/\s+km\s*\d/i)[0].trim());
+    var laser = tipo === 'movil' && /LASER/.test(normalizarDireccion(punto.categoria || punto.nombre));
+    var foto = '';
+    if (tipo === 'semaforo') foto = 'radar-semaforo.jpg';
+    if (tipo === 'personalizado' && /^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(punto.foto || '')) foto = punto.foto;
+    var clave = punto.id ? 'personal:' + punto.id : claveRadar(punto) + ':' + tipo;
+    return {
+      lat: punto.lat, lon: punto.lon, tipo: tipo, via: via, clave: clave, id: punto.id, nombre: nombre, foto: foto,
+      texto: tipo === 'personalizado' ? punto.texto : '',
+      etiqueta: etiquetasRadar[laser ? 'laser' : tipo],
+      direccion: (Number.isNaN(punto.direccion) ? null : punto.direccion) ?? (sentido ? sentido[1].replace(/\bF\d{2,3}\b.*$/i, '').trim() : null),
+      limite: Number(punto.lim || (limite && limite[1])) || null
+    };
+  }
+  function coincidenciasRadares(ruta) {
+    var cache = radaresEnRuta.get(ruta);
+    if (cache && cache.catalogo === radaresMapa) return cache.puntos;
+    var puntos = [];
+    radaresMapa.forEach(function (punto) {
+      var radar = datosRadar(punto);
+      var margen = radar.tipo === 'movil' ? 14 : 25;
+      asociarPuntoRuta(ruta, radar, margen, true).forEach(function (paso) {
+        puntos.push(Object.assign(paso, { radar: radar, clave: radar.clave + '@' + Math.round(paso.s) }));
+      });
+    });
+    puntos.sort(function (a, b) { return a.s - b.s; });
+    var finales = puntos.filter(function (p) { return p.radar.tipo === 'fin'; }), usados = new Set();
+    puntos.forEach(function (p) {
+      if (p.radar.tipo !== 'inicio') return;
+      var via = normalizarDireccion(p.radar.via), refs = referenciasVia(via);
+      p.fin = finales.find(function (f) {
+        var dist = f.s - p.s;
+        if (dist < 40 || dist > 25000 || usados.has(f)) return false;
+        var viaFin = normalizarDireccion(f.radar.via), refsFin = referenciasVia(viaFin);
+        if (refs.length || refsFin.length) return refs.some(function (ref) { return refsFin.includes(ref); });
+        if (via.length < 4 || viaFin.length < 4) return false;
+        if (via.includes(viaFin) || viaFin.includes(via)) return true;
+        return dist <= 5000 && via.split(/[ /-]/).some(function (v) { return v.length >= 5 && viaFin.split(/[ /-]/).includes(v); });
+      });
+      if (p.fin) usados.add(p.fin);
+    });
+    radaresEnRuta.set(ruta, { catalogo: radaresMapa, puntos: puntos });
+    return puntos;
+  }
+
+  function tiempoEnPunto(anterior, avance, t, s) {
+    return anterior.t + (t - anterior.t) * (s - anterior.s) / (avance - anterior.s);
+  }
+  function empezarTramoAutomatico(ruta, inicio, t, velocidad) {
+    if (tramo && !tramo.fin && tramo.automatico) return;
+    var auto = tramo = nuevaSesion();
+    auto.t0 = t;
+    auto.automatico = true;
+    auto.ruta = ruta;
+    auto.finRadar = inicio.fin.radar.clave;
+    auto.finProyectado = inicio.fin.s;
+    auto.limite = inicio.radar.limite || inicio.fin.radar.limite || Number(document.getElementById('tramoLimite').value);
+    auto.origen = inicio.s;
+    auto.distAnterior = 0;
+    auto.medido = 0;
+    auto.max = velocidad === null ? 0 : velocidad * 3.6;
+    btnTramo.textContent = 'Finalizar tramo'; btnTramo.classList.add('on');
+    ultPitidosTramo = {};
+    if (radarAviso.checked) sonarPitido('inicio');
+  }
+  function cerrarTramoAutomatico(t, completado) {
+    if (!tramo || tramo.fin || !tramo.automatico) return;
+    tramo.fin = Math.max(tramo.t0, t);
+    btnTramo.textContent = 'Iniciar tramo'; btnTramo.classList.remove('on');
+    if (completado && radarAviso.checked) sonarPitido('fin');
+    pintarMed();
+  }
+  function avanzarTramoAutomatico(ruta, puntos, avance, t, velocidad, anterior, cruza) {
+    if (!tramo || tramo.fin || !tramo.automatico) return;
+    if (tramo.ruta !== ruta) {
+      var fin = puntos.slice(indiceAvisoDesde(puntos, avance - 10)).find(function (p) { return p.radar.clave === tramo.finRadar; });
+      if (!fin) { cerrarTramoAutomatico(t, false); return; }
+      tramo.ruta = ruta;
+      tramo.finProyectado = fin.s;
+      tramo.origen = avance;
+      tramo.distAnterior = tramo.dist;
+    }
+    var objetivo = tramo.finProyectado;
+    var termina = cruza && anterior.s <= objetivo && avance >= objetivo;
+    if (!termina && avance > objetivo + 20) { cerrarTramoAutomatico(t, false); return; }
+    var tiempo = termina ? tiempoEnPunto(anterior, avance, t, objetivo) : t;
+    tramo.dist = Math.max(tramo.dist, tramo.distAnterior + Math.min(avance, objetivo) - tramo.origen);
+    tramo.medido = Math.max(0, tiempo - tramo.t0);
+    if (velocidad !== null) tramo.max = Math.max(tramo.max, velocidad * 3.6);
+    if (termina) cerrarTramoAutomatico(tiempo, true);
+  }
+  function comprobarRadares(ruta, avance, muestra, rumboRuta) {
+    var t = muestra.t, velocidad = muestra.v;
+    var anterior = estadoRadar.previo;
+    if (anterior && anterior.ruta === ruta && t <= anterior.t) return;
+    var mismaRuta = anterior && anterior.ruta === ruta && t - anterior.t <= 12000;
+    var haciaAtras = (muestra.rumbo !== null && diferenciaRumbos(muestra.rumbo, rumboRuta) > 85) ||
+      (mismaRuta && avance + 12 < anterior.s);
+    if (haciaAtras) { reiniciarLecturaRadar(); return; }
+    var cruza = mismaRuta && avance > anterior.s && avance - anterior.s <= 12 + (t - anterior.t) * 0.075;
+    var puntos = coincidenciasRadares(ruta);
+    var desde = cruza ? Math.min(avance - 12, anterior.s) : avance - 12;
+    var radio = Number(radarDistancia.value), principal = null, fijo = null, ficha = null;
+    var avisar = radarAviso.checked;
+    avanzarTramoAutomatico(ruta, puntos, avance, t, velocidad, anterior, cruza);
+    for (var i = indiceAvisoDesde(puntos, desde); i < puntos.length && puntos[i].s <= avance + radio; i++) {
+      var paso = puntos[i], radar = paso.radar, falta = paso.s - avance;
+      var acabaDePasar = cruza && anterior.s <= paso.s && falta <= 0;
+      var pasoMovil = acabaDePasar && (velocidad === null ? avance - anterior.s >= 6 : velocidad >= 1);
+      if (radar.tipo === 'inicio') {
+        if (acabaDePasar && paso.fin && !avisosRadarDados.has(paso.clave)) {
+          avisosRadarDados.add(paso.clave);
+          empezarTramoAutomatico(ruta, paso, tiempoEnPunto(anterior, avance, t, paso.s), velocidad);
+          avanzarTramoAutomatico(ruta, puntos, avance, t, velocidad, anterior, cruza);
+        }
+      } else if (avisar && radar.tipo !== 'fin') {
+        var mideVelocidad = radar.tipo === 'fijo' || radar.tipo === 'movil';
+        if (falta >= -12 && mideVelocidad && radar.limite) {
+          if (!principal || (principal.s < avance && falta >= 0)) principal = paso;
+          if (radar.tipo === 'fijo' && (!fijo || (fijo.s < avance && falta >= 0))) fijo = paso;
+        }
+        if (falta >= -12 && !mideVelocidad && (!ficha ||
+            ((radar.foto || radar.tipo === 'personalizado') && !ficha.radar.foto && ficha.radar.tipo !== 'personalizado') ||
+            (ficha.s < avance && falta >= 0))) ficha = paso;
+        if (!avisosRadarDados.has(paso.clave) && (radar.tipo === 'movil' ? pasoMovil : falta >= 0 || acabaDePasar)) {
+          avisosRadarDados.add(paso.clave);
+          var sonido = mideVelocidad || radar.tipo === 'semaforo' || radar.tipo === 'personalizado' ? radar.tipo : 'otro';
+          sonarPitido(sonido, 0, audioAvisosRadar.get(radar.id));
+          paso.avisadoEn = t;
+        }
+      }
+    }
+    estadoRadar.previo = { ruta: ruta, s: avance, t: t };
+    panelRadar.hidden = !principal;
+    if (principal) {
+      tipoLimiteRadar.textContent = principal.radar.etiqueta;
+      valorRadar.textContent = principal.radar.limite;
+      panelRadar.classList.toggle('excede', excedeRadar(principal, velocidad));
+    }
+    mostrarFichaRadar(ficha);
+    if (!excedeRadar(fijo, velocidad)) estadoRadar.exceso = null;
+    else if (estadoRadar.exceso !== fijo.clave || t - estadoRadar.ultimoExceso >= 5000) {
+      estadoRadar.exceso = fijo.clave;
+      estadoRadar.ultimoExceso = t;
+      sonarPitido('exceso', fijo.avisadoEn === t ? 0.42 : 0);
+    }
+    pintarMed();
+  }
+
   // ---- Guiado ----
   function proyectarEnRuta(ll) {
     var R = rutaDatos, c = R.coords, n = c.length, k = Math.cos(ll.lat * Math.PI / 180), mejor = { d: 1e18, s: 0, i: 0 };
@@ -3052,18 +3757,26 @@ if (typeof L !== 'undefined') (function () {
     return mejor;
   }
   async function recalcular(ll) {
+    var rutaAnterior = rutaDatos;
     var vias = paradas.slice(guiaHechas).map(function (q) { return q.getLatLng(); });     // solo las paradas que faltan
-    var rt = await pedirRuta(ll, puntoB.getLatLng(), rutaDatos.modo, vias);
-    if (!rt || !guiaActiva) return;
+    var rt = await pedirRuta(ll, puntoB.getLatLng(), rutaAnterior.modo, vias);
+    if (!rt || !guiaActiva || rutaDatos !== rutaAnterior) return;
     rutaDatos = prepararRuta(rt, rutaDatos.modo, guiaHechas);
     dibujarRuta(false);
     guiaIdx = 0; guiaPos = 0; guiaDichos = {}; guiaFuera = 0; curvaIdx = 0; guiaCurvasDichas = {};
   }
-  function actualizarGuia(ll, prec) {
+  function actualizarGuia(ll, prec, muestra) {
     var R = rutaDatos;
-    if (!R || !guiaActiva) return;
+    if (!R || !guiaActiva || R.coords.length < 2) return;
     var p = proyectarEnRuta(ll);
+    var rumboRuta = brg(R.coords[p.i], R.coords[p.i + 1]);
+    var confirmaRuta = muestra && prec <= 35 && p.d <= Math.min(22, Math.max(10, prec));
+    var sentidoValido = confirmaRuta && (muestra.rumbo === null || diferenciaRumbos(muestra.rumbo, rumboRuta) <= 85);
+    var coche = R.modo !== 'pie' && R.modo !== 'bici';
+    if (confirmaRuta && coche) comprobarRadares(R, p.s, muestra, rumboRuta);
+    else reiniciarLecturaRadar();
     if (p.d > Math.max(50, (prec || 0) * 1.5)) {                        // te has salido de la ruta
+      ocultarCamaraRuta();
       guiaFuera++;
       document.getElementById('guiaIcono').textContent = '⚠';
       document.getElementById('guiaDist').textContent = 'Fuera';
@@ -3077,6 +3790,8 @@ if (typeof L !== 'undefined') (function () {
     }
     guiaFuera = 0;
     var avance = p.s, resto = Math.max(0, R.dist - avance);
+    if (sentidoValido) comprobarCamaraRuta(R, avance);
+    else ocultarCamaraRuta();
     var i = guiaIdx;
     while (i < R.pasos.length - 1 && R.pasos[i].d <= avance + 15) {      // primera maniobra que aún no has hecho
       var ps = R.pasos[i];
@@ -3086,7 +3801,6 @@ if (typeof L !== 'undefined') (function () {
     guiaIdx = Math.max(guiaIdx, i);
     guiaPrimera = false;
     var st = R.pasos[guiaIdx], dist = Math.max(0, st.d - avance);
-    var coche = R.modo !== 'pie' && R.modo !== 'bici';
     document.getElementById('guiaIcono').textContent = iconoPaso(st);
     document.getElementById('guiaDist').textContent = st.final ? '⚑' : fmtDist(dist);
     guiaEl.setAttribute('aria-label', st.texto);
@@ -3097,11 +3811,14 @@ if (typeof L !== 'undefined') (function () {
     var umb = coche ? [500, 150] : [80, 25], ahora = coche ? 40 : 15;
     var d = guiaDichos[guiaIdx] || (guiaDichos[guiaIdx] = {});
     if (coche) avisoCurvas(avance, R); else document.getElementById('curvaBox').hidden = true;
-    if (st.final && resto <= (coche ? 30 : 15)) {
+    if (st.final && resto <= (coche ? 30 : 15) && !(tramo && tramo.automatico && !tramo.fin && resto > 5)) {
       hablar('Has llegado a tu destino');
       document.getElementById('guiaDist').textContent = '⚑';
       guiaActiva = false;
-      setTimeout(function () { guiaEl.hidden = true; document.body.classList.remove('guiando'); document.getElementById('guiaParar').hidden = true; document.getElementById('rutaIniciar').textContent = 'Iniciar guiado'; }, 8000);
+      reiniciarLecturaRadar();
+      cerrarTramoAutomatico(Date.now(), false);
+      ocultarCamaraRuta();
+      setTimeout(function () { guiaEl.hidden = true; document.body.classList.remove('guiando'); document.getElementById('rutaIniciar').textContent = 'Iniciar guiado'; }, 8000);
       return;
     }
     if (dist <= ahora) { if (!d.a) { d.a = d.b = d.c = 1; hablar(st.texto); } }
@@ -3111,9 +3828,13 @@ if (typeof L !== 'undefined') (function () {
   async function iniciarGuia() {
     if (!rutaDatos) { var ok = await calcularRuta(); if (!ok) return; }
     guiaActiva = true; guiaIdx = 0; guiaPos = 0; guiaFuera = 0; guiaRecalc = 0; guiaDichos = {}; curvaIdx = 0; guiaCurvasDichas = {}; guiaHechas = 0;
+    limpiarAvisosRadar();
+    audioListo();
+    cargarRadarCatalogo();
+    camRutaOmitidas.clear();
+    if (camRutaAviso.checked || camRutaSiempre.checked) cargarCamaras().then(refrescarCamaraRuta);
     guiaEl.hidden = false;
     document.body.classList.add('guiando');
-    document.getElementById('guiaParar').hidden = false;
     guiaPrimera = true;
     var avance0 = 0;
     if (ubicPunto) {                                          // empezar por el medio: se salta lo que queda atrás
@@ -3141,15 +3862,16 @@ if (typeof L !== 'undefined') (function () {
   }
   function detenerGuia() {
     guiaActiva = false;
+    limpiarAvisosRadar();
+    cerrarTramoAutomatico(Date.now(), false);
+    ocultarCamaraRuta();
     guiaEl.hidden = true;
     document.body.classList.remove('guiando');
-    document.getElementById('guiaParar').hidden = true;
     document.getElementById('curvaBox').hidden = true;
     document.getElementById('rutaIniciar').textContent = 'Iniciar guiado';
     if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (err) {} }
   }
   document.getElementById('rutaIniciar').addEventListener('click', function () { if (guiaActiva) detenerGuia(); else iniciarGuia(); });
-  document.getElementById('guiaParar').addEventListener('click', detenerGuia);
 
   // ---- Curvas: radio a partir del trazado y clasificación de 1 (horquilla) a 6 (a fondo) ----
   var CURVAS_POR_DEFECTO = { radios: [20, 40, 70, 120, 250, 450], enlace: 40 };
@@ -3562,24 +4284,11 @@ if (typeof L !== 'undefined') (function () {
   });
   pintarPresets();
 
-  // ---- Silenciar la ruta y las curvas ----
-  function sincronizarMute() {
-    document.getElementById('guiaMuteNav').textContent = '➜' + (document.getElementById('rutaVoz').checked ? '🔊' : '🔇');
-    document.getElementById('guiaMuteCur').textContent = '↰' + (document.getElementById('curvasVoz').checked ? '🔊' : '🔇');
-  }
   ['rutaVoz', 'curvasVoz'].forEach(function (id) {
     document.getElementById(id).addEventListener('change', function () {
-      if (!this.checked && window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (err) {} }
-      sincronizarMute();
+      if (!this.checked && window.speechSynthesis) speechSynthesis.cancel();
     });
   });
-  document.getElementById('guiaMuteNav').addEventListener('click', function () {
-    var c = document.getElementById('rutaVoz'); c.checked = !c.checked; c.dispatchEvent(new Event('change'));
-  });
-  document.getElementById('guiaMuteCur').addEventListener('click', function () {
-    var c = document.getElementById('curvasVoz'); c.checked = !c.checked; c.dispatchEvent(new Event('change'));
-  });
-  sincronizarMute();
 
   // ---- Orientación del mapa: norte arriba o rumbo arriba (el mapa gira para que lo de delante quede arriba) ----
   var orientRumbo = false, rotAcum = 0, rotUlt = null;
@@ -3660,7 +4369,7 @@ if (typeof L !== 'undefined') (function () {
   var CAM_FUENTES = [];
   if (usarProxy) CAM_FUENTES.push('/dgt/' + CAM_RUTA, '/dgt/datex2/v3/dgt/DevicePublication/camaras_datex2_v36.xml');
   CAM_FUENTES.push('https://nap.dgt.es/' + CAM_RUTA, 'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://nap.dgt.es/' + CAM_RUTA));
-  var camaras = [], camGrupo = L.layerGroup(), camCargando = false, camAbierta = null, camTimer = null;
+  var camaras = [], camGrupo = L.layerGroup(), camPeticion = null, camAbierta = null, camTimer = null;
   var camPane = crearPaneCapa('camPane', 605);
   var camPanel = document.getElementById('camPanel'), camAmpliar = document.getElementById('camAmpliar');
   var camPresetSelector = document.getElementById('camPreset'), camPresetNombre = document.getElementById('camPresetNombre');
@@ -3692,7 +4401,7 @@ if (typeof L !== 'undefined') (function () {
       if (!/^https?:\/\//i.test(u) || !isFinite(lat) || !isFinite(lon) || vistos[u]) continue;
       vistos[u] = 1;
       var via = textoDe(d, ['roadName']), km = num(d, 'kilometerPoint'), dest = textoDe(d, ['roadDestination']), prov = textoDe(d, ['province']);
-      out.push({ lat: lat, lon: lon, url: u,
+      out.push({ lat: lat, lon: lon, url: u, via: via, direccion: dest,
         nombre: (via || 'Cámara') + (isFinite(km) ? ' · km ' + (Math.round(km * 10) / 10).toString().replace('.', ',') : '') + (dest ? ' · hacia ' + dest : '') + (prov ? ' · ' + prov : '') });
     }
     if (out.length) return out;
@@ -3714,7 +4423,7 @@ if (typeof L !== 'undefined') (function () {
   // Listado de cámaras incluido en la app (camaras.json, sacado del archivo de la DGT)
   function desdeJsonCamaras(d) {
     return (d.c || []).map(function (r) {
-      return { lat: r[1], lon: r[2], url: r[7] || ('https://etraffic.dgt.es/camarasEtraffic/' + r[0] + '.jpg'),
+      return { lat: r[1], lon: r[2], via: r[3], direccion: r[5], url: r[7] || ('https://etraffic.dgt.es/camarasEtraffic/' + r[0] + '.jpg'),
         nombre: (r[3] || 'Cámara') + (r[4] !== null && r[4] !== undefined ? ' · km ' + String(r[4]).replace('.', ',') : '') + (r[5] ? ' · hacia ' + r[5] : '') + (r[6] ? ' · ' + r[6] : '') };
     });
   }
@@ -3732,10 +4441,13 @@ if (typeof L !== 'undefined') (function () {
         .on('click', function () { abrirCamara(m); }).addTo(camGrupo);
     });
   }
-  async function cargarCamaras() {
-    if (camaras.length) { dibujarCamaras(); return; }
-    if (camCargando) return;
-    camCargando = true; camMsgMenu('Cargando las cámaras de la DGT…');
+  function cargarCamaras() {
+    if (camaras.length) { dibujarCamaras(); return Promise.resolve(); }
+    if (!camPeticion) camPeticion = descargarCamaras().finally(function () { camPeticion = null; });
+    return camPeticion;
+  }
+  async function descargarCamaras() {
+    camMsgMenu('Cargando las cámaras de la DGT…');
     var ok = false, fallos = [], fechaCam = '';
     if (location.protocol !== 'file:') {                       // primero, el listado que ya trae la app
       try {
@@ -3760,8 +4472,7 @@ if (typeof L !== 'undefined') (function () {
         if (lista.length) { camaras = lista; ok = true; } else fallos.push(nombre + ': sin cámaras en la respuesta');
       } catch (err) { fallos.push(nombre + ': no accesible'); }
     }
-    camCargando = false;
-    if (ok) { camMsgMenu(camaras.length + ' cámaras cargadas' + (fechaCam ? ' (listado del ' + fechaCam + ')' : '') + '.'); dibujarCamaras(); }
+    if (ok) { camMsgMenu(camaras.length + ' cámaras cargadas' + (fechaCam ? ' (listado del ' + fechaCam + ')' : '') + '.'); dibujarCamaras(); refrescarCamaraRuta(); }
     else camMsgMenu('No se ha podido cargar el listado de la DGT (' + fallos.join('; ') + '). Descarga el XML y cárgalo con el botón de abajo.');
   }
   function fuenteCamara(m) {
@@ -3775,6 +4486,175 @@ if (typeof L !== 'undefined') (function () {
     u.searchParams.set('t', Date.now());
     return u.href;
   }
+  function mostrarImagenCamara(imagen, estado, camara) {
+    imagen.hidden = true;
+    estado.hidden = false;
+    estado.textContent = 'Cargando imagen…';
+    imagen.onload = function () { imagen.hidden = false; estado.hidden = true; };
+    imagen.onerror = function () { imagen.hidden = true; estado.hidden = false; estado.textContent = 'Imagen no disponible.'; };
+    imagen.src = urlCamara(camara);
+  }
+  function retirarImagenCamara(imagen) {
+    imagen.onload = imagen.onerror = null;
+    imagen.hidden = true;
+    imagen.removeAttribute('src');
+  }
+
+  var camExplorador = document.getElementById('camExplorar'), camExplorarImg = document.getElementById('camExplorarImg');
+  var camExplorarMsg = document.getElementById('camExplorarMsg'), camExplorarNombre = document.getElementById('camExplorarNombre');
+  var camExplorarAnterior = document.getElementById('camExplorarAnterior'), camExplorarSiguiente = document.getElementById('camExplorarSiguiente');
+  var ordenCamaras = [], indiceCamExplorar = -1;
+  function mezclarCamaras(lista, anterior) {
+    var orden = lista.slice();
+    for (var i = orden.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), cambio = orden[i];
+      orden[i] = orden[j]; orden[j] = cambio;
+    }
+    if (orden.length > 1 && orden[0] === anterior) orden.push(orden.shift());
+    return orden;
+  }
+  function avanzarExplorador(paso) {
+    if (!camExplorador.open || !ordenCamaras.length || indiceCamExplorar + paso < 0) return;
+    if (ordenCamaras.length === 1 && indiceCamExplorar === 0) return;
+    if (indiceCamExplorar + paso >= ordenCamaras.length) {
+      ordenCamaras = mezclarCamaras(ordenCamaras, ordenCamaras[indiceCamExplorar]);
+      indiceCamExplorar = -1;
+    }
+    var camara = ordenCamaras[indiceCamExplorar += paso];
+    camExplorarNombre.textContent = camara.nombre;
+    camExplorarAnterior.disabled = indiceCamExplorar === 0;
+    camExplorarSiguiente.disabled = ordenCamaras.length < 2;
+    mostrarImagenCamara(camExplorarImg, camExplorarMsg, camara);
+  }
+  var aperturaExplorador = 0;
+  document.getElementById('camExplorarAbrir').addEventListener('click', async function () {
+    var apertura = ++aperturaExplorador;
+    ocultarCamaraRuta();
+    camExplorarNombre.textContent = '';
+    camExplorarMsg.hidden = false; camExplorarMsg.textContent = 'Cargando cámaras…';
+    camExplorarAnterior.disabled = camExplorarSiguiente.disabled = true;
+    camExplorador.showModal();
+    await cargarCamaras();
+    if (!camExplorador.open || apertura !== aperturaExplorador) return;
+    var unicas = new Map();
+    camaras.forEach(function (camara) { unicas.set(camara.url, camara); });
+    ordenCamaras = mezclarCamaras(Array.from(unicas.values()));
+    indiceCamExplorar = -1;
+    if (ordenCamaras.length) avanzarExplorador(1);
+    else camExplorarMsg.textContent = 'No se pudieron cargar cámaras.';
+  });
+  document.getElementById('camExplorarCerrar').addEventListener('click', function () { camExplorador.close(); });
+  camExplorador.addEventListener('close', function () {
+    if (!camExplorador.open) { retirarImagenCamara(camExplorarImg); ordenCamaras = []; }
+  });
+  camExplorarAnterior.addEventListener('click', function () { avanzarExplorador(-1); });
+  camExplorarSiguiente.addEventListener('click', function () { avanzarExplorador(1); });
+  camExplorador.addEventListener('keydown', function (e) {
+    if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    e.preventDefault(); avanzarExplorador(e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 1);
+  });
+  var camDeslizar = document.getElementById('camDeslizar'), inicioDeslizamiento = null, ultimoGiroCam = 0;
+  camDeslizar.addEventListener('pointerdown', function (e) {
+    if (!e.isPrimary) return;
+    inicioDeslizamiento = { x: e.clientX, y: e.clientY };
+    camDeslizar.setPointerCapture(e.pointerId);
+  });
+  camDeslizar.addEventListener('pointerup', function (e) {
+    if (!e.isPrimary || !inicioDeslizamiento) return;
+    var dx = e.clientX - inicioDeslizamiento.x, dy = e.clientY - inicioDeslizamiento.y;
+    inicioDeslizamiento = null;
+    var distancia = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+    if (Math.abs(distancia) >= 35) avanzarExplorador(distancia < 0 ? 1 : -1);
+  });
+  camDeslizar.addEventListener('pointercancel', function () { inicioDeslizamiento = null; });
+  camDeslizar.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  camDeslizar.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    if (!e.deltaY || Date.now() - ultimoGiroCam < 350) return;
+    ultimoGiroCam = Date.now(); avanzarExplorador(e.deltaY > 0 ? 1 : -1);
+  }, { passive: false });
+
+  var camRutaAviso = document.getElementById('camRutaAviso'), camRutaDistancia = document.getElementById('camRutaDistancia');
+  var camRutaPanel = document.getElementById('camRuta'), camRutaImg = document.getElementById('camRutaImg');
+  var camRutaActual = null, camRutaOmitidas = new Set(), camRutaTiempo = 0;
+  var camRutaSiempre = document.getElementById('camRutaSiempre'), camRutaPosicion = null;
+  var camarasEnRuta = new WeakMap();
+  function buscarCamaraEnRuta(ruta, avance, distancia) {
+    var cache = camarasEnRuta.get(ruta);
+    if (!cache || cache.catalogo !== camaras) {
+      var puntos = [];
+      camaras.forEach(function (camara) {
+        asociarPuntoRuta(ruta, camara, 32, false).forEach(function (paso) {
+          puntos.push({ camara: camara, s: paso.s, ruta: ruta });
+        });
+      });
+      puntos.sort(function (a, b) { return a.s - b.s; });
+      cache = { catalogo: camaras, puntos: puntos };
+      camarasEnRuta.set(ruta, cache);
+    }
+    var lista = cache.puntos;
+    for (var i = indiceAvisoDesde(lista, avance); i < lista.length && lista[i].s - avance <= distancia; i++) {
+      if (!camRutaOmitidas.has(lista[i].camara.url)) return lista[i];
+    }
+    return null;
+  }
+  function ocultarCamaraRuta() {
+    camRutaPosicion = null;
+    if (camRutaPanel.hidden) return;
+    camRutaPanel.hidden = true;
+    document.body.classList.remove('con-camara-ruta');
+    camRutaActual = null;
+    retirarImagenCamara(camRutaImg);
+  }
+  function comprobarCamaraRuta(ruta, avance) {
+    if (camAbierta || camExplorador.open || !camaras.length || (!camRutaAviso.checked && !camRutaSiempre.checked)) {
+      ocultarCamaraRuta();
+      camRutaPosicion = { ruta: ruta, avance: avance };
+      return;
+    }
+    camRutaPosicion = { ruta: ruta, avance: avance };
+    var distancia = camRutaSiempre.checked ? Infinity : Number(camRutaDistancia.value);
+    var anterior = camRutaActual;
+    var proxima = anterior && anterior.ruta === ruta && anterior.s - avance >= -12 && anterior.s - avance <= distancia
+      ? anterior : buscarCamaraEnRuta(ruta, avance, distancia);
+    if (!proxima) {
+      ocultarCamaraRuta();
+      camRutaPosicion = { ruta: ruta, avance: avance };
+      return;
+    }
+    camRutaActual = proxima;
+    camRutaPanel.hidden = false;
+    document.body.classList.add('con-camara-ruta');
+    document.getElementById('camRutaNombre').textContent = proxima.camara.nombre;
+    document.getElementById('camRutaCamDist').textContent = fmtDist(Math.max(0, proxima.s - avance));
+    if (!anterior || anterior.camara !== proxima.camara || Date.now() - camRutaTiempo >= 60000) {
+      camRutaTiempo = Date.now();
+      mostrarImagenCamara(camRutaImg, document.getElementById('camRutaMsg'), proxima.camara);
+    }
+  }
+  function refrescarCamaraRuta() {
+    if (guiaActiva && camRutaPosicion && camRutaPosicion.ruta === rutaDatos) {
+      comprobarCamaraRuta(camRutaPosicion.ruta, camRutaPosicion.avance);
+    }
+  }
+  [camRutaAviso, camRutaSiempre, camRutaDistancia].forEach(function (control) {
+    var casilla = control.type === 'checkbox';
+    restaurarPreferenciaControl(control, casilla);
+    control.addEventListener('change', function () {
+      guardarPreferenciaControl(control, casilla);
+      camRutaDistancia.disabled = camRutaSiempre.checked;
+      refrescarCamaraRuta();
+      if (guiaActiva && (camRutaAviso.checked || camRutaSiempre.checked)) cargarCamaras().then(refrescarCamaraRuta);
+    });
+  });
+  camRutaDistancia.disabled = camRutaSiempre.checked;
+  document.getElementById('camRutaCerrar').addEventListener('click', function () {
+    if (camRutaActual) camRutaOmitidas.add(camRutaActual.camara.url);
+    var posicion = camRutaPosicion;
+    ocultarCamaraRuta();
+    camRutaPosicion = posicion;
+    refrescarCamaraRuta();
+  });
   function ampliarCamara(ampliada) {
     camPanel.classList.toggle('ampliada', ampliada);
     camAmpliar.setAttribute('aria-expanded', String(ampliada));
@@ -3838,6 +4718,7 @@ if (typeof L !== 'undefined') (function () {
     img.src = urlCamara(camAbierta);
   }
   function abrirCamara(m) {
+    ocultarCamaraRuta();
     camAbierta = m;
     document.getElementById('camTitulo').textContent = m.nombre;
     document.getElementById('camPanelMsg').textContent = '';
@@ -3861,6 +4742,7 @@ if (typeof L !== 'undefined') (function () {
       camSeleccion.push({ nombre: camAbierta.nombre, url: camAbierta.url });
       pintarSeleccionCamaras();
     }
+    document.getElementById('menuCamaras').open = true;
     document.getElementById('menuCamPresets').open = true;
     document.getElementById('camPanelMsg').textContent = camSeleccion.length + ' en la selección';
   });
@@ -3922,7 +4804,7 @@ if (typeof L !== 'undefined') (function () {
         aviso.textContent = lista.length + ' cámaras importadas.';
         camMsgMenu(aviso.textContent);
         var chk = document.getElementById('camaras'); chk.checked = true;
-        camGrupo.addTo(mapa); dibujarCamaras(); actualizarAjustesCapas();
+        camGrupo.addTo(mapa); dibujarCamaras(); actualizarAjustesCapas(); refrescarCamaraRuta();
       } catch (err) { aviso.textContent = 'No se pudo leer el archivo.'; }
     };
     rd.readAsText(f);
