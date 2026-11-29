@@ -12,7 +12,7 @@ carpeta está publicada con dirección https://.
 GitHub Pages:
   1. Sube los archivos a la raíz del repositorio, con index.html y .nojekyll
      al mismo nivel. Incluye catalogos-mapa.js, camaras.json, sw.js,
-     manifest.webmanifest, radar-semaforo.jpg y los tres iconos PNG.
+     manifest.webmanifest, radar-semaforo.jpg, los tres iconos PNG y la carpeta sonidos/.
   2. En Settings > Pages, selecciona Deploy from a branch, main y / (root).
   3. Cuando termine el despliegue, abre la URL que muestra GitHub Pages.
      Para actualizar, sube los archivos modificados a la misma rama.

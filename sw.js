@@ -1,6 +1,6 @@
 // Guarda la aplicación y los archivos locales que se consultan. Los mapas y los datos en directo se piden a internet.
-const CACHE = 'mapa-espana-v37';
-const BASE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './radar-semaforo.jpg'];
+const CACHE = 'mapa-espana-v40';
+const BASE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './radar-semaforo.jpg', './sonidos/radar-fijo.mp3', './sonidos/exceso-radar-fijo.mp3', './sonidos/radar-movil.mp3', './sonidos/inicio-tramo.mp3', './sonidos/fin-tramo.mp3', './sonidos/exceso-media-tramo.mp3'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASE)).then(() => self.skipWaiting()));

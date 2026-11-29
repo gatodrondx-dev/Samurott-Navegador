@@ -89,15 +89,9 @@
   #hudVel { display: flex; align-items: baseline; gap: 4px; }
   #hudKmh { font-size: 44px; font-weight: 700; line-height: 1; min-width: 2.2ch; text-align: right; }
   #hud small { color: var(--muted); font-size: 13px; }
-  #hudInfo { min-width: 0; line-height: 1.25; }
-  #hudRuta { font-size: 20px; font-weight: 700; }
-  #hudSentido { font-size: 13px; color: var(--muted); }
-  #hudMuni { font-size: 15px; font-weight: 600; }
-  #hudSol { font-size: 13px; color: var(--muted); }
+  #hudInfo { min-width: 0; line-height: 1.25; display: flex; justify-content: space-between; gap: 4px 8px; align-items: center; flex-wrap: wrap; }
+  #hudAlt:empty { display: none; }
   #hud [hidden] { display: none !important; }
-  #hudExtra, #hudViaje, #hudTramo { font-size: 13px; color: var(--ink); }
-  #hudExtra:empty, #hudViaje:empty, #hudTramo:empty { display: none; }
-  #hudTramo.excede { color: #dc2626; font-weight: 700; }
   #hudRumbo { display: flex; align-items: center; gap: 8px; }
   #hudFlecha { width: 28px; height: 28px; transition: transform .3s; opacity: .35; }
   #hudCard { font-size: 20px; font-weight: 700; }
@@ -106,6 +100,9 @@
   #hud button.sec { background: transparent; color: var(--ink); border: 1px solid var(--line); }
   #hud button.on { background: #c2410c; }
   #hud button[hidden] { display: none; }
+  #orient { display: flex; gap: 5px; margin-left: auto; }
+  #hud #orient button { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; font-size: 21px; }
+  #hud #orient button[aria-pressed="true"] { border-color: var(--accent); }
   #resumen { position: fixed; inset: 0; z-index: 8000; background: var(--bg); color: var(--ink); display: flex; align-items: flex-start; justify-content: center; padding: 20px; overflow-y: auto; }
   #resumen[hidden] { display: none; }
   #resCaja { width: min(720px, 100%); margin: auto; }
@@ -130,10 +127,6 @@
   #resBotones button.sec { background: transparent; color: var(--ink); border: 1px solid var(--line); }
   #resAviso { color: var(--muted); font-size: 14px; margin-top: 10px; min-height: 1.2em; }
   @media (max-width: 760px) { #resGrid .stat b { font-size: 26px; } #resTitulo { font-size: 24px; } }
-  #orient { position: absolute; left: 10px; bottom: calc(var(--hudH, 0px) + 12px); z-index: 1055; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 110px); }
-  #orient[hidden] { display: none; }
-  #orient button { background: var(--panel); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 1px 6px rgba(0,0,0,.3); padding: 8px 12px; font-size: 15px; min-width: 42px; }
-  #orientFlecha { display: inline-block; transition: transform .4s; }
   #mapa.rumbo { transition: transform .6s linear; }
   body.ruta .leaflet-control-zoom { display: none; }
   body.orient-rumbo .leaflet-control-container { display: none; }
@@ -172,7 +165,7 @@
   .concello-etq { color: #14532d; }
   .municipio-etq { color: #10243a; }
   .municipios-wms { filter: saturate(1.5) contrast(1.25) drop-shadow(0 0 1px #172437); }
-  aside .menu-acciones { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+  aside .menu-acciones, .leaflet-popup .menu-acciones { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
   aside .menu-campos > select, aside .menu-campos > input { width: 100%; margin: 4px 0; }
   aside .menu-campos > input:not([type=file]) { padding: 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: var(--panel); font: inherit; }
   button.sec2 { background: transparent; color: var(--ink); border: 1px solid var(--line); padding: 6px 10px; font-size: 13px; margin: 3px 3px 3px 0; }
@@ -253,11 +246,8 @@
   #hud { padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); grid-template-columns: auto 1fr; gap: 4px 12px; max-height: 46vh; overflow-y: auto; }
   #hudRumbo { grid-column: 1 / -1; }
   #hudKmh { font-size: 48px; }
-  #hudRuta { font-size: 22px; }
-  #hudMuni { font-size: 15px; }
   #hudBotones { gap: 8px; }
   #hud button { padding: 9px 12px; font-size: 14px; flex: 1 1 auto; }
-  #orient button { padding: 10px 12px; font-size: 16px; }
   #curvaBox { gap: clamp(3px, 1.4vw, 8px); max-width: calc(100% - 16px); pointer-events: none; }
   .curva-tarjeta { gap: 3px; padding: 6px clamp(4px, 1.3vw, 11px); }
   .curva-tarjeta b { font-size: 45px; }
@@ -336,6 +326,7 @@
       <details class="menu-capas menu-campos">
         <summary>Aviso de radares cercanos</summary>
         <label class="op"><input type="checkbox" id="radarAviso" checked> Activar los avisos en el guiado de ruta</label>
+        <label class="op"><input type="checkbox" id="radarMovilesAmbos"> Avisar de radares móviles y láser en ambos sentidos</label>
         <label for="radarDistancia">Distancia de aviso</label>
         <select id="radarDistancia"><option value="150">150 m</option><option value="300" selected>300 m</option><option value="500">500 m</option><option value="800">800 m</option><option value="1000">1.000 m</option></select>
       </details>
@@ -397,7 +388,7 @@
         <input id="rutaParadaBuscar" type="search" placeholder="Buscar parada" aria-label="Buscar parada">
         <div class="menu-acciones"><button type="button" id="rutaParadaBtn" class="sec2">Añadir</button><button type="button" id="rutaParadaMapa" class="sec2">En el mapa</button></div>
       </details>
-      <div class="menu-acciones"><button type="button" id="rutaCalcular">Calcular</button><button type="button" id="rutaIniciar">Iniciar guiado</button><button type="button" id="rutaBorrar" class="sec2">Quitar</button></div>
+      <div class="menu-acciones"><button type="button" id="rutaCalcular">Calcular</button><button type="button" id="rutaIniciar">Iniciar guiado</button><button type="button" id="rutaInvertir" class="sec2" hidden>Invertir ↔</button><button type="button" id="rutaBorrar" class="sec2">Quitar</button></div>
       <div id="rutaResumen" class="nota"></div>
       <details class="menu-capas"><summary>Indicaciones de la ruta</summary><ol id="rutaPasos"></ol></details>
     </details>
@@ -443,9 +434,11 @@
         <p class="nota" id="radarCatalogoMsg" role="status"></p>
         <label class="op"><input type="checkbox" id="camaras"> Cámaras de tráfico de la DGT</label>
         <p class="nota" id="camMsgMenu" role="status"></p>
+        <p class="nota" id="camDensidadMapa" role="status"></p>
       </details>
       <details class="menu-capas">
         <summary>Zoom mínimo de las capas</summary>
+        <p class="nota">Las parroquias se muestran desde el zoom 11 y los puntos kilométricos desde el 12.</p>
         <div id="ajustesZoomCapas"></div>
       </details>
       <details class="menu-capas">
@@ -538,7 +531,7 @@
     <label class="op"><input type="checkbox" id="ocultarBuscador"> Ocultar buscador</label>
   </aside>
   <div id="mapa"></div>
-  <div id="guia" hidden aria-live="polite"><div id="guiaIcono" aria-hidden="true">↑</div><b id="guiaDist"></b><span id="guiaInst" hidden></span><span id="guiaResto" hidden></span></div>
+  <div id="guia" hidden aria-live="polite"><div id="guiaIcono" aria-hidden="true">↑</div><b id="guiaDist"></b><span id="guiaInst" hidden></span></div>
   <div id="curvaBox" hidden aria-live="polite"></div>
   <dialog id="camExplorar" aria-labelledby="camExplorarTitulo">
     <header><b id="camExplorarTitulo">Cámaras al azar</b><button type="button" id="camExplorarCerrar" aria-label="Cerrar explorador">✕</button></header>
@@ -562,10 +555,6 @@
     <div id="camPie"><button type="button" id="camRefrescar">Actualizar</button><button type="button" id="camGrande">Abrir en otra pestaña</button><button type="button" id="camAnadir">Añadir al preset</button></div>
     <p class="nota" id="camPanelMsg" role="status"></p>
   </div>
-  <div id="orient" hidden>
-    <button type="button" id="lockBtn" aria-label="Bloquear el mapa sobre la flecha o dejarlo libre">🔒 Bloqueado</button>
-    <button type="button" id="orientBtn" aria-label="Orientación del mapa"><span id="orientFlecha">↑</span> <span id="orientTxt">Norte arriba</span></button>
-  </div>
   <button type="button" id="navAjustesBtn" aria-label="Ajustes de navegación" hidden>⚙</button>
   <div id="avisosRadarHud">
     <div id="radarFicha" role="status" hidden><small id="radarFichaTipo"></small><b id="radarFichaNombre" hidden></b><p id="radarFichaTexto" hidden></p><img id="radarFichaFoto" alt="Foto del aviso personalizado" hidden></div>
@@ -579,18 +568,11 @@
       <div id="hudVel"><span id="hudKmh">--</span><small>km/h</small></div>
     </div>
     <div id="hudInfo">
-      <div id="hudRuta"></div>
-      <div id="hudSentido"></div>
-      <div id="hudMuni"></div>
-      <div id="hudParro"></div>
-      <div id="hudComarca"></div>
-      <div id="hudPaisaxe"></div>
-      <div id="hudArea"></div>
-      <div id="hudExtra"></div>
       <div id="hudAlt"></div>
-      <div id="hudSol"></div>
-      <div id="hudViaje"></div>
-      <div id="hudTramo"></div>
+      <div id="orient">
+        <button type="button" class="sec" id="lockBtn" aria-label="Seguir mi ubicación" aria-pressed="false" title="Bloquear el mapa"><span aria-hidden="true">🔓</span></button>
+        <button type="button" class="sec" id="orientBtn" aria-label="Girar el mapa con mi rumbo" aria-pressed="false" title="Activar rumbo arriba" hidden><span id="orientFlecha" aria-hidden="true">🧭</span></button>
+      </div>
     </div>
     <div id="hudRumbo">
       <svg id="hudFlecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 19-7-4-7 4z" fill="currentColor"/></svg>
@@ -650,11 +632,11 @@ if (typeof L !== 'undefined') (function () {
     sombra: { nombre: 'Relieve', minimo: 0, actualizar: actualizarSombra },
     muniEsp: { nombre: 'Municipios', minimo: 11, actualizar: cargarMunisVector },
     concGal: { nombre: 'Concellos', minimo: 7, actualizar: cargarConcellos },
-    parro: { nombre: 'Parroquias', minimo: 11, actualizar: cargarParroquias },
+    parro: { nombre: 'Parroquias', minimo: 11, minimoSeguro: 11, actualizar: cargarParroquias },
     comarcas: { nombre: 'Comarcas', minimo: 7, maximo: 12, actualizar: vistaComarcas },
     paisaxe: { nombre: 'Comarcas Paisaxísticas', minimo: 7, actualizar: vistaPaisaxe },
     grandesAreas: { nombre: 'Grandes Áreas Paisaxísticas', minimo: 6, actualizar: vistaGrandesAreas },
-    kms: { nombre: 'Puntos kilométricos', minimo: 13, actualizar: cargarKm },
+    kms: { nombre: 'Puntos kilométricos', minimo: 13, minimoSeguro: 12, actualizar: cargarKm },
     radarCatalogo: { nombre: 'Radares', minimo: 9, actualizar: pintarRadarCatalogo },
     camaras: { nombre: 'Cámaras de tráfico', minimo: 9, actualizar: dibujarCamaras }
   };
@@ -669,10 +651,11 @@ if (typeof L !== 'undefined') (function () {
     var capa = capasZoom[id], maximo = capa.maximo === undefined ? 19 : capa.maximo;
     var etiqueta = document.createElement('label'), selector = document.createElement('select');
     etiqueta.textContent = capa.nombre;
-    for (var z = 0; z <= maximo; z++) selector.add(new Option(String(z), String(z)));
+    var minimo = capa.minimoSeguro || 0;
+    for (var z = minimo; z <= maximo; z++) selector.add(new Option(String(z), String(z)));
     try {
       var guardado = localStorage.getItem('zoomCapa_' + id), valor = Number(guardado);
-      if (guardado !== null && Number.isInteger(valor) && valor >= 0 && valor <= maximo) capa.minimo = valor;
+      if (guardado !== null && Number.isInteger(valor) && valor >= 0 && valor <= maximo) capa.minimo = Math.max(minimo, valor);
     } catch (err) {}
     selector.value = String(capa.minimo);
     selector.addEventListener('change', function () {
@@ -770,15 +753,21 @@ if (typeof L !== 'undefined') (function () {
     var coseno = Math.cos(angulo), seno = Math.sin(angulo);
     var cupo = Math.min(80, Math.max(4, Math.floor(ancho * alto / 7500)));
     if (ancho <= 760) cupo = Math.min(cupo, 24);
+    var maxRotulos = limitar ? cupo : (ancho <= 760 ? 100 : 260);
     var usados = [], elegidos = new Set();
     var grupos = Array.from(gruposRotulos).sort(function (a, b) { return a.prioridad - b.prioridad; });
     grupos.forEach(function (grupo) {
-      if (!grupo.rotulos.length || mapa.getPane(grupo.rotulos[0].pane).style.visibility === 'hidden') return;
+      if (elegidos.size >= maxRotulos || !grupo.rotulos.length || mapa.getPane(grupo.rotulos[0].pane).style.visibility === 'hidden') return;
       var candidatos = grupo.rotulos.filter(function (r) { return vista.intersects(r.bounds); });
       // Una vista demasiado densa se queda con los límites de esta capa.
       if (limitar && candidatos.length > cupo * 3) return;
-      for (var i = 0; i < candidatos.length && (!limitar || usados.length < cupo); i++) {
-        var r = candidatos[i], punto = r.punto || posicionRotulo(r.capa, vista);
+      for (var i = 0; i < candidatos.length && elegidos.size < maxRotulos; i++) {
+        var r = candidatos[i];
+        var punto = r.punto;
+        if (!punto) {
+          if (r.ancla === undefined) r.ancla = posicionRotulo(r.capa);
+          punto = r.ancla && vista.contains(r.ancla) ? r.ancla : posicionRotulo(r.capa, vista);
+        }
         if (!punto) continue;
         var px = mapa.latLngToContainerPoint(punto);
         var x = px.x - tam.x / 2, y = px.y - tam.y / 2;
@@ -807,6 +796,34 @@ if (typeof L !== 'undefined') (function () {
   });
   mapa.on('zoomend', function () { zoomRotulos = false; programarRotulos(); });
   mapa.on('moveend', programarRotulos);
+  var actualizacionesCapas = [], temporizadorCapas;
+  function actualizarCapaAlMover(fn) { actualizacionesCapas.push(fn); }
+  mapa.on('moveend', function () {
+    clearTimeout(temporizadorCapas);
+    temporizadorCapas = setTimeout(function () {
+      actualizacionesCapas.forEach(function (fn) { fn(); });
+    }, 140);
+  });
+  function puntosVisiblesDelMapa(puntos, limite, prioridad) {
+    var vista = mapa.getBounds().pad(0.1), centro = mapa.getCenter();
+    var sur = vista.getSouth(), norte = vista.getNorth(), oeste = vista.getWest(), este = vista.getEast();
+    var visibles = [];
+    puntos.forEach(function (p, clave) {
+      if (p.lat >= sur && p.lat <= norte && p.lon >= oeste && p.lon <= este) visibles.push({ punto: p, clave: clave });
+    });
+    var total = visibles.length;
+    if (total > limite) {
+      var escala = Math.cos(centro.lat * Math.PI / 180);
+      visibles.forEach(function (v) {
+        var p = v.punto;
+        v.distancia = Math.pow(p.lat - centro.lat, 2) + Math.pow((p.lon - centro.lng) * escala, 2);
+        v.prioridad = prioridad && prioridad(p) ? 0 : 1;
+      });
+      visibles.sort(function (a, b) { return a.prioridad - b.prioridad || a.distancia - b.distancia; });
+      visibles.length = limite;
+    }
+    return { puntos: visibles, total: total };
+  }
   function zoomPermiteCapa(id) {
     var z = mapa.getZoom(), capa = capasZoom[id];
     return z >= capa.minimo && (capa.maximo === undefined || z <= capa.maximo);
@@ -916,7 +933,7 @@ if (typeof L !== 'undefined') (function () {
     dibujarParroquias(feats, z);
     parroCarga = { zoom: z, bounds: area };
   }
-  mapa.on('moveend', cargarParroquias);
+  actualizarCapaAlMover(cargarParroquias);
 
   // Concellos de Galicia en verde oscuro (capa propia, encima de las parroquias)
   var CONC_ZOOM = 12;               // desde aquí se piden los concellos con todo el detalle; por debajo, todos a la vez
@@ -1001,7 +1018,7 @@ if (typeof L !== 'undefined') (function () {
     estiloMunis();
     concCarga = { zoom: z, bounds: area };
   }
-  mapa.on('moveend', cargarConcellos);
+  actualizarCapaAlMover(cargarConcellos);
 
   // Límites municipales (IGN, vectores): se dibujan aquí para poder cambiar su grosor y apagarlos
   var muniPane = mapa.createPane('muniPane');
@@ -1045,11 +1062,14 @@ if (typeof L !== 'undefined') (function () {
   var peticionNombresMunis = null;
   munisWms.on('tileerror', function () { muniMsg.textContent = 'El servicio de mapas del IGN no responde.'; });
   munisWms.on('tileload', function () { muniMsg.textContent = ''; });
-  async function traerMunis(host, bbox, coleccion) {
+  async function traerMunis(host, bbox, coleccion, signal) {
     var unidades = coleccion === 'administrativeunit';
-    var out = [], offset = 0, limite = unidades ? 50 : 250, paginas = unidades ? 3 : 16;
+    var out = [], offset = 0, limite = unidades ? 50 : 250, paginas = unidades ? 3 : 5;
     var ctl = new AbortController(), timeout = setTimeout(function () { ctl.abort(); }, 10000);
+    function cancelar() { ctl.abort(); }
+    signal.addEventListener('abort', cancelar, { once: true });
     try {
+      if (signal.aborted) return [];
       for (var pag = 0; pag < paginas; pag++) {
         var url = host + '/collections/' + coleccion + '/items?f=json&limit=' + limite + '&offset=' + offset + '&nationallevelname=Municipio&bbox=' + bbox;
         var r = await fetch(url, { signal: ctl.signal });
@@ -1065,13 +1085,17 @@ if (typeof L !== 'undefined') (function () {
       if (unidades) return out;
       throw new Error('Demasiados límites para esta vista');
     } catch (err) {
-      if (unidades && out.length) return out;
+      if (unidades && out.length && !signal.aborted) return out;
       throw err;
-    } finally { clearTimeout(timeout); }
+    } finally {
+      clearTimeout(timeout);
+      signal.removeEventListener('abort', cancelar);
+    }
   }
   async function cargarNombresMunis() {
     var vista = mapa.getBounds(), zoom = mapa.getZoom();
     if (!mapa.hasLayer(muniGrupo) || !zoomPermiteCapa('muniEsp') || !vista.intersects(espanaLimites)) {
+      if (peticionNombresMunis) peticionNombresMunis.ctl.abort();
       peticionNombresMunis = null;
       muniNombres.rotulos = [];
       muniNombres.clearLayers();
@@ -1083,7 +1107,8 @@ if (typeof L !== 'undefined') (function () {
     if (anterior && anterior.zoom === zoom && anterior.area.contains(vista) && Date.now() < anterior.hasta) {
       return;
     }
-    var area = vista.pad(0.15), peticion = { area: area, zoom: zoom, hasta: Date.now() + 30000 };
+    if (anterior) anterior.ctl.abort();
+    var area = vista.pad(0.15), peticion = { area: area, zoom: zoom, hasta: Date.now() + 30000, ctl: new AbortController() };
     peticionNombresMunis = peticion;
     var bbox = [area.getWest(), area.getSouth(), area.getEast(), area.getNorth()].join(',');
     var fuentes = ['https://api-features.ign.es'];
@@ -1094,7 +1119,7 @@ if (typeof L !== 'undefined') (function () {
     if (zoom < 11) return;
     for (var i = 0; i < fuentes.length; i++) {
       try {
-        var municipios = await traerMunis(fuentes[i], bbox, 'administrativeunit');
+        var municipios = await traerMunis(fuentes[i], bbox, 'administrativeunit', peticion.ctl.signal);
         if (peticionNombresMunis !== peticion) return;
         var poligonos = [];
         L.geoJSON(municipios, { onEachFeature: function (f, capa) {
@@ -1126,6 +1151,7 @@ if (typeof L !== 'undefined') (function () {
     cargarNombresMunis();
     var vista = mapa.getBounds(), zoom = mapa.getZoom();
     if (!mapa.hasLayer(muniGrupo) || !zoomPermiteCapa('muniEsp') || !vista.intersects(espanaLimites)) {
+      if (muniPeticion) muniPeticion.ctl.abort();
       muniToken++; muniGrupo.clearLayers(); muniCasing = muniLinea = null; muniCarga = muniPeticion = null;
       muniMsg.textContent = '';
       return;
@@ -1136,14 +1162,19 @@ if (typeof L !== 'undefined') (function () {
     if (muniLinea) muniGrupo.removeLayer(muniLinea);
     muniCasing = muniLinea = null;
     muniCarga = null;
+    if (zoom < 11) {
+      if (muniPeticion) { muniPeticion.ctl.abort(); muniToken++; muniPeticion = null; }
+      return;
+    }
     if (muniPeticion && muniPeticion.zoom === zoom && muniPeticion.area.contains(vista) && Date.now() < muniPeticion.hasta) return;
-    var token = ++muniToken, area = vista.pad(0.15);
-    muniPeticion = { area: area, zoom: zoom, hasta: Date.now() + 30000 };
+    if (muniPeticion) muniPeticion.ctl.abort();
+    var token = ++muniToken, area = vista.pad(0.15), ctl = new AbortController();
+    muniPeticion = { area: area, zoom: zoom, hasta: Date.now() + 30000, ctl: ctl };
     var bbox = [area.getWest(), area.getSouth(), area.getEast(), area.getNorth()].map(function (n) { return n.toFixed(5); }).join(',');
     var feats = null, fuentes = ['https://api-features.ign.es'];
     if (usarProxy) fuentes.push('/ign');
     for (var h = 0; h < fuentes.length && feats === null; h++) {
-      try { feats = await traerMunis(fuentes[h], bbox, 'administrativeboundary'); } catch (err) {}
+      try { feats = await traerMunis(fuentes[h], bbox, 'administrativeboundary', ctl.signal); } catch (err) {}
       if (token !== muniToken) return;
     }
     if (!feats) return;
@@ -1161,7 +1192,7 @@ if (typeof L !== 'undefined') (function () {
     muniCarga = area;
     muniZoom = zoom;
   }
-  mapa.on('moveend', cargarMunisVector);
+  actualizarCapaAlMover(cargarMunisVector);
 
   // Comarcas de Galicia (Xunta): las 53 de una sola vez, con su nombre
   var comPane = mapa.createPane('comPane');
@@ -1207,7 +1238,7 @@ if (typeof L !== 'undefined') (function () {
     if (!comGrupo.hasLayer(comLineas)) comLineas.addTo(comGrupo);
     if (!comGrupo.hasLayer(comEtiq)) comEtiq.addTo(comGrupo);
   }
-  mapa.on('moveend', vistaComarcas);
+  actualizarCapaAlMover(vistaComarcas);
   document.getElementById('comarcas').addEventListener('change', function (e) {
     try { localStorage.setItem('comarcas', e.target.checked ? '1' : '0'); } catch (err) {}
     if (e.target.checked) { comGrupo.addTo(mapa); vistaComarcas(); } else { mapa.removeLayer(comGrupo); }
@@ -1299,11 +1330,11 @@ if (typeof L !== 'undefined') (function () {
       if (control.checked) vistaGeneral.reintentar = detalle.reintentar = 0;
       actualizar();
     });
-    mapa.on('moveend', actualizar);
+    actualizarCapaAlMover(actualizar);
     return { pane: pane, actualizar: actualizar };
   }
   var paisaxe = crearCapaPaisaxistica('paisaxe', 4, 'COMARCA', 437,
-    { color: '#0f766e', weight: 3, dashArray: '8 5', fill: false, lineJoin: 'round' }, 'paisaxe-etq');
+    { color: '#0f766e', weight: 3, dashArray: '8 5', fill: false, lineJoin: 'round' }, 'paisaxe-etq', 12);
   var grandesAreas = crearCapaPaisaxistica('grandesAreas', 2, 'GRANAREA', 438,
     { color: '#9a3412', weight: 3, fill: false, lineJoin: 'round' }, 'grandes-areas-etq', 12);
   function vistaPaisaxe() { paisaxe.actualizar(); }
@@ -1445,28 +1476,33 @@ if (typeof L !== 'undefined') (function () {
   }
   function pintarRadarCatalogo() {
     var visible = zoomPermiteCapa('radarCatalogo');
-    if (radaresMapa.size) {
-      var estado = radaresMapa.size.toLocaleString('es-ES') + ' puntos.';
-      if (!visible) estado += ' Acerca el mapa hasta el zoom ' + capasZoom.radarCatalogo.minimo + ' para verlos.';
-      if (radarCatalogoMsg.textContent !== estado) radarCatalogoMsg.textContent = estado;
-    }
+    var estado = radaresMapa.size.toLocaleString('es-ES') + ' puntos.';
     if (!radarCatalogoControl.checked || !visible) {
       radarCatalogoGrupo.clearLayers();
       radarCatalogoMarcadores.clear();
+      if (radaresMapa.size) {
+        if (!visible) estado += ' Acerca el mapa hasta el zoom ' + capasZoom.radarCatalogo.minimo + ' para verlos.';
+        if (radarCatalogoMsg.textContent !== estado) radarCatalogoMsg.textContent = estado;
+      }
       return;
     }
-    var vista = mapa.getBounds().pad(0.1);
+    var z = mapa.getZoom(), limite = z < 9 ? 160 : z < 12 ? 350 : 900;
+    var seleccion = puntosVisiblesDelMapa(radaresMapa, limite, function (p) { return p.id; });
+    if (seleccion.total > limite) estado += ' Se muestran ' + limite + ' de esta vista. Acerca el mapa para ver más.';
+    if (radaresMapa.size && radarCatalogoMsg.textContent !== estado) radarCatalogoMsg.textContent = estado;
+    var elegidos = new Set(seleccion.puntos.map(function (v) { return v.clave; }));
     radarCatalogoMarcadores.forEach(function (entrada, clave) {
-      if (radaresMapa.get(clave) === entrada.punto && vista.contains(entrada.marcador.getLatLng())) return;
+      if (elegidos.has(clave) && radaresMapa.get(clave) === entrada.punto) return;
       radarCatalogoGrupo.removeLayer(entrada.marcador);
       radarCatalogoMarcadores.delete(clave);
     });
-    radaresMapa.forEach(function (p, clave) {
-      var ll = [p.lat, p.lon];
-      if (radarCatalogoMarcadores.has(clave) || !vista.contains(ll)) return;
-      var marcador = L.circleMarker(ll, { pane: 'radarPane', renderer: radarCatalogoLienzo, radius: 6, color: '#fff', weight: 1.5, fillColor: p.id ? '#b91c1c' : '#2563eb', fillOpacity: 1 })
+    seleccion.puntos.forEach(function (v) {
+      if (radarCatalogoMarcadores.has(v.clave)) return;
+      var p = v.punto;
+      var marcador = L.circleMarker([p.lat, p.lon], { pane: 'radarPane', renderer: radarCatalogoLienzo, radius: 6,
+        color: '#fff', weight: 1.5, fillColor: p.id ? '#b91c1c' : '#2563eb', fillOpacity: 1 })
         .bindPopup(popupRadar(p)).addTo(radarCatalogoGrupo);
-      radarCatalogoMarcadores.set(clave, { punto: p, marcador: marcador });
+      radarCatalogoMarcadores.set(v.clave, { punto: p, marcador: marcador });
     });
   }
   async function cargarRadarCatalogo() {
@@ -1493,7 +1529,7 @@ if (typeof L !== 'undefined') (function () {
     pintarRadarCatalogo();
     if (radarCatalogoControl.checked) cargarRadarCatalogo();
   });
-  mapa.on('moveend', pintarRadarCatalogo);
+  actualizarCapaAlMover(pintarRadarCatalogo);
   radarCatalogoMsg.hidden = !radarCatalogoControl.checked;
   if (radarCatalogoControl.checked) cargarRadarCatalogo();
 
@@ -1549,11 +1585,9 @@ if (typeof L !== 'undefined') (function () {
   var hitos = [];          // hitos cargados en la vista actual
   var cargandoKm = false;
   var kmCarga = null;
-  var segmentos = [];
   var pkEl = document.getElementById('pk');
 
   function mostrarKm() { return kmControl.checked && zoomPermiteCapa('kms'); }
-  function necesitaHitos() { return mostrarKm() || (modoRuta && mapa.getZoom() >= 13); }
   function cargarKm() {
     var mostrar = mostrarKm();
     if (mostrar && !mapa.hasLayer(capaKm)) capaKm.addTo(mapa);
@@ -1561,8 +1595,8 @@ if (typeof L !== 'undefined') (function () {
       mapa.removeLayer(capaKm);
       pkEl.textContent = '';
     }
-    if (!necesitaHitos()) {
-      capaKm.clearLayers(); hitos = []; segmentos = []; kmCarga = null;
+    if (!mostrar) {
+      capaKm.clearLayers(); hitos = []; kmCarga = null;
       return;
     }
     var vista = mapa.getBounds(), zoomPeticion = mapa.getZoom();
@@ -1577,7 +1611,7 @@ if (typeof L !== 'undefined') (function () {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (data) {
-      if (!necesitaHitos()) return;
+      if (!mostrarKm()) return;
       if (mapa.getZoom() !== zoomPeticion || !b.contains(mapa.getBounds())) { actualizarVista = true; return; }
       capaKm.clearLayers(); hitos = [];
       var conEtiqueta = zoomPeticion >= 15;
@@ -1596,27 +1630,9 @@ if (typeof L !== 'undefined') (function () {
           refDeVia(p.localid_vial, L.latLng(ll)).then(function (t) { if (t) m.setTooltipContent(ctr(t + ' · km ' + p.numero)); });
         });
         m.addTo(capaKm);
-        var fecha = String(p.fecha_alta || '').slice(0, 10);
-        hitos.push({ ll: L.latLng(ll), km: p.numero, via: p.localid_vial, fecha: fecha, serie: p.localid_vial + '|' + fecha });
+        hitos.push({ ll: L.latLng(ll), km: p.numero, via: p.localid_vial });
       });
       if (conEtiqueta) etiquetas.addTo(capaKm);
-      // Tramos entre hitos consecutivos (km y km+1). Se prefiere emparejar hitos de la misma serie de datos.
-      var porSerie = {}, porVial = {};
-      hitos.forEach(function (h) {
-        (porSerie[h.serie + '|' + h.km] = porSerie[h.serie + '|' + h.km] || []).push(h);
-        (porVial[h.via + '|' + h.km] = porVial[h.via + '|' + h.km] || []).push(h);
-      });
-      function masCercano(lista, h) {
-        var mejor = null, dmin = 3000;
-        (lista || []).forEach(function (x) { var d = h.ll.distanceTo(x.ll); if (d < dmin) { dmin = d; mejor = x; } });
-        return mejor;
-      }
-      segmentos = [];
-      hitos.forEach(function (h) {
-        var sig = masCercano(porSerie[h.serie + '|' + (h.km + 1)], h), mixto = false;
-        if (!sig) { sig = masCercano(porVial[h.via + '|' + (h.km + 1)], h); mixto = true; }
-        if (sig) segmentos.push({ a: h, b: sig, serie: h.serie, via: h.via, fecha: h.fecha, mixto: mixto, rumbo: rumboEntre(h.ll, sig.ll) });
-      });
       kmCarga = { bounds: b, zoom: zoomPeticion };
       if (mostrarKm()) pkEl.innerHTML = hitos.length ? '' : '<span class="aviso">No hay hitos kilométricos en esta zona</span>';
     }).catch(function () {
@@ -1745,7 +1761,16 @@ if (typeof L !== 'undefined') (function () {
       prepararSitio(ll, nombreMunicipio);
       punto.closePopup();
     });
-    contenido.append(datosPunto, guardarPunto);
+    var comoLlegar = document.createElement('button');
+    comoLlegar.type = 'button'; comoLlegar.textContent = 'Cómo llegar';
+    comoLlegar.addEventListener('click', function () {
+      punto.closePopup();
+      guiarHastaPunto(ll, nombreMunicipio);
+    });
+    var accionesPunto = document.createElement('div');
+    accionesPunto.className = 'menu-acciones';
+    accionesPunto.append(comoLlegar, guardarPunto);
+    contenido.append(datosPunto, accionesPunto);
     var nombreMunicipio = '';
     function pintar() {
       if (marca !== punto) return;
@@ -2043,14 +2068,8 @@ if (typeof L !== 'undefined') (function () {
   var hud = document.getElementById('hud');
   var hudKmh = document.getElementById('hudKmh'), hudFlecha = document.getElementById('hudFlecha');
   var hudCard = document.getElementById('hudCard'), hudGrados = document.getElementById('hudGrados');
-  var hudExtra = document.getElementById('hudExtra');
-  var hudRuta = document.getElementById('hudRuta'), hudSentido = document.getElementById('hudSentido'), hudMuni = document.getElementById('hudMuni');
-  var hudSol = document.getElementById('hudSol'), hudViaje = document.getElementById('hudViaje'), hudTramo = document.getElementById('hudTramo');
   var hudOpciones = document.getElementById('hudOpciones'), datosHud = {};
-  var ultimaLecturaHud = null;
-  [['hudVel', 'Velocidad'], ['hudRumbo', 'Rumbo'], ['hudRuta', 'Carretera y kilómetro'], ['hudSentido', 'Sentido'],
-    ['hudMuni', 'Municipio y provincia'], ['hudParro', 'Parroquia'], ['hudComarca', 'Comarca'], ['hudPaisaxe', 'Comarca paisaxística'], ['hudArea', 'Gran área paisaxística'],
-    ['hudExtra', 'Ritmo a pie'], ['hudAlt', 'Altitud'], ['hudSol', 'Salida y puesta de sol'], ['hudViaje', 'Resumen del viaje'], ['hudTramo', 'Resumen del tramo'], ['hudMedia', 'Velocidad media del tramo']
+  [['hudVel', 'Velocidad'], ['hudRumbo', 'Rumbo'], ['hudAlt', 'Altitud'], ['hudMedia', 'Velocidad media del tramo']
   ].forEach(function (opcion) {
     var dato = document.getElementById(opcion[0]), etiqueta = document.createElement('label'), casilla = document.createElement('input');
     casilla.id = 'mostrar_' + opcion[0]; casilla.type = 'checkbox'; casilla.checked = true;
@@ -2062,7 +2081,6 @@ if (typeof L !== 'undefined') (function () {
       guardarPreferenciaControl(casilla, true);
       if (opcion[0] === 'hudMedia') pintarMed();
       else dato.hidden = !casilla.checked;
-      if (modoRuta && ultimaLecturaHud) actualizarHud(ultimaLecturaHud.r, ultimaLecturaHud.ll, ultimaLecturaHud.prec);
     });
   });
   // El mapa se acorta lo justo para dejar sitio al panel de abajo
@@ -2137,51 +2155,6 @@ if (typeof L !== 'undefined') (function () {
     return { v: v, rumbo: rumboUlt, mov: mov };
   }
 
-  // ---- Carretera, kilómetro y sentido ----
-  var carretera = { ref: '', nombre: '', ll: null, t: 0, buscando: false, hasta: 0 };
-  var viaActual = null, serieActual = null, ultKm = null, fueraKm = 0;
-  var lugar = { muni: '', prov: '', parro: '', ll: null, t: 0, buscando: false, hasta: 0 };
-  var territoriosHud = {
-    hudComarca: { url: PARRO_URL, capas: [9, 10], campo: 'COMARCA', prefijo: 'Comarca: ' },
-    hudPaisaxe: { url: PAISAXE_URL.replace(/\/$/, ''), capas: [4], campo: 'COMARCA', prefijo: 'Comarca paisaxística: ' },
-    hudArea: { url: PAISAXE_URL.replace(/\/$/, ''), capas: [2], campo: 'GRANAREA', prefijo: 'Gran área paisaxística: ' }
-  };
-  async function buscarTerritorioHud(config, ll) {
-    config.leyendo = true;
-    var ctl = new AbortController(), timeout = setTimeout(function () { ctl.abort(); }, 10000);
-    try {
-      for (var i = 0; i < config.capas.length; i++) {
-        try {
-          var url = config.url + '/' + config.capas[i] + '/query?f=json&geometry=' + ll.lng.toFixed(6) + ',' + ll.lat.toFixed(6) +
-            '&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&outFields=' + config.campo;
-          var r = await fetch(url, { signal: ctl.signal });
-          if (!r.ok) continue;
-          var datos = await r.json();
-          if (!Array.isArray(datos.features)) continue;
-          var nombre = datos.features.map(function (f) { return (f.attributes || {})[config.campo]; }).find(Boolean);
-          if (!nombre && i + 1 < config.capas.length) continue;
-          config.ll = ll;
-          config.nombre = nombre || '';
-          break;
-        } catch (err) { if (ctl.signal.aborted) break; }
-      }
-    } finally {
-      clearTimeout(timeout);
-      config.leyendo = false;
-      config.reintentar = Date.now() + 5000;
-      pintarTerritoriosHud();
-    }
-  }
-  function pintarTerritoriosHud() {
-    var ll = ultimaLecturaHud && ultimaLecturaHud.ll;
-    Object.keys(territoriosHud).forEach(function (id) {
-      var config = territoriosHud[id], dato = datosHud[id];
-      var enGalicia = ll && GAL_BOUNDS.contains(ll);
-      dato.textContent = enGalicia && config.ll && ll.distanceTo(config.ll) <= 600 && config.nombre ? config.prefijo + config.nombre : '';
-    });
-  }
-  var vialRangos = {};   // vial -> { min, max } con el primer y el último hito conocidos
-
   function metros(a, p) {   // vector (este, norte) en metros desde p hasta a
     var k = Math.cos(p.lat * Math.PI / 180);
     return { x: (a.lng - p.lng) * 111320 * k, y: (a.lat - p.lat) * 110540 };
@@ -2192,8 +2165,6 @@ if (typeof L !== 'undefined') (function () {
     var t = l2 ? Math.max(0, Math.min(1, -(A.x * dx + A.y * dy) / l2)) : 0;
     return Math.hypot(A.x + t * dx, A.y + t * dy);
   }
-  function fmtKm(n) { return (Math.round(n * 10) / 10).toString().replace('.', ','); }
-
   function arreglarNombre(n) { return String(n || '').replace(/\bLa Coruña\b/g, 'A Coruña'); }
 
   // Consulta a Overpass con varios servidores de respaldo
@@ -2211,44 +2182,6 @@ if (typeof L !== 'undefined') (function () {
       } catch (err) { clearTimeout(to); }
     }
     return null;
-  }
-
-  // Concello o municipio, provincia y parroquia donde estás
-  async function buscarLugar(ll) {
-    if (lugar.buscando || Date.now() < lugar.hasta) return;
-    lugar.buscando = true;
-    var hecho = false;
-    try {
-      if (GAL_BOUNDS.contains(ll)) {        // Galicia: datos oficiales de la Xunta
-        var q = function (id, campos) {
-          return fetch(PARRO_URL + '/' + id + '/query?f=json&geometry=' + ll.lng.toFixed(6) + ',' + ll.lat.toFixed(6) +
-            '&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&outFields=' + campos)
-            .then(function (r) { return r.json(); }).catch(function () { return {}; });
-        };
-        var res = await Promise.all([q(12, 'CONCELLO,PROVINCIA'), q(21, 'PARROQUIA')]);
-        var a = res[0].features && res[0].features[0], b = res[1].features && res[1].features[0];
-        if (a || b) {
-          lugar.muni = a ? (a.attributes.CONCELLO || '') : '';
-          lugar.prov = a ? (a.attributes.PROVINCIA || '') : '';
-          lugar.parro = b ? (b.attributes.PARROQUIA || '') : '';
-          hecho = true;
-        }
-      }
-      if (!hecho) {
-        var r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=es&lat=' + ll.lat.toFixed(5) + '&lon=' + ll.lng.toFixed(5));
-        if (r.ok) {
-          var d = await r.json(), ad = d.address || {};
-          lugar.muni = ad.city || ad.town || ad.village || ad.municipality || ad.hamlet || '';
-          lugar.prov = ad.province || ad.state_district || ad.county || '';
-          lugar.parro = '';
-          hecho = true;
-        }
-      }
-    } catch (err) {}
-    lugar.muni = arreglarNombre(lugar.muni); lugar.prov = arreglarNombre(lugar.prov);
-    if (hecho) { lugar.ll = ll; lugar.t = Date.now(); lugar.hasta = Date.now() + 4000; }
-    else { lugar.hasta = Date.now() + 20000; }
-    lugar.buscando = false;
   }
 
   // Número de carretera (A-6, N-340…): OpenStreetMap vía Overpass y, si falla, vía Nominatim
@@ -2293,17 +2226,7 @@ if (typeof L !== 'undefined') (function () {
     return { ref: ref, nombre: nombre, ok: ok };
   }
 
-  async function buscarCarretera(ll, prec) {
-    if (carretera.buscando || Date.now() < carretera.hasta) return;
-    carretera.buscando = true;
-    var res = await refEnPunto(ll, Math.min(250, Math.max(80, Math.round((prec || 0) * 2))));   // más error del GPS, más radio
-    if (res.ok) { carretera.ref = res.ref; carretera.nombre = res.nombre; carretera.ll = ll; carretera.t = Date.now(); }
-    else { carretera.hasta = Date.now() + 30000; }
-    carretera.buscando = false;
-  }
-
-  // Carretera a la que pertenece un hito: una sola consulta por carretera, guardada
-  var refVia = {};
+  var refVia = Object.create(null);
   function refDeVia(via, ll) {
     if (refVia[via] === undefined) {
       refVia[via] = refEnPunto(ll, 60).then(function (r) {
@@ -2316,122 +2239,7 @@ if (typeof L !== 'undefined') (function () {
   }
 
   // Primer y último hito de un vial (para saber cuánto falta hasta el final)
-  async function cargarRango(via) {
-    if (vialRangos[via] !== undefined) return;
-    vialRangos[via] = 'cargando';
-    try {
-      var min = Infinity, max = -Infinity, offset = 0, total = Infinity;
-      for (var pag = 0; pag < 8 && offset < total; pag++) {
-        var url = 'https://api-features.idee.es/collections/markerpost/items?f=json&limit=1000&offset=' + offset +
-          '&localid_vial=' + encodeURIComponent(via);
-        var r = await fetch(url);
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        var d = await r.json();
-        var fs = d.features || [];
-        if (!fs.length) break;
-        var propios = 0;
-        fs.forEach(function (f) {
-          var p = f.properties || {};
-          if (p.localid_vial === via && typeof p.numero === 'number') {
-            propios++;
-            if (p.numero < min) min = p.numero;
-            if (p.numero > max) max = p.numero;
-          }
-        });
-        if (!propios && pag === 0) break;       // el filtro no ha funcionado: no usar estos datos
-        total = typeof d.numberMatched === 'number' ? d.numberMatched : fs.length;
-        offset += fs.length;
-      }
-      vialRangos[via] = isFinite(min) ? { min: min, max: max } : 'x';
-    } catch (err) { vialRangos[via] = 'x'; }
-  }
-
-  function hitoVecino(h, km) {
-    var mejor = null, dmin = 3000;
-    for (var i = 0; i < hitos.length; i++) {
-      var x = hitos[i];
-      if (x.via === h.via && x.km === km) {
-        var d = h.ll.distanceTo(x.ll);
-        if (d < dmin) { dmin = d; mejor = x; }
-      }
-    }
-    return mejor;
-  }
-
-  // Kilómetro (con decimales) y sentido de marcha sobre la carretera
-  function posicionEnCarretera(ll, r, prec) {
-    var radio = Math.min(250, Math.max(80, Math.round((prec || 0) * 2)));
-    var mov = r.mov && r.rumbo !== null;
-    var cand = [], maxFecha = '';
-    for (var i = 0; i < segmentos.length; i++) {
-      var sg = segmentos[i];
-      var A = metros(sg.a.ll, ll), B = metros(sg.b.ll, ll);
-      var dx = B.x - A.x, dy = B.y - A.y, l2 = dx * dx + dy * dy;
-      if (!l2) continue;
-      var t = -(A.x * dx + A.y * dy) / l2;
-      var tc = Math.max(0, Math.min(1, t));
-      var d = Math.hypot(A.x + tc * dx, A.y + tc * dy);
-      if (d > radio) continue;
-      var dif = 0;
-      if (mov) {
-        dif = Math.abs(((r.rumbo - sg.rumbo) + 540) % 360 - 180);     // 0: mismo sentido que el tramo, 180: contrario
-        if (Math.min(dif, 180 - dif) > 45) continue;                  // se ignoran las carreteras que cruzan
-      }
-      if (sg.fecha > maxFecha) maxFecha = sg.fecha;
-      cand.push({ sg: sg, d: d, t: Math.max(-0.15, Math.min(1.15, t)), dif: dif });
-    }
-    if (!cand.length) return null;
-    var mejor = null, pmin = 1e9;
-    cand.forEach(function (c) {
-      var pen = c.d;
-      if (viaActual && c.sg.via !== viaActual) pen += 40;             // seguir en la misma carretera
-      if (serieActual && c.sg.serie !== serieActual) pen += 40;       // y con la misma serie de hitos
-      else if (!serieActual && c.sg.fecha < maxFecha) pen += 15;      // si hay series duplicadas, la más reciente
-      if (c.sg.mixto) pen += 20;
-      if (pen < pmin) { pmin = pen; mejor = c; }
-    });
-    var seg = mejor.sg;
-    var km = seg.a.km + mejor.t;
-    var sentido = mov ? (mejor.dif < 90 ? 1 : -1) : 0;                // +1: los kilómetros suben, -1: bajan
-    // Descartar saltos imposibles del GPS
-    var ahora = Date.now();
-    if (ultKm && ultKm.serie === seg.serie && ultKm.via === seg.via) {
-      var dt = (ahora - ultKm.t) / 1000;
-      var avance = ((r.v || 0) * dt) / 1000;
-      if (Math.abs(km - ultKm.km) > avance + 0.75 && fueraKm < 3) {
-        fueraKm++;
-        km = ultKm.km + (ultKm.sentido || 0) * avance;
-      } else {
-        fueraKm = 0;
-      }
-    } else {
-      fueraKm = 0;
-    }
-    viaActual = seg.via; serieActual = seg.serie;
-    ultKm = { km: km, via: seg.via, serie: seg.serie, t: ahora, sentido: sentido || (ultKm ? ultKm.sentido : 0) };
-    return { km: km, via: seg.via, sentido: sentido };
-  }
-
-  function actualizarRuta(ll, r, prec) {
-    var pos = posicionEnCarretera(ll, r, prec);
-    var ref = carretera.ref || carretera.nombre;
-    if (!pos && !ref) { hudRuta.textContent = ''; hudSentido.textContent = ''; return; }
-    hudRuta.textContent = (ref || 'Carretera') + (pos ? ' · km ' + ((prec || 0) <= 50 ? fmtKm(pos.km) : '≈ ' + Math.round(pos.km)) : '');
-    if (!pos) { hudSentido.textContent = ''; return; }
-    var rango = vialRangos[pos.via];
-    if (rango === undefined) cargarRango(pos.via);
-    if (!pos.sentido) { hudSentido.textContent = r.mov ? '' : 'Parado'; return; }
-    var txt = pos.sentido > 0 ? '↑ Sentido creciente' : '↓ Sentido decreciente';
-    if (rango && typeof rango === 'object') {
-      var resto = pos.sentido > 0 ? rango.max - pos.km : pos.km - rango.min;
-      var fin = pos.sentido > 0 ? rango.max : rango.min;
-      txt += ' · quedan ' + fmtKm(Math.max(0, resto)) + ' km hasta ' + (pos.sentido > 0 ? 'el final' : 'el inicio') + ' (km ' + fin + ')';
-    }
-    hudSentido.textContent = txt;
-  }
-
-  function actualizarHud(r, ll, prec) {
-    ultimaLecturaHud = { r: r, ll: ll, prec: prec };
+  function actualizarHud(r) {
     var kmh = r.v === null ? null : r.v * 3.6;
     velActualKmh = kmh === null ? 0 : kmh;
     hudKmh.textContent = kmh === null ? '--' : (kmh < 1 ? '0' : String(Math.round(kmh)));
@@ -2443,35 +2251,7 @@ if (typeof L !== 'undefined') (function () {
       hudFlecha.style.transform = 'rotate(' + r.rumbo + 'deg)';
     }
     hudFlecha.style.opacity = r.mov ? 1 : 0.35;
-    if (modoRuta === 'andar') {
-      var txt = 'Ritmo --';
-      if (r.v !== null && r.v > 0.3) {
-        var seg = Math.round(1000 / r.v);
-        if (seg < 3600) txt = 'Ritmo ' + Math.floor(seg / 60) + ':' + ('0' + (seg % 60)).slice(-2) + ' min/km';
-      }
-      hudExtra.textContent = txt;
-    } else {
-      hudExtra.textContent = '';
-    }
-    // Volver a preguntar por el número de carretera cada cierto tiempo o distancia
-    if (!carretera.ll || ll.distanceTo(carretera.ll) > 250 || Date.now() - carretera.t > 30000) {
-      if (r.mov || !carretera.ll) buscarCarretera(ll, prec);
-    }
-    actualizarRuta(ll, r, prec);
     datosHud.hudAlt.textContent = typeof altActual === 'number' ? 'Altitud ' + Math.round(altActual) + ' m' : '';
-    hudSol.textContent = hudSol.hidden ? '' : textoSol(ll);
-    var lim = GAL_BOUNDS.contains(ll) ? 200 : 500;
-    if ((!hudMuni.hidden || !datosHud.hudParro.hidden) && (!lugar.ll || ll.distanceTo(lugar.ll) > lim || Date.now() - lugar.t > 60000)) {
-      if (r.mov || !lugar.ll) buscarLugar(ll);
-    }
-    var tl = lugar.muni ? lugar.muni + (lugar.prov && lugar.prov !== lugar.muni ? ' (' + lugar.prov + ')' : '') : '';
-    hudMuni.textContent = tl || (lugar.buscando ? 'Buscando municipio…' : '');
-    datosHud.hudParro.textContent = lugar.parro ? 'Parroquia: ' + lugar.parro : '';
-    pintarTerritoriosHud();
-    if (GAL_BOUNDS.contains(ll)) Object.keys(territoriosHud).forEach(function (id) {
-      var config = territoriosHud[id];
-      if (!datosHud[id].hidden && !config.leyendo && Date.now() >= (config.reintentar || 0) && (!config.ll || ll.distanceTo(config.ll) > 200)) buscarTerritorioHud(config, ll);
-    });
   }
 
   function ubicActualizar(pos) {
@@ -2511,7 +2291,7 @@ if (typeof L !== 'undefined') (function () {
     } else if (modoRuta && seguir && !zoomEnCurso() && mapa.latLngToContainerPoint(ll).distanceTo(mapa.getSize().divideBy(2)) >= 5) {
       mapa.setView(ll, mapa.getZoom(), { animate: false });
     }
-    if (modoRuta) actualizarHud(r, ll, prec);
+    if (modoRuta) actualizarHud(r);
     if (guiaActiva) actualizarGuia(ll, prec, ahora - muestraGPS <= 5000 ? {
       t: muestraGPS, v: Number.isFinite(pos.coords.speed) && pos.coords.speed >= 0 ? pos.coords.speed : r.v, rumbo: r.mov ? r.rumbo : null
     } : null);
@@ -2619,16 +2399,6 @@ if (typeof L !== 'undefined') (function () {
       }
     }
   }
-  function textoSesion(nom, ses) {
-    var el = duracionSesion(ses);
-    var media = el > 0 ? ses.dist / (el / 1000) * 3.6 : 0;
-    var txt = nom + ' ' + fmtTiempo(el) + ' · ' + (ses.dist / 1000).toFixed(1).replace('.', ',') + ' km · máx ' + Math.round(ses.max) + ' · media ' + Math.round(media) + ' km/h';
-    if (nom === 'Viaje' && typeof ses.altRef === 'number') txt += ' · desnivel +' + Math.round(ses.subida) + ' m / −' + Math.round(ses.bajada) + ' m';
-    if (nom === 'Viaje' && ses.mov > 0) txt += ' (en marcha ' + Math.round(ses.dist / (ses.mov / 1000) * 3.6) + ')';
-    if (ses.pausaIni) txt += ' · EN PAUSA';
-    return txt;
-  }
-  // El tramo comienza al pulsar y usa la velocidad del GPS desde ese instante.
   var velocidadTramo = null;
   function intervaloTramo(ses, ahora) {
     return ses.v === null ? 0 : Math.max(0, Math.min(ahora - ses.t, 5000));
@@ -2650,17 +2420,17 @@ if (typeof L !== 'undefined') (function () {
     return { distancia: distancia, media: medido ? distancia / (medido / 1000) * 3.6 : (ses.v === null ? null : ses.v * 3.6) };
   }
   // ---- Sonidos de navegación ----
-  var audioCtx = null, velActualKmh = 0;
+  var audioCtx = null, velActualKmh = 0, reproduccionFija = null;
   var pitidos = {
-    fijo: { nombre: 'Radar fijo', tonos: [540, 720, 960] },
-    exceso: { nombre: 'Exceso de velocidad en radar fijo', tonos: [1550, 730, 1550, 730, 1550, 730], onda: 'sawtooth' },
-    movil: { nombre: 'Radar móvil y láser', tonos: [540, 720, 960] },
+    fijo: { nombre: 'Radar fijo', tonos: [540, 720, 960], archivo: 'sonidos/radar-fijo.mp3' },
+    exceso: { nombre: 'Exceso de velocidad en radar fijo', tonos: [1550, 730, 1550, 730, 1550, 730], onda: 'sawtooth', archivo: 'sonidos/exceso-radar-fijo.mp3' },
+    movil: { nombre: 'Radar móvil y láser', tonos: [540, 720, 960], archivo: 'sonidos/radar-movil.mp3' },
     personalizado: { nombre: 'Avisos personalizados', tonos: [580, 880, 580] },
     semaforo: { nombre: 'Radar de semáforo', tonos: [880, 620, 880] },
     otro: { nombre: 'Otros avisos de radar', tonos: [540, 720, 960] },
-    inicio: { nombre: 'Inicio de tramo', tonos: [480, 650, 840] },
-    fin: { nombre: 'Fin de tramo', tonos: [840, 650, 480] },
-    media: { nombre: 'Exceso de velocidad media', tonos: [1000, 1000], onda: 'square' },
+    inicio: { nombre: 'Inicio de tramo', tonos: [480, 650, 840], archivo: 'sonidos/inicio-tramo.mp3' },
+    fin: { nombre: 'Fin de tramo', tonos: [840, 650, 480], archivo: 'sonidos/fin-tramo.mp3' },
+    media: { nombre: 'Exceso de velocidad media', tonos: [1000, 1000], onda: 'square', archivo: 'sonidos/exceso-media-tramo.mp3' },
     actual: { nombre: 'Exceso de velocidad actual en el tramo', tonos: [650, 1050], onda: 'square' }
   };
   function audioListo() {
@@ -2669,20 +2439,61 @@ if (typeof L !== 'undefined') (function () {
       if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
     } catch (err) {}
   }
-  function sonarPitido(tipo, espera, audioDelPunto) {
+  function descargarPitidoOriginal(sonido) {
+    if (!sonido.archivo || location.protocol === 'file:') return;
+    sonido.descarga = fetch(sonido.archivo).then(function (respuesta) {
+      if (!respuesta.ok) throw new Error('HTTP ' + respuesta.status);
+      return respuesta.arrayBuffer();
+    }).catch(function () { return null; });
+  }
+  function prepararPitidoOriginal(sonido) {
+    if (!sonido.descarga) return null;
+    if (!sonido.preparando) sonido.preparando = sonido.descarga.then(function (datos) {
+      return datos ? audioCtx.decodeAudioData(datos) : null;
+    }).catch(function () { return null; });
+    return sonido.preparando;
+  }
+  async function sonarPitido(tipo, espera, audioDelPunto, despues) {
     var sonido = pitidos[tipo], nivel = Number(sonido.volumen.value) / 100;
     if (!nivel) return;
     audioListo();
     if (!audioCtx) return;
-    var t0 = audioCtx.currentTime + (espera || 0);
+    if (tipo === 'exceso' && reproduccionFija) {
+      if (reproduccionFija.stop) reproduccionFija.stop();
+      else reproduccionFija.pause();
+      reproduccionFija = null;
+    }
+    var anterior = despues ? await despues : null;
     var buffer = audioDelPunto || sonido.buffer;
+    if (!buffer && sonido.descarga) buffer = await prepararPitidoOriginal(sonido);
+    nivel = Number(sonido.volumen.value) / 100;
+    if (!nivel) return;
+    var t0 = Math.max(audioCtx.currentTime + (espera || 0), anterior ? anterior + 0.08 : 0);
     if (buffer) {
       var fuente = audioCtx.createBufferSource(), ganancia = audioCtx.createGain();
       fuente.buffer = buffer;
       ganancia.gain.value = nivel;
       fuente.connect(ganancia).connect(audioCtx.destination);
       fuente.start(t0);
-      return;
+      if (tipo === 'fijo') {
+        reproduccionFija = fuente;
+        fuente.onended = function () { if (reproduccionFija === fuente) reproduccionFija = null; };
+      }
+      return t0 + buffer.duration;
+    }
+    if (sonido.archivo && location.protocol === 'file:') {
+      try {
+        var muestra = new Audio(sonido.archivo);
+        muestra.volume = nivel;
+        var esperaLocal = t0 - audioCtx.currentTime;
+        if (esperaLocal > 0.01) await new Promise(function (resolver) { setTimeout(resolver, esperaLocal * 1000); });
+        await muestra.play();
+        if (tipo === 'fijo') {
+          reproduccionFija = muestra;
+          muestra.onended = function () { if (reproduccionFija === muestra) reproduccionFija = null; };
+        }
+        return audioCtx.currentTime + (Number.isFinite(muestra.duration) ? muestra.duration : 0);
+      } catch (err) { t0 = audioCtx.currentTime; }
     }
     var paso = tipo === 'exceso' ? 0.16 : 0.12;
     sonido.tonos.forEach(function (hz, i) {
@@ -2698,6 +2509,7 @@ if (typeof L !== 'undefined') (function () {
       tono.connect(volumen).connect(audioCtx.destination);
       tono.start(t); tono.stop(fin);
     });
+    return t0 + paso * (sonido.tonos.length - 0.15);
   }
   var basePitidos = window.indexedDB ? new Promise(function (resolver, rechazar) {
     var abrir = indexedDB.open('mapa-sonidos', 1);
@@ -2724,6 +2536,7 @@ if (typeof L !== 'undefined') (function () {
   }
   Object.keys(pitidos).forEach(function (tipo) {
     var sonido = pitidos[tipo], fila = document.createElement('fieldset'), titulo = document.createElement('legend');
+    descargarPitidoOriginal(sonido);
     var etiqueta = document.createElement('label'), carga = document.createElement('input');
     var nota = document.createElement('p'), volumen = sonido.volumen = document.createElement('input');
     titulo.textContent = sonido.nombre;
@@ -2738,7 +2551,7 @@ if (typeof L !== 'undefined') (function () {
     carga.setAttribute('aria-label', 'Archivo personalizado para ' + sonido.nombre);
     nota.className = 'nota'; nota.setAttribute('role', 'status');
     var probar = botonSitios('Probar', function () { sonarPitido(tipo); });
-    var quitar = botonSitios('Restaurar original', async function () {
+    var quitar = botonSitios('Restaurar predeterminado', async function () {
       try {
         await archivoPitido(tipo, null);
         sonido.buffer = null; nota.textContent = ''; quitar.hidden = true;
@@ -2770,6 +2583,7 @@ if (typeof L !== 'undefined') (function () {
   });
 
   var radarAviso = document.getElementById('radarAviso'), radarDistancia = document.getElementById('radarDistancia');
+  var radarMovilesAmbos = document.getElementById('radarMovilesAmbos');
   function guardarPreferenciaControl(control, casilla) {
     try { localStorage.setItem(control.id, casilla ? (control.checked ? '1' : '0') : control.value); } catch (err) {}
   }
@@ -2783,6 +2597,8 @@ if (typeof L !== 'undefined') (function () {
   }
   restaurarPreferenciaControl(radarAviso, true);
   restaurarPreferenciaControl(radarDistancia, false);
+  restaurarPreferenciaControl(radarMovilesAmbos, true);
+  radarMovilesAmbos.addEventListener('change', function () { guardarPreferenciaControl(radarMovilesAmbos, true); });
   radarAviso.addEventListener('change', function () {
     guardarPreferenciaControl(radarAviso, true);
     limpiarAvisosRadar();
@@ -2801,33 +2617,27 @@ if (typeof L !== 'undefined') (function () {
     var ahora = Date.now(), mediaPanel = datosHud.hudMedia;
     var mostrarTramo = tramo && (!tramo.fin || ahora - tramo.fin < 30000);
     mediaPanel.hidden = !mostrarTramo || !document.getElementById('mostrar_hudMedia').checked;
-    hudViaje.textContent = viaje ? textoSesion('Viaje', viaje) : '';
     if (mostrarTramo) {
       var datos = datosTramo(tramo, ahora), media = datos.media;
       var lim = tramo.limite ?? Number(document.getElementById('tramoLimite').value);
       var superaMedia = media !== null && media - lim > 0.000001;
-      var txt = 'Tramo ' + fmtTiempo((tramo.fin || ahora) - tramo.t0) + ' · ' + (datos.distancia / 1000).toFixed(1).replace('.', ',') +
-        ' km · máx ' + Math.round(tramo.max) + ' · media ' + (media === null ? '—' : Math.round(media)) + ' km/h';
-      if (lim > 0 && media !== null) txt += superaMedia ? ' · SUPERAS el límite en ' + Math.round(media - lim) + ' km/h' : ' · límite ' + lim;
-      hudTramo.textContent = txt;
-      hudTramo.classList.toggle('excede', lim > 0 && superaMedia);
       mediaPanel.querySelector('strong').textContent = media === null ? '—' : Math.round(media);
       mediaPanel.classList.toggle('excede', lim > 0 && superaMedia);
       if (!tramo.fin && lim > 0 && velocidadTramo && ahora - velocidadTramo.t <= 5000) {
         var excesoActual = document.getElementById('pitActual').checked && velocidadTramo.v * 3.6 - lim > 0.000001;
         if (document.getElementById('pitMedia').checked && superaMedia && ahora - (ultPitidosTramo.media || 0) >= 5000) {
           ultPitidosTramo.media = ahora;
-          sonarPitido('media');
+          var avisoMedia = sonarPitido('media');
           if (excesoActual && ahora - (ultPitidosTramo.actual || 0) >= 5000) {
             ultPitidosTramo.actual = ahora;
-            sonarPitido('actual', 0.45);
+            sonarPitido('actual', 0, null, avisoMedia);
           }
         } else if (excesoActual && ahora - (ultPitidosTramo.actual || 0) >= 5000) {
           ultPitidosTramo.actual = ahora;
           sonarPitido('actual');
         }
       }
-    } else { hudTramo.textContent = ''; hudTramo.classList.remove('excede'); }
+    }
   }
   function alternar(ses, btn, ini, fin) {
     if (!ses || ses.fin) { btn.textContent = fin; btn.classList.add('on'); return nuevaSesion(); }
@@ -2876,10 +2686,6 @@ if (typeof L !== 'undefined') (function () {
 
   // ---- Pantalla final del viaje ----
   var resumenEl = document.getElementById('resumen'), resTexto = '';
-  function lugarTexto() {
-    var t = lugar.muni ? lugar.muni + (lugar.prov && lugar.prov !== lugar.muni ? ' (' + lugar.prov + ')' : '') : '';
-    return t;
-  }
   function hora(t) { return new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }); }
   // Lugar de un punto (concello, provincia, parroquia y sitio) para la salida y la llegada del viaje
   async function lugarEn(ll) {
@@ -3052,37 +2858,14 @@ if (typeof L !== 'undefined') (function () {
     } else { aviso.textContent = 'No se pudo copiar en esta ventana.'; }
   });
 
-  // Salida y puesta de sol (cálculo astronómico, sin conexión)
-  function solTimes(d, lat, lng) {
-    var rad = Math.PI / 180;
-    var base = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0);
-    var J = base.getTime() / 86400000 + 2440587.5;
-    var n = Math.ceil(J - 2451545.0 + 0.0008);
-    var Jx = n - lng / 360;
-    var M = (357.5291 + 0.98560028 * Jx) % 360;
-    var C = 1.9148 * Math.sin(M * rad) + 0.02 * Math.sin(2 * M * rad) + 0.0003 * Math.sin(3 * M * rad);
-    var lam = (M + C + 180 + 102.9372) % 360;
-    var Jt = 2451545.0 + Jx + 0.0053 * Math.sin(M * rad) - 0.0069 * Math.sin(2 * lam * rad);
-    var sd = Math.sin(lam * rad) * Math.sin(23.4397 * rad), cd = Math.cos(Math.asin(sd));
-    var cw = (Math.sin(-0.833 * rad) - Math.sin(lat * rad) * sd) / (Math.cos(lat * rad) * cd);
-    if (cw < -1 || cw > 1) return null;
-    var w = Math.acos(cw) / rad;
-    return { sale: new Date((Jt - w / 360 - 2440587.5) * 86400000), pone: new Date((Jt + w / 360 - 2440587.5) * 86400000) };
-  }
-  function textoSol(ll) {
-    var ahora = new Date(), hoy = solTimes(ahora, ll.lat, ll.lng);
-    if (!hoy) return '';
-    if (ahora < hoy.sale) return 'Salida del sol: ' + hora(hoy.sale);
-    if (ahora < hoy.pone) return 'Puesta de sol: ' + hora(hoy.pone);
-    var man = solTimes(new Date(ahora.getTime() + 86400000), ll.lat, ll.lng);
-    return man ? 'Salida del sol mañana: ' + hora(man.sale) : '';
-  }
-
   // ---- Modo conducir / andar ----
   function ponerSeguir(valor, zoomInicial) {
     seguir = valor;
     zoomRuta = zoomInicial === undefined ? mapa.getZoom() : zoomInicial;
-    document.getElementById('lockBtn').textContent = seguir ? '🔒 Bloqueado' : '🔓 Libre';
+    var bloqueo = document.getElementById('lockBtn');
+    bloqueo.firstElementChild.textContent = seguir ? '🔒' : '🔓';
+    bloqueo.setAttribute('aria-pressed', seguir ? 'true' : 'false');
+    bloqueo.title = seguir ? 'Dejar el mapa libre' : 'Bloquear el mapa';
     document.getElementById('orientBtn').hidden = !seguir;
     aplicarOrientacion();
     if (seguir && ubicPunto) mapa.setView(ubicPunto.getLatLng(), zoomRuta, { animate: false });
@@ -3134,23 +2917,20 @@ if (typeof L !== 'undefined') (function () {
     document.body.classList.toggle('ruta', !!m);
     modoRuta = m || null;
     hud.hidden = !modoRuta;
-    document.getElementById('orient').hidden = !modoRuta;
     document.getElementById('navAjustesBtn').hidden = !modoRuta;
     aplicarOrientacion();
     if (!modoRuta) {
       var bloqueo = bloqueoPantalla;
       bloqueoPantalla = null;
       if (bloqueo && !bloqueo.released) bloqueo.release().catch(function () {});
-      seguir = false; ultimaLecturaHud = null; limpiarAvisosRadar(); cargarKm();
+      seguir = false; limpiarAvisosRadar(); cargarKm();
       return;
     }
     audioListo();
     mostrarUbicacion(true);
-    hudKmh.textContent = '--'; hudCard.textContent = '--'; hudGrados.textContent = ''; hudExtra.textContent = '';
+    hudKmh.textContent = '--'; hudCard.textContent = '--'; hudGrados.textContent = ''; datosHud.hudAlt.textContent = '';
     ponerSeguir(yaNavegaba ? seguir : true, yaNavegaba ? undefined : modoRuta === 'conducir' ? 17 : 18);
     cargarKm();
-    carretera.ll = null; carretera.ref = ''; carretera.hasta = 0; viaActual = null; serieActual = null; ultKm = null; fueraKm = 0; lugar.ll = null; lugar.muni = ''; lugar.parro = ''; lugar.hasta = 0;
-    hudRuta.textContent = ''; hudSentido.textContent = ''; hudMuni.textContent = 'Buscando lugar…';
     if (ubicWatch === null) {
       if (!iniciarUbic()) { document.getElementById('modo').value = ''; modoRuta = null; hud.hidden = true; return; }
     }
@@ -3331,6 +3111,7 @@ if (typeof L !== 'undefined') (function () {
     ]).addTo(mapa);
     if (ajustar) mapa.fitBounds(L.latLngBounds(rutaDatos.coords), { padding: [40, 40] });
     var min = Math.round(rutaDatos.dur / 60), h = Math.floor(min / 60);
+    document.getElementById('rutaInvertir').hidden = false;
     document.getElementById('rutaResumen').textContent = fmtDist(rutaDatos.dist) + ' · ' + (h ? h + ' h ' + (min % 60) + ' min' : min + ' min');
     document.getElementById('rutaPasos').innerHTML = rutaDatos.pasos.map(function (p) {
       return '<li>' + escHtml(p.texto) + (p.tipo === 'arrive' ? '' : ' <small>(' + fmtDist(p.dist) + ')</small>') + '</li>';
@@ -3340,7 +3121,9 @@ if (typeof L !== 'undefined') (function () {
     if (!puntoB) { rutaAviso('Elige primero el destino (B).'); return false; }
     var revision = ++revisionRuta;
     var destino = puntoB.getLatLng(), modo = document.getElementById('rutaModo').value;
-    var vias = paradas.map(function (m) { return m.getLatLng(); });
+    var nombreA = puntoA ? puntoA._txt : '', nombreB = puntoB._txt;
+    var paradasRuta = paradas.map(function (m) { return { ll: m.getLatLng(), nombre: m._txt }; });
+    var vias = paradasRuta.map(function (p) { return p.ll; });
     rutaAviso('Calculando la ruta…');
     var A;
     try { A = await obtenerOrigen(); } catch (err) {
@@ -3352,6 +3135,8 @@ if (typeof L !== 'undefined') (function () {
     if (revision !== revisionRuta) return false;
     if (!rt) { rutaAviso('No he podido calcular la ruta. Comprueba la conexión o prueba otro destino.'); return false; }
     rutaDatos = prepararRuta(rt, modo);
+    rutaDatos.extremos = { origen: A, destino: destino, nombreA: nombreA, nombreB: nombreB };
+    rutaDatos.paradasElegidas = paradasRuta;
     dibujarRuta(true);
     rutaAviso('');
     return true;
@@ -3370,11 +3155,38 @@ if (typeof L !== 'undefined') (function () {
       rutaElegir = null;
       mapa.getContainer().classList.remove('soltando');
     }
+    document.getElementById('rutaInvertir').hidden = true;
     document.getElementById('rutaResumen').textContent = '';
     document.getElementById('rutaPasos').textContent = '';
     textoPuntos(); rutaAviso('Ruta quitada.');
   }
   document.getElementById('rutaBorrar').addEventListener('click', quitarRuta);
+  async function guiarHastaPunto(ll, nombre) {
+    audioListo();
+    quitarRuta();
+    ponerPunto('B', ll, nombre);
+    var revision = revisionRuta + 1;
+    if (await calcularRuta()) iniciarGuia();
+    else if (revision === revisionRuta) {
+      var menu = document.getElementById('menuRuta');
+      menu.open = true;
+      document.body.classList.add('menu');
+      menu.scrollIntoView({ block: 'start' });
+    }
+  }
+  async function invertirRuta() {
+    if (!rutaDatos || !rutaDatos.extremos) return;
+    var anterior = rutaDatos, estabaGuiando = guiaActiva;
+    var extremos = anterior.extremos;
+    audioListo();
+    quitarRuta();
+    document.getElementById('rutaModo').value = anterior.modo;
+    ponerPunto('A', extremos.destino, extremos.nombreB);
+    ponerPunto('B', extremos.origen, extremos.nombreA);
+    anterior.paradasElegidas.slice().reverse().forEach(function (p) { anadirParada(p.ll, p.nombre); });
+    if (await calcularRuta() && estabaGuiando) iniciarGuia();
+  }
+  document.getElementById('rutaInvertir').addEventListener('click', invertirRuta);
 
   // ---- Avisos personalizados ----
   var avisoRadarForm = document.getElementById('avisoRadarForm');
@@ -3543,7 +3355,7 @@ if (typeof L !== 'undefined') (function () {
     }
     return indice;
   }
-  function asociarPuntoRuta(ruta, punto, margen, estricto) {
+  function asociarPuntoRuta(ruta, punto, margen, estricto, ambosSentidos) {
     var grilla = indiceSegmentosRuta(ruta), candidatos = new Set(), aciertos = [];
     var fila = Math.floor(punto.lat / CELDA_RUTA), col = Math.floor(punto.lon / CELDA_RUTA);
     for (var df = -1; df <= 1; df++) {
@@ -3557,13 +3369,16 @@ if (typeof L !== 'undefined') (function () {
     candidatos.forEach(function (seg) {
       var mismaRef = refs.some(function (ref) { return seg.refs.includes(ref); });
       if (refs.length && seg.refs.length && !mismaRef) return;
-      if (dir !== null && diferenciaRumbos(seg.rumbo, dir) > 65) return;
+      if (dir !== null) {
+        var diferencia = diferenciaRumbos(seg.rumbo, dir);
+        if (diferencia > 65 && (!ambosSentidos || diferencia < 115)) return;
+      }
       var ambos = /^(AMB[OA]S?|DOBLE SENTIDO|BOTH|LOS DOS)/.test(destino);
       var mismoDestino = destino.length >= 3 && seg.destino.includes(destino);
       var mismaVia = nombre.length >= 4 && (seg.nombre === nombre || seg.nombre.includes(nombre));
       var tolerancia = margen;
       if (!mismaRef && !mismaVia) tolerancia = Math.min(tolerancia, estricto ? 10 : 30);
-      if (estricto && dir === null && !ambos && !mismoDestino) tolerancia = Math.min(tolerancia, 8);
+      if (estricto && dir === null && !ambos && !mismoDestino && !ambosSentidos) tolerancia = Math.min(tolerancia, 8);
       var ax = (seg.a[1] - punto.lon) * escala, ay = (seg.a[0] - punto.lat) * 110540;
       var dx = (seg.b[1] - seg.a[1]) * escala, dy = (seg.b[0] - seg.a[0]) * 110540;
       var t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy)));
@@ -3667,12 +3482,14 @@ if (typeof L !== 'undefined') (function () {
   }
   function coincidenciasRadares(ruta) {
     var cache = radaresEnRuta.get(ruta);
-    if (cache && cache.catalogo === radaresMapa) return cache.puntos;
+    var ambos = radarMovilesAmbos.checked;
+    if (cache && cache.catalogo === radaresMapa && cache.movilesAmbos === ambos) return cache.puntos;
     var puntos = [];
     radaresMapa.forEach(function (punto) {
       var radar = datosRadar(punto);
-      var margen = radar.tipo === 'movil' ? 14 : 25;
-      asociarPuntoRuta(ruta, radar, margen, true).forEach(function (paso) {
+      var movil = radar.tipo === 'movil', ambosSentidos = movil && ambos;
+      var margen = movil ? (ambosSentidos ? 35 : 14) : 25;
+      asociarPuntoRuta(ruta, radar, margen, true, ambosSentidos).forEach(function (paso) {
         puntos.push(Object.assign(paso, { radar: radar, clave: radar.clave + '@' + Math.round(paso.s) }));
       });
     });
@@ -3692,7 +3509,7 @@ if (typeof L !== 'undefined') (function () {
       });
       if (p.fin) usados.add(p.fin);
     });
-    radaresEnRuta.set(ruta, { catalogo: radaresMapa, puntos: puntos });
+    radaresEnRuta.set(ruta, { catalogo: radaresMapa, puntos: puntos, movilesAmbos: ambos });
     return puntos;
   }
 
@@ -3754,6 +3571,7 @@ if (typeof L !== 'undefined') (function () {
     var puntos = coincidenciasRadares(ruta);
     var desde = cruza ? Math.min(avance - 12, anterior.s) : avance - 12;
     var radio = Number(radarDistancia.value), principal = null, fijo = null, ficha = null;
+    var nuevosFijos = [];
     var avisar = radarAviso.checked;
     avanzarTramoAutomatico(ruta, puntos, avance, t, velocidad, anterior, cruza);
     for (var i = indiceAvisoDesde(puntos, desde); i < puntos.length && puntos[i].s <= avance + radio; i++) {
@@ -3778,8 +3596,8 @@ if (typeof L !== 'undefined') (function () {
         if (!avisosRadarDados.has(paso.clave) && (radar.tipo === 'movil' ? pasoMovil : falta >= 0 || acabaDePasar)) {
           avisosRadarDados.add(paso.clave);
           var sonido = mideVelocidad || radar.tipo === 'semaforo' || radar.tipo === 'personalizado' ? radar.tipo : 'otro';
-          sonarPitido(sonido, 0, audioAvisosRadar.get(radar.id));
-          paso.avisadoEn = t;
+          if (sonido === 'fijo') nuevosFijos.push(paso);
+          else sonarPitido(sonido, 0, audioAvisosRadar.get(radar.id));
         }
       }
     }
@@ -3791,12 +3609,14 @@ if (typeof L !== 'undefined') (function () {
       panelRadar.classList.toggle('excede', excedeRadar(principal, velocidad));
     }
     mostrarFichaRadar(ficha);
+    var alarmaExceso = null;
     if (!excedeRadar(fijo, velocidad)) estadoRadar.exceso = null;
     else if (estadoRadar.exceso !== fijo.clave || t - estadoRadar.ultimoExceso >= 5000) {
       estadoRadar.exceso = fijo.clave;
       estadoRadar.ultimoExceso = t;
-      sonarPitido('exceso', fijo.avisadoEn === t ? 0.42 : 0);
+      alarmaExceso = sonarPitido('exceso');
     }
+    nuevosFijos.forEach(function (paso) { sonarPitido('fijo', 0, null, paso === fijo ? alarmaExceso : null); });
     pintarMed();
   }
 
@@ -3823,7 +3643,9 @@ if (typeof L !== 'undefined') (function () {
     var vias = paradas.slice(guiaHechas).map(function (q) { return q.getLatLng(); });     // solo las paradas que faltan
     var rt = await pedirRuta(ll, puntoB.getLatLng(), rutaAnterior.modo, vias);
     if (!rt || !guiaActiva || revision !== revisionRuta || rutaDatos !== rutaAnterior) return;
-    rutaDatos = prepararRuta(rt, rutaDatos.modo, guiaHechas);
+    rutaDatos = prepararRuta(rt, rutaAnterior.modo, guiaHechas);
+    rutaDatos.extremos = rutaAnterior.extremos;
+    rutaDatos.paradasElegidas = rutaAnterior.paradasElegidas;
     dibujarRuta(false);
     guiaIdx = 0; guiaPos = 0; guiaDichos = {}; guiaFuera = 0; curvaIdx = 0; guiaCurvasDichas = {};
     comprobarCamaraRuta(rutaDatos, 0);
@@ -3868,9 +3690,6 @@ if (typeof L !== 'undefined') (function () {
     document.getElementById('guiaDist').textContent = st.final ? '⚑' : fmtDist(dist);
     guiaEl.setAttribute('aria-label', st.texto);
     document.getElementById('guiaInst').textContent = st.texto;
-    var seg = R.dur * (R.dist ? resto / R.dist : 0), min = Math.max(1, Math.round(seg / 60));
-    document.getElementById('guiaResto').textContent = 'Quedan ' + fmtDist(resto) + ' · ' + min + ' min · llegada ' + hora(new Date(Date.now() + seg * 1000));
-    var hx = document.getElementById('hudExtra'); hx.textContent = (hx.textContent ? hx.textContent + ' · ' : '') + document.getElementById('guiaResto').textContent;
     var umb = coche ? [500, 150] : [80, 25], ahora = coche ? 40 : 15;
     var d = guiaDichos[guiaIdx] || (guiaDichos[guiaIdx] = {});
     if (coche) avisoCurvas(avance, R); else document.getElementById('curvaBox').hidden = true;
@@ -3894,13 +3713,13 @@ if (typeof L !== 'undefined') (function () {
     else if (dist <= umb[0]) { if (!d.c) { d.c = 1; hablar('En ' + decirDist(dist) + ', ' + minus(st.texto)); } }
   }
   async function iniciarGuia() {
+    audioListo();
     if (!rutaDatos) { var ok = await calcularRuta(); if (!ok) return; }
     clearTimeout(temporizadorLlegada);
     temporizadorLlegada = null;
     if (!rutaCapa) dibujarRuta(false);
     guiaActiva = true; guiaIdx = 0; guiaPos = 0; guiaFuera = 0; guiaRecalc = 0; guiaDichos = {}; curvaIdx = 0; guiaCurvasDichas = {}; guiaHechas = 0;
     limpiarAvisosRadar();
-    audioListo();
     cargarRadarCatalogo();
     ocultarCamaraRuta();
     camRutaOmitidas.clear();
@@ -3925,7 +3744,6 @@ if (typeof L !== 'undefined') (function () {
     document.getElementById('guiaIcono').textContent = '↑';
     document.getElementById('guiaDist').textContent = 'GO';
     document.getElementById('guiaInst').textContent = rutaDatos.pasos[0].texto;
-    document.getElementById('guiaResto').textContent = '';
     document.getElementById('rutaIniciar').textContent = 'Detener guiado';
     document.body.classList.remove('menu');
     var m = rutaDatos.modo === 'pie' ? 'andar' : 'conducir';
@@ -4343,6 +4161,7 @@ if (typeof L !== 'undefined') (function () {
     detenerGuia();
     presetRutaActiva = p;
     rutaDatos = null;
+    document.getElementById('rutaInvertir').hidden = true;
     if (puntoA && !p.a) { mapa.removeLayer(puntoA); puntoA = null; }
     paradas.forEach(function (m) { mapa.removeLayer(m); }); paradas = [];
     document.getElementById('rutaModo').value = p.modo;
@@ -4386,9 +4205,11 @@ if (typeof L !== 'undefined') (function () {
   var zoomOriginal = {};
   ['touchZoom', 'doubleClickZoom', 'scrollWheelZoom', 'dragging', 'boxZoom', 'keyboard'].forEach(function (h) { zoomOriginal[h] = mapa.options[h]; });
   function aplicarOrientacion() {
-    var mp = document.getElementById('mapa'), btnT = document.getElementById('orientTxt'), fl = document.getElementById('orientFlecha');
+    var mp = document.getElementById('mapa'), boton = document.getElementById('orientBtn'), fl = document.getElementById('orientFlecha');
     var activo = orientRumbo && seguir && !!modoRuta;
-    btnT.textContent = orientRumbo ? 'Rumbo arriba' : 'Norte arriba';
+    fl.textContent = orientRumbo ? '↑' : '🧭';
+    boton.setAttribute('aria-pressed', orientRumbo ? 'true' : 'false');
+    boton.title = orientRumbo ? 'Cambiar a norte arriba' : 'Cambiar a rumbo arriba';
     if (!activo) {
       if (mp.classList.contains('rumbo')) {
         mp.classList.remove('rumbo');
@@ -4507,18 +4328,28 @@ if (typeof L !== 'undefined') (function () {
         nombre: (r[3] || 'Cámara') + (r[4] !== null && r[4] !== undefined ? ' · km ' + String(r[4]).replace('.', ',') : '') + (r[5] ? ' · hacia ' + r[5] : '') + (r[6] ? ' · ' + r[6] : '') };
     });
   }
+  var camarasMarcadas = new Map(), camDensidadMapa = document.getElementById('camDensidadMapa');
   function dibujarCamaras() {
-    camGrupo.clearLayers();
-    if (!mapa.hasLayer(camGrupo) || !camaras.length || !zoomPermiteCapa('camaras')) return;
-    var b = mapa.getBounds().pad(0.1), c = mapa.getCenter();
-    var vis = camaras.filter(function (m) { return b.contains([m.lat, m.lon]); });
-    if (vis.length > 400) {                                   // en zonas muy cargadas, las 400 más cercanas al centro
-      vis.sort(function (a, z) { return distM([a.lat, a.lon], [c.lat, c.lng]) - distM([z.lat, z.lon], [c.lat, c.lng]); });
-      vis = vis.slice(0, 400);
+    if (!mapa.hasLayer(camGrupo) || !camaras.length || !zoomPermiteCapa('camaras')) {
+      camGrupo.clearLayers();
+      camarasMarcadas.clear();
+      camDensidadMapa.textContent = '';
+      return;
     }
-    vis.forEach(function (m) {
-      L.marker([m.lat, m.lon], { pane: 'camPane', keyboard: false, icon: L.divIcon({ className: 'cam-icono', html: '<span>📷</span>', iconSize: [26, 26] }) })
+    var z = mapa.getZoom(), limite = z < 9 ? 80 : z < 12 ? 160 : 400;
+    var seleccion = puntosVisiblesDelMapa(camaras, limite);
+    camDensidadMapa.textContent = seleccion.total > limite ? 'Se muestran ' + limite + ' cámaras de esta vista. Acerca el mapa para ver más.' : '';
+    var visibles = new Set(seleccion.puntos.map(function (v) { return v.punto; }));
+    camarasMarcadas.forEach(function (marcador, camara) {
+      if (visibles.has(camara)) return;
+      camGrupo.removeLayer(marcador);
+      camarasMarcadas.delete(camara);
+    });
+    visibles.forEach(function (m) {
+      if (camarasMarcadas.has(m)) return;
+      var marcador = L.marker([m.lat, m.lon], { pane: 'camPane', keyboard: false, icon: L.divIcon({ className: 'cam-icono', html: '<span>📷</span>', iconSize: [26, 26] }) })
         .on('click', function () { abrirCamara(m); }).addTo(camGrupo);
+      camarasMarcadas.set(m, marcador);
     });
   }
   function cargarCamaras() {
@@ -4890,11 +4721,11 @@ if (typeof L !== 'undefined') (function () {
     if (camPanel.classList.contains('ampliada')) ampliarCamara(false);
     else cerrarCamara();
   });
-  mapa.on('moveend', dibujarCamaras);
+  actualizarCapaAlMover(dibujarCamaras);
   document.getElementById('camaras').addEventListener('change', function (e) {
     try { localStorage.setItem('camaras', e.target.checked ? '1' : '0'); } catch (err) {}
     if (e.target.checked) { camGrupo.addTo(mapa); cargarCamaras(); }
-    else { mapa.removeLayer(camGrupo); cerrarCamara(); }
+    else { mapa.removeLayer(camGrupo); dibujarCamaras(); cerrarCamara(); }
   });
   document.getElementById('camArchivo').addEventListener('change', function (e) {
     var f = e.target.files[0], aviso = document.getElementById('camImportMsg');
