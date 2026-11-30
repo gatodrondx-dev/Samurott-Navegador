@@ -1,5 +1,5 @@
 // Guarda la aplicación y los archivos locales que se consultan. Los mapas y los datos en directo se piden a internet.
-const CACHE = 'mapa-espana-v40';
+const CACHE = 'mapa-espana-v44';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './radar-semaforo.jpg', './sonidos/radar-fijo.mp3', './sonidos/exceso-radar-fijo.mp3', './sonidos/radar-movil.mp3', './sonidos/inicio-tramo.mp3', './sonidos/fin-tramo.mp3', './sonidos/exceso-media-tramo.mp3'];
 
 self.addEventListener('install', (e) => {
@@ -16,7 +16,7 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET') return;
+  if (req.method !== 'GET' || req.cache === 'no-store') return;
   const url = new URL(req.url);
   if (url.origin === self.location.origin && /^\/(dgt|dgtimg|ign)\//.test(url.pathname)) return;   // datos y fotos en directo: siempre de internet
   if (req.mode === 'navigate') {            // la página: primero internet, si no hay, la guardada

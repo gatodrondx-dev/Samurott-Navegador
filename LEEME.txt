@@ -88,3 +88,18 @@ DATOS Y CRÉDITOS
 Mapas, hitos kilométricos y límites: IGN. Parroquias y concellos: Xunta de
 Galicia (IET). Carreteras, radares y rutas: OpenStreetMap. Relieve: Esri y
 Open-Meteo.
+
+INCIDENCIAS DE TRÁFICO
+---------------------
+- Activa la capa en Capas > Incidencias de tráfico DGT. Durante el guiado en
+  coche, los avisos comprueban las incidencias por delante en la ruta.
+- En Ajustes de navegación > Incidencias de tráfico DGT puedes elegir la
+  distancia y ver la hora de publicación. El volumen, la prueba y el audio
+  propio están en Ajustes de navegación > Pitidos y volumen.
+- En GitHub Pages se usa la capa pública de Esri basada en el DATEX II de la
+  DGT. Si la fuente solo indica mal tiempo, el aviso dice Meteorología.
+- Para recibir el detalle de niebla en GitHub Pages, publica
+  incidencias-relay.mjs como un Cloudflare Worker e introduce su URL HTTPS en
+  Ajustes de navegación > Incidencias de tráfico DGT. En un dominio netlify.app
+  se consulta directamente el XML oficial mediante la regla de _redirects.
+- Si las publicaciones caducan, se retiran las incidencias y sus avisos.

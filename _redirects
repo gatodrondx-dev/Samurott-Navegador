@@ -1,3 +1,4 @@
 /dgt/*     https://nap.dgt.es/:splat              200
 /dgtimg/*  http://infocar.dgt.es/:splat           200
 /ign/*     https://api-features.ign.es/:splat     200
+/dgt-incidencias.xml https://nap.dgt.es/datex2/v3/dgt/SituationPublication/datex2_v37.xml 200
