@@ -12,7 +12,7 @@ carpeta está publicada con dirección https://.
 GitHub Pages:
   1. Sube los archivos a la raíz del repositorio, con index.html y .nojekyll
      al mismo nivel. Incluye catalogos-mapa.js, camaras.json, sw.js,
-     manifest.webmanifest, radar-semaforo.jpg, los tres iconos PNG y la carpeta sonidos/.
+     manifest.webmanifest, radar-semaforo.jpg, los tres iconos PNG y las carpetas DGT/ y sonidos/.
   2. En Settings > Pages, selecciona Deploy from a branch, main y / (root).
   3. Cuando termine el despliegue, abre la URL que muestra GitHub Pages.
      Para actualizar, sube los archivos modificados a la misma rama.
@@ -92,14 +92,25 @@ Open-Meteo.
 INCIDENCIAS DE TRÁFICO
 ---------------------
 - Activa la capa en Capas > Incidencias de tráfico DGT. Durante el guiado en
-  coche, los avisos comprueban las incidencias por delante en la ruta.
+  coche, los avisos comprueban que vas en el sentido de la ruta y que la
+  incidencia por delante afecta a ese sentido. Las de sentido desconocido
+  se pueden consultar en la capa del mapa.
+- La capa muestra incidencias activas con ubicación, incluidas obras, cortes,
+  restricciones y obstáculos. Al alejarte, toca un grupo para ver sus
+  avisos. De cerca, cada señal abre solo la afección seleccionada.
+- Las señales adicionales de causas, afecciones y carriles se cargan desde
+  el mapa eTraffic de la Dirección General de Tráfico.
 - En Ajustes de navegación > Incidencias de tráfico DGT puedes elegir la
   distancia y ver la hora de publicación. El volumen, la prueba y el audio
   propio están en Ajustes de navegación > Pitidos y volumen.
-- En GitHub Pages se usa la capa pública de Esri basada en el DATEX II de la
-  DGT. Si la fuente solo indica mal tiempo, el aviso dice Meteorología.
-- Para recibir el detalle de niebla en GitHub Pages, publica
-  incidencias-relay.mjs como un Cloudflare Worker e introduce su URL HTTPS en
-  Ajustes de navegación > Incidencias de tráfico DGT. En un dominio netlify.app
-  se consulta directamente el XML oficial mediante la regla de _redirects.
-- Si las publicaciones caducan, se retiran las incidencias y sus avisos.
+- Tras el pitido, la voz anuncia las afecciones de la misma incidencia que
+  afectan a tu ruta. Puedes desactivarla en Ajustes de navegación > Voz y curvas.
+  Cuando la DGT identifica el carril cortado, la voz indica cuál es.
+- La fuente principal es el servicio del mapa oficial de la DGT (eTraffic),
+  que se consulta directamente también en GitHub Pages. Si el servicio falla,
+  la app puede usar el canal DATEX II en Netlify y la capa de Esri como respaldo.
+- Puedes indicar un canal DATEX II de respaldo en Ajustes de navegación >
+  Incidencias de tráfico DGT. El archivo incidencias-relay.mjs permite
+  servir el XML público como un Cloudflare Worker.
+- Si la fuente se retrasa, la capa conserva la publicación durante un máximo
+  de dos horas e indica su hora. Los avisos en ruta solo usan datos recientes.

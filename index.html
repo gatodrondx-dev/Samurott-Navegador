@@ -275,6 +275,23 @@
     #curvaBox:has(.curva-tarjeta:nth-child(3)) svg { width: clamp(36px, 11vw, 54px); }
   }
   #menuNavegacion, #menuNavegacion button, #menuNavegacion select { font-size: 16px; }
+  .incidencias-grupo { background: #fff; border: 2px solid #d51223; border-radius: 50%; color: #86131c;
+    display: grid; place-items: center; font-size: 12px; font-weight: 750; box-shadow: 0 1px 3px #0005; }
+  .incidencias-lista { margin: 0; padding-left: 0; }
+  .incidencias-lista li + li { margin-top: .35em; }
+  .incidencias-lista li { display: flex; align-items: center; gap: .45em; }
+  .senal-dgt { position: relative; display: inline-block; flex: 0 0 auto; width: 36px; height: 36px; vertical-align: middle; }
+  .senal-dgt-imagen { position: absolute; inset: 0; overflow: hidden; }
+  .senal-dgt-imagen img { display: block; width: 100%; height: 100%; object-fit: fill; }
+  .senal-dgt-oficial img { object-fit: contain; }
+  .senal-dgt-accidente img { width: 222%; max-width: none; margin-left: -61%; }
+  .senal-dgt-carril img { width: 159%; height: 145%; max-width: none; margin: -22% 0 0 -29.5%; }
+  .senal-dgt-accidente, .senal-dgt-niebla, .senal-dgt-obras, .senal-dgt-desprendimiento,
+  .senal-dgt-peligro { clip-path: polygon(50% 0, 100% 85%, 100% 98%, 0 98%, 0 85%); }
+  .senal-dgt-cierre { border-radius: 50%; }
+  .incidencias-lista .senal-dgt { width: 28px; height: 28px; }
+  .incidencias-lista small { display: block; }
+  .incidencias-lista .senal-dgt-causa .senal-dgt { width: 18px; height: 18px; margin-right: 4px; }
   #hudOpciones .op { font-size: 17px; }
   #hudMedia { border: 1px solid var(--line); border-radius: 12px; padding: calc(6px * var(--escalaHud)) calc(9px * var(--escalaHud)); margin-bottom: calc(5px * var(--escalaHud)); background: var(--bg); text-align: center; }
   #hudMedia strong { font-size: calc(34px * var(--escalaHud)); line-height: 1; }
@@ -458,7 +475,7 @@
         <label class="op"><input type="checkbox" id="incidenciasAviso" checked> Avisar al acercarme durante el guiado</label>
         <label for="incidenciasDistancia">Distancia de aviso</label>
         <select id="incidenciasDistancia"><option value="500">500 m</option><option value="1000" selected>1.000 m</option><option value="2000">2.000 m</option></select>
-        <label for="incidenciasFuente">URL HTTPS del canal DATEX II o intermediario (opcional)</label>
+        <label for="incidenciasFuente">URL HTTPS de respaldo DATEX II (opcional)</label>
         <input id="incidenciasFuente" type="url" placeholder="https://…" autocomplete="off">
         <p id="incidenciasEstado" class="nota" role="status"></p>
         <a href="https://etraffic.dgt.es/" target="_blank" rel="noopener">Mapa oficial de la DGT</a>
@@ -509,6 +526,35 @@
         <label for="camRutaDistancia">Mostrar cámara a</label>
         <select id="camRutaDistancia"><option value="100">100 m</option><option value="250">250 m</option><option value="500" selected>500 m</option><option value="750">750 m</option><option value="1000">1.000 m</option><option value="1500">1.500 m</option></select>
         <p id="camRutaEstado" class="nota" role="status"></p>
+      </details>
+      <details class="menu-capas menu-campos">
+        <summary>Voz y curvas</summary>
+        <label class="op"><input type="checkbox" id="rutaVoz" checked> Voz de la ruta</label>
+        <label class="op"><input type="checkbox" id="incidenciasVoz" checked> Voz de incidencias DGT</label>
+        <label class="op"><input type="checkbox" id="curvasVoz" checked> Voz de las curvas</label>
+        <label for="curvasMax">Grado máximo de curva</label>
+        <select id="curvasMax">
+          <option value="3">3 · Solo las más cerradas</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6 · Todas</option>
+        </select>
+        <label for="curvasAntelacion">Antelación de la voz</label>
+        <select id="curvasAntelacion"><option value="4">4 segundos</option><option value="7" selected>7 segundos</option><option value="10">10 segundos</option><option value="14">14 segundos</option></select>
+        <label for="curvasVelVoz">Velocidad de la voz</label>
+        <select id="curvasVelVoz"><option value="0.8">Lenta</option><option value="1" selected>Normal</option><option value="1.2">Rápida</option></select>
+        <label class="reg" for="curvasVolumen"><span>Volumen</span><input type="range" id="curvasVolumen" min="0" max="1" step="0.05" value="1"></label>
+        <label class="op"><input type="checkbox" id="curvasDecirDist" checked> Decir la distancia</label>
+        <label class="op"><input type="checkbox" id="curvasLibre"> Avisos sin ruta (prueba)</label>
+        <label class="op"><input type="checkbox" id="curvasCaja" checked> Recuadro de curvas</label>
+        <button type="button" id="curvasProbar" class="sec2">Probar voz de curvas</button>
+        <p id="curvasMsg" class="nota" role="status"></p>
+        <details class="menu-capas menu-campos">
+          <summary>Radios y curvas enlazadas</summary>
+          <form id="curvasGeometria"><div id="curvasRadios"></div>
+            <label for="curvasEnlace">Separación para enlazar (m)</label>
+            <input id="curvasEnlace" type="number" min="0" max="500" step="1" required>
+            <button type="submit" class="sec2">Aplicar</button>
+          </form>
+        </details>
+        <button type="button" id="curvasReset" class="sec2">Restablecer ajustes de curvas</button>
       </details>
       <details class="menu-capas">
         <summary>Pitidos y volumen</summary>
@@ -581,6 +627,7 @@
         <p class="nota" id="camMsgMenu" role="status"></p>
         <p class="nota" id="camDensidadMapa" role="status"></p>
         <label class="op"><input type="checkbox" id="incidenciasMapa"> Incidencias de tráfico DGT</label>
+        <p class="nota" id="incidenciasEstadoMapa" role="status" hidden></p>
       </details>
       <details class="menu-capas">
         <summary>Zoom mínimo de las capas</summary>
@@ -594,34 +641,6 @@
     </details>
     <details id="menuAjustes" class="menu-capas">
       <summary>Ajustes</summary>
-      <details class="menu-capas menu-campos">
-        <summary>Voz y curvas</summary>
-        <label class="op"><input type="checkbox" id="rutaVoz" checked> Voz de la ruta</label>
-        <label class="op"><input type="checkbox" id="curvasVoz" checked> Voz de las curvas</label>
-        <label for="curvasMax">Grado máximo de curva</label>
-        <select id="curvasMax">
-          <option value="3">3 · Solo las más cerradas</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6 · Todas</option>
-        </select>
-        <label for="curvasAntelacion">Antelación de la voz</label>
-        <select id="curvasAntelacion"><option value="4">4 segundos</option><option value="7" selected>7 segundos</option><option value="10">10 segundos</option><option value="14">14 segundos</option></select>
-        <label for="curvasVelVoz">Velocidad de la voz</label>
-        <select id="curvasVelVoz"><option value="0.8">Lenta</option><option value="1" selected>Normal</option><option value="1.2">Rápida</option></select>
-        <label class="reg" for="curvasVolumen"><span>Volumen</span><input type="range" id="curvasVolumen" min="0" max="1" step="0.05" value="1"></label>
-        <label class="op"><input type="checkbox" id="curvasDecirDist" checked> Decir la distancia</label>
-        <label class="op"><input type="checkbox" id="curvasLibre"> Avisos sin ruta (prueba)</label>
-        <label class="op"><input type="checkbox" id="curvasCaja" checked> Recuadro de curvas</label>
-        <button type="button" id="curvasProbar" class="sec2">Probar voz de curvas</button>
-        <p id="curvasMsg" class="nota" role="status"></p>
-        <details class="menu-capas menu-campos">
-          <summary>Radios y curvas enlazadas</summary>
-          <form id="curvasGeometria"><div id="curvasRadios"></div>
-            <label for="curvasEnlace">Separación para enlazar (m)</label>
-            <input id="curvasEnlace" type="number" min="0" max="500" step="1" required>
-            <button type="submit" class="sec2">Aplicar</button>
-          </form>
-        </details>
-        <button type="button" id="curvasReset" class="sec2">Restablecer ajustes de curvas</button>
-      </details>
       <details class="menu-capas menu-campos">
         <summary>Importar radares y cámaras</summary>
         <label for="radarArchivo">Radares</label>
@@ -2263,7 +2282,7 @@ if (typeof L !== 'undefined') (function () {
     if (v !== null && v < 0.3) v = 0;
     var mov = v !== null && v >= 1;                 // con poca velocidad el rumbo no es fiable
     if (mov && h !== null) rumboUlt = h;
-    return { v: v, rumbo: rumboUlt, mov: mov };
+    return { v: v, rumbo: rumboUlt, rumboConfirmado: mov && Number.isFinite(h) ? h : null, mov: mov };
   }
 
   // ---- Carretera, kilómetro y sentido ----
@@ -2635,7 +2654,8 @@ if (typeof L !== 'undefined') (function () {
     }
     if (modoRuta) actualizarHud(r, ll, prec);
     if (guiaActiva) actualizarGuia(ll, prec, ahora - muestraGPS <= 5000 ? {
-      t: muestraGPS, v: Number.isFinite(pos.coords.speed) && pos.coords.speed >= 0 ? pos.coords.speed : r.v, rumbo: r.mov ? r.rumbo : null
+      t: muestraGPS, v: Number.isFinite(pos.coords.speed) && pos.coords.speed >= 0 ? pos.coords.speed : r.v,
+      rumbo: r.mov ? r.rumbo : null, rumboConfirmado: r.rumboConfirmado
     } : null);
     else if (modoRuta === 'conducir' && document.getElementById('curvasLibre').checked) actualizarCurvasLibre(ll, r, prec);
     else document.getElementById('curvaBox').hidden = true;
@@ -2811,7 +2831,7 @@ if (typeof L !== 'undefined') (function () {
     personalizado: { nombre: 'Avisos personalizados', tonos: [580, 880, 580] },
     semaforo: { nombre: 'Radar de semáforo', tonos: [880, 620, 880] },
     otro: { nombre: 'Otros avisos de radar', tonos: [540, 720, 960] },
-    incidencia: { nombre: 'Incidencias de tráfico DGT', tonos: [740, 490, 740] },
+    incidencia: { nombre: 'Incidencias de tráfico DGT', tonos: [740, 490, 740], archivo: 'sonidos/aviso-dgt.mp3' },
     inicio: { nombre: 'Inicio de tramo', tonos: [480, 650, 840], archivo: 'sonidos/inicio-tramo.mp3' },
     fin: { nombre: 'Fin de tramo', tonos: [840, 650, 480], archivo: 'sonidos/fin-tramo.mp3' },
     media: { nombre: 'Exceso de velocidad media', tonos: [1000, 1000], onda: 'square', archivo: 'sonidos/exceso-media-tramo.mp3' },
@@ -2837,7 +2857,7 @@ if (typeof L !== 'undefined') (function () {
     }).catch(function () { return null; });
     return sonido.preparando;
   }
-  async function sonarPitido(tipo, espera, audioDelPunto, despues) {
+  async function sonarPitido(tipo, espera, audioDelPunto, despues, alTerminar) {
     var sonido = pitidos[tipo], nivel = Number(sonido.volumen.value) / 100;
     if (!nivel) return;
     audioListo();
@@ -2862,6 +2882,7 @@ if (typeof L !== 'undefined') (function () {
       fuente.onended = function () {
         terminarBuffer();
         if (reproduccionFija === fuente) reproduccionFija = null;
+        if (alTerminar) alTerminar();
       };
       fuente.start(t0);
       if (tipo === 'fijo') reproduccionFija = fuente;
@@ -2877,6 +2898,7 @@ if (typeof L !== 'undefined') (function () {
         terminarArchivo = atenuarDuranteAviso(10500, 0);
         ['pause', 'ended', 'error'].forEach(function (evento) { muestra.addEventListener(evento, terminarArchivo, { once: true }); });
         await muestra.play();
+        if (alTerminar) muestra.addEventListener('ended', alTerminar, { once: true });
         if (tipo === 'fijo') {
           reproduccionFija = muestra;
           muestra.onended = function () { if (reproduccionFija === muestra) reproduccionFija = null; };
@@ -2900,6 +2922,7 @@ if (typeof L !== 'undefined') (function () {
       volumen.gain.setValueAtTime(nivel * 0.32, fin - 0.02);
       volumen.gain.linearRampToValueAtTime(0, fin);
       tono.connect(volumen).connect(audioCtx.destination);
+      if (alTerminar && i === sonido.tonos.length - 1) tono.onended = alTerminar;
       tono.start(t); tono.stop(fin);
     });
     return t0 + paso * (sonido.tonos.length - 0.15);
@@ -3437,7 +3460,12 @@ if (typeof L !== 'undefined') (function () {
   }
   function hablar(txt) {
     if (!document.getElementById('rutaVoz').checked || !window.speechSynthesis) return;
-    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(txt); u.lang = 'es-ES'; pronunciarAviso(u); } catch (err) {}
+    try {
+      if (!locucionesIncidencia.size) speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'es-ES';
+      pronunciarAviso(u);
+    } catch (err) {}
   }
 
   // ---- Puntos A y B ----
@@ -4134,7 +4162,8 @@ if (typeof L !== 'undefined') (function () {
     if (confirmaRuta && coche) comprobarRadares(R, p.s, muestra, rumboRuta);
     else reiniciarLecturaRadar(coche && p.d <= 50 && (!muestra || muestra.rumbo === null ||
       diferenciaRumbos(muestra.rumbo, rumboRuta) <= 85));
-    if (coche && confirmaRuta && (muestra.rumbo === null || diferenciaRumbos(muestra.rumbo, rumboRuta) <= 85)) {
+    if (coche && confirmaRuta && Number.isFinite(muestra.rumboConfirmado) &&
+        diferenciaRumbos(muestra.rumboConfirmado, rumboRuta) <= 65) {
       avisarIncidenciaRuta(R, p.s);
     } else ocultarIncidenciaRuta();
     if (p.d > Math.max(50, (prec || 0) * 1.5)) {
@@ -4203,6 +4232,7 @@ if (typeof L !== 'undefined') (function () {
     temporizadorLlegada = null;
     if (!rutaCapa) dibujarRuta(false);
     guiaActiva = true; guiaIdx = 0; guiaPos = 0; guiaFuera = 0; guiaRecalc = 0; guiaDichos = {}; curvaIdx = 0; guiaCurvasDichas = {}; guiaHechas = 0;
+    ++sesionGuiaIncidencias;
     incidenciasAvisadas.clear();
     ocultarIncidenciaRuta();
     actualizarIncidencias();
@@ -4254,6 +4284,7 @@ if (typeof L !== 'undefined') (function () {
     document.getElementById('curvaBox').hidden = true;
     document.getElementById('rutaIniciar').textContent = 'Iniciar guiado';
     if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (err) {} }
+    locucionesIncidencia.clear();
   }
   document.getElementById('rutaIniciar').addEventListener('click', function () { if (guiaActiva) detenerGuia(); else iniciarGuia(); });
 
@@ -4755,38 +4786,170 @@ if (typeof L !== 'undefined') (function () {
   window.addEventListener('resize', aplicarOrientacion);
 
   // ---- Incidencias de tráfico de la DGT ----
+  var DGT_ETRAFFIC = 'https://etraffic.dgt.es/etrafficWEB/api/cache/getFilteredData';
+  var FILTROS_ETRAFFIC = {
+    filtrosVia: ['Carreteras cortadas', 'Tráfico lento', 'Circulación restringida', 'Desvíos y embolsamientos', 'Otras vialidades'],
+    filtrosCausa: ['Obras', 'Accidente', 'Meteorológicos', 'Restricciones de circulación', 'Otras incidencias']
+  };
   var DGT_ESRI = 'https://services1.arcgis.com/nCKYwcSONQTkPA4K/arcgis/rest/services/DGT_incidencias/FeatureServer/0/query';
   var TIPOS_INCIDENCIA = {
-    niebla: { nombre: 'Niebla', color: '#475569' },
-    accidente: { nombre: 'Accidente', color: '#b91c1c' },
-    retencion: { nombre: 'Retención', color: '#9a3412' },
-    meteorologia: { nombre: 'Meteorología', color: '#1d4ed8' }
+    niebla: { nombre: 'Niebla', voz: 'Niebla más adelante', senal: 'niebla' },
+    accidente: { nombre: 'Accidente', voz: 'Accidente más adelante', senal: 'accidente' },
+    retencion: { nombre: 'Retención', voz: 'Retención más adelante', senal: 'peligro' },
+    meteorologia: { nombre: 'Meteorología', senal: 'niebla' },
+    nieve: { nombre: 'Nieve', voz: 'Nieve más adelante', senal: 'niebla' },
+    hielo: { nombre: 'Hielo', voz: 'Hielo más adelante', senal: 'niebla' },
+    inundacion: { nombre: 'Inundación', voz: 'Inundación más adelante', senal: 'peligro' },
+    desprendimiento: { nombre: 'Desprendimiento', voz: 'Desprendimiento más adelante', senal: 'desprendimiento' },
+    obras: { nombre: 'Obras', voz: 'Obras más adelante', senal: 'obras' },
+    corte: { nombre: 'Carretera cortada', voz: 'Carretera cortada más adelante', senal: 'cierre' },
+    calzada: { nombre: 'Calzada cortada', voz: 'Calzada cortada más adelante', senal: 'cierre' },
+    carril: { nombre: 'Carril cortado', voz: 'Carril cortado más adelante', senal: 'carril' },
+    alterno: { nombre: 'Carril único en ambos sentidos', voz: 'Carril único en ambos sentidos más adelante', senal: 'alterno' },
+    restriccion: { nombre: 'Restricción de tráfico', voz: 'Restricción de tráfico más adelante', senal: 'peligro' },
+    obstaculo: { nombre: 'Obstáculo', voz: 'Obstáculo más adelante', senal: 'peligro' },
+    vehiculo: { nombre: 'Vehículo obstaculizando', voz: 'Vehículo obstaculizando la vía más adelante', senal: 'peligro' },
+    firme: { nombre: 'Firme dañado', voz: 'Firme dañado más adelante', senal: 'peligro' }
   };
+  var INCIDENCIA_GENERICA = { nombre: 'Incidencia', voz: 'Incidencia más adelante', senal: 'peligro' };
   var RUMBOS_INCIDENCIA = {
     northbound: 'N', northeastbound: 'NE', eastbound: 'E', southeastbound: 'SE',
     southbound: 'S', southwestbound: 'SW', westbound: 'W', northwestbound: 'NW'
   };
   var incidenciasMapa = document.getElementById('incidenciasMapa'), incidenciasAviso = document.getElementById('incidenciasAviso');
+  var incidenciasVoz = document.getElementById('incidenciasVoz');
   var incidenciasDistancia = document.getElementById('incidenciasDistancia'), incidenciasFuente = document.getElementById('incidenciasFuente');
   var incidenciasEstado = document.getElementById('incidenciasEstado'), incidenciaRuta = document.getElementById('incidenciaRuta');
+  var incidenciasEstadoMapa = document.getElementById('incidenciasEstadoMapa');
   var incidenciasActuales = null, incidenciaPendiente = false, ultimaConsultaIncidencias = 0, revisionIncidencias = 0;
+  var incidenciasMapaRecientes = null;
   var incidenciasAvisadas = new Set(), incidenciasPorRuta = new WeakMap();
   var grupoIncidencias = L.layerGroup().addTo(mapa);
-  var incidenciasPane = crearPaneCapa('incidenciasPane', 465);
-  var lienzoIncidencias = L.canvas({ pane: 'incidenciasPane', padding: 0.15 });
-  var incidenciasMarcadas = new Map();
+  crearPaneCapa('incidenciasPane', 465);
+  var incidenciasMarcadas = new Map(), senalesIncidencia = new Map();
+  var sesionGuiaIncidencias = 0, locucionesIncidencia = new Set();
+
+  var ARCHIVOS_SENALES_DGT = {
+    accidente: 'DGT/Accidente.webp',
+    cierre: 'DGT/calzada cortada.jpg',
+    carril: 'DGT/Carril cortado.jpg',
+    desprendimiento: 'DGT/desprendimientod.jpg',
+    niebla: 'DGT/Niebla o Condiciones meteorologicas adversas.png',
+    obras: 'DGT/obra.webp',
+    peligro: 'DGT/otro peligro.webp',
+    alterno: 'DGT/carril-unico.png'
+  };
+  var RAIZ_SENALES_ETRAFFIC = 'https://etraffic.dgt.es/estaticosEtraffic/Iconografia/';
+  function rutaSenalEtraffic(carpeta, archivo) { return RAIZ_SENALES_ETRAFFIC + carpeta + '/' + archivo + '.png'; }
+  var SENALES_CAUSA_ETRAFFIC = new Map([
+    ['Accidente', 'accidente'], ['Obra', 'obras'], ['Obras', 'obras'], ['Niebla', 'niebla'],
+    ['Fenómeno adverso', 'niebla'], ['Meteorológicos', 'niebla'], ['Desprendimientos', 'desprendimiento'],
+    ['Desprendimiento', 'desprendimiento'], ['Otros obstáculos', 'peligro'], ['Obstáculo', 'peligro']
+  ]);
+  [
+    ['Congestión', 'congestion'], ['Manifestación', 'otros'], ['Incendio', 'incendio'],
+    ['Daños en la vía', 'dañosVia'], ['Pérdida de carga', 'otros'], ['Vertido en carretera', 'vertidoCarretera'],
+    ['Humo', 'humo'], ['Actividades', 'otros'], ['Evento deportivo', 'eventoDeportivo'], ['Eclipse', 'eclipse'],
+    ['Regulación especial', 'otros'], ['Mercancías peligrosas', 'mercanciasPeligrosas'],
+    ['Vehículo ardiendo', 'vehiculoArdiendo'], ['Vehículo detenido', 'otros'],
+    ['Control temporal de velocidad', 'controlRadar'], ['Avalanchas', 'avalanchas'],
+    ['Inundación', 'inundacion'], ['Hielo', 'hielo'], ['Rachas de viento', 'vientos'],
+    ['Granizo', 'lluvia'], ['Lluvia', 'lluvia'], ['Nevada', 'nevada'], ['Nieve', 'nevada'],
+    ['Vientos', 'vientos'], ['Transporte', 'transporte']
+  ].forEach(function (entrada) {
+    SENALES_CAUSA_ETRAFFIC.set(entrada[0], rutaSenalEtraffic('iconografiaCausa', entrada[1]));
+  });
+  var SENALES_AFECCION_ETRAFFIC = new Map([
+    ['Carretera cortada', 'cierre'], ['Sentido cortado', 'cierre'], ['Cortes en calzada', 'cierre'],
+    ['Carril cortado', 'carril'], ['Carril único doble sentido', 'alterno'], ['Carril único en ambos sentidos', 'alterno']
+  ]);
+  [
+    ['Abierto', 'abierto'], ['Tráfico lento', 'circulacionLenta'], ['Transitable con precaución', 'advertenciaVialidad'],
+    ['Advertencia', 'advertenciaVialidad'], ['Excepto Autorizados', 'exceptoAutorizados'], ['Estrechamiento', 'estrechamiento'],
+    ['Firme irregular', 'firmeIrregular'], ['Itinerario alternativo', 'itinerarioAlternativo'],
+    ['Obligatorio cadenas o neumáticos invierno', 'cadenaObligatoria'], ['Obligatorio sólo neumáticos invierno', 'cadenaObligatoria'],
+    ['Obligatorio solo neumáticos invierno', 'cadenaObligatoria'], ['Parking', 'parking'], ['(Nº vehículos) en parking', 'parking'],
+    ['Pavimento deslizante', 'pavimentoDeslizante'], ['Prohibido adelantar', 'prohibidoAdelantar'],
+    ['Restringido paso a vehículos con altura superior a X', 'restriccionAltura'],
+    ['Restringido paso a vehículos con ancho superior a X', 'restriccionAncho'],
+    ['Restringido paso a vehículos con largo superior a X', 'restriccionLargo'],
+    ['Restringido paso a vehículos con masa por eje superior a X', 'restriccionMasaporEje'],
+    ['Restringido paso a vehículos con masa superior a X T', 'restriccionMasa'],
+    ['Velocidad máxima limitada a X km/h', 'velocidadMaxima'], ['Visibilidad reducida', 'visibilidadReducida'],
+    ['Ceda el paso', 'ceda'], ['Ceda el paso. Usted no tiene prioridad', 'ceda'],
+    ['Animales en la vía', 'animales'], ['Ciclistas en la vía', 'bicicleta'], ['Peatones en la vía', 'peatonVia'],
+    ['Corte móvil', 'cerrado'], ['Desvío obligatorio', 'giroDerecha'], ['Desvío de trazado', 'giroDerecha'],
+    ['Embolsamiento', 'giroDerecha'], ['Velocidad controlada por radar', 'controlTemporalVelocidad']
+  ].forEach(function (entrada) {
+    SENALES_AFECCION_ETRAFFIC.set(entrada[0], rutaSenalEtraffic('iconografiaSubtipoVialidad', entrada[1]));
+  });
+  SENALES_AFECCION_ETRAFFIC.set('Circulación restringida', rutaSenalEtraffic('iconos', 'medidasRegulacion'));
+  var SENALES_CARRIL_ETRAFFIC = new Map([
+    ['leftLane', ['Carril izquierdo', 'corteIzquierdo']], ['leftHardShoulder', ['Arcén izquierdo', 'corteIzquierdo']],
+    ['rightLane', ['Carril derecho', 'corteDerecho']], ['rightHardShoulder', ['Arcén derecho', 'corteDerecho']],
+    ['middleLane', ['Carril central', 'corteCentral']], ['middleLeftLane', ['Carril central izquierdo', 'corteCentralIzquierdo']],
+    ['middleRightLane', ['Carril central derecho', 'corteCentralDerecho']],
+    ['crawlerLane', ['Carril para tráfico lento', 'carrilAdicionalCirculacionLenta']],
+    ['expressLane', ['Carril rápido', 'carrilAdicionalCirculacionRapida']],
+    ['temporaryLane', ['Carril provisional', 'carrilAdicionalCircustancial']],
+    ['tidalFlowLane', ['Carril en sentido contrario al habitual', 'carrilSentidoContrarioAlHabitual']],
+    ['busLane', ['Carril bus', 'carrilBus']], ['carPoolLane', ['Carril BUS-VAO', 'carrilBusVaoCerrado']],
+    ['withinJunction', ['Carril trenzado', 'carrilTrenzado']]
+  ]);
+  function imagenSenalIncidencia(tipo) {
+    var oficial = tipo.startsWith(RAIZ_SENALES_ETRAFFIC);
+    var archivo = oficial ? tipo : ARCHIVOS_SENALES_DGT[tipo] || ARCHIVOS_SENALES_DGT.peligro;
+    var respaldo = oficial ? ' referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'DGT/otro peligro.webp\'"' : '';
+    return '<span class="senal-dgt" aria-hidden="true"><span class="senal-dgt-imagen senal-dgt-' + (oficial ? 'oficial' : tipo) +
+      '"><img src="' + encodeURI(archivo) + '" alt=""' + respaldo + '></span></span>';
+  }
+  function senalIncidencia(tipo) {
+    var icono = senalesIncidencia.get(tipo);
+    if (!icono) {
+      icono = L.divIcon({ className: 'senal-dgt-marcador', html: imagenSenalIncidencia(tipo),
+        iconSize: [36, 36], iconAnchor: [18, 30], popupAnchor: [0, -27] });
+      senalesIncidencia.set(tipo, icono);
+    }
+    return icono;
+  }
 
   function valoresIncidencia(nodo, nombre) {
     return Array.from(nodo.getElementsByTagNameNS('*', nombre), function (el) { return el.textContent.trim(); });
   }
   function valorIncidencia(nodo, nombre) { return valoresIncidencia(nodo, nombre)[0] || ''; }
-  function tipoIncidencia(causa, registro, ambiente, trafico, accidente) {
-    if (ambiente.includes('fog')) return 'niebla';
-    if (causa === 'accident' || accidente || registro === 'Accident') return 'accidente';
+  var TIPOS_GESTION_DGT = new Map([
+    ['roadClosed', 'corte'], ['carriagewayClosures', 'calzada'],
+    ['laneClosures', 'carril'], ['singleAlternateLineTraffic', 'alterno']
+  ]);
+  function tiposCausaIncidencia(causa, registro, ambiente, trafico, accidente, entorno, mantenimiento) {
+    var tipos = new Set();
+    if (ambiente.includes('fog')) tipos.add('niebla');
+    if (causa === 'accident' || accidente || registro === 'Accident') tipos.add('accidente');
+    if (ambiente.includes('snowfall')) tipos.add('nieve');
+    if (ambiente.includes('frost')) tipos.add('hielo');
+    if (entorno.includes('flooding')) tipos.add('inundacion');
+    if (entorno.includes('rockfalls')) tipos.add('desprendimiento');
+    if (mantenimiento === 'roadworks' || causa === 'roadMaintenance' || registro === 'MaintenanceWorks') tipos.add('obras');
+    if (causa === 'vehicleObstruction' || registro === 'VehicleObstruction') tipos.add('vehiculo');
+    if (causa === 'infrastructureDamageObstruction') tipos.add('firme');
     if (/^(slowTraffic|queuingTraffic|stationaryTraffic|trafficCongestion)$/.test(trafico) ||
-        registro === 'AbnormalTraffic' || causa === 'abnormalTraffic') return 'retencion';
-    if (causa === 'poorEnvironment' || registro === 'PoorEnvironmentConditions' || ambiente.length) return 'meteorologia';
-    return '';
+        causa === 'abnormalTraffic' || registro === 'AbnormalTraffic') tipos.add('retencion');
+    if (tipos.size) return Array.from(tipos);
+    if (causa === 'obstruction' || causa === 'environmentalObstruction' ||
+        registro === 'GeneralObstruction' || registro === 'EnvironmentalObstruction') return ['obstaculo'];
+    if (causa === 'poorEnvironment' || registro === 'PoorEnvironmentConditions' || ambiente.length) return ['meteorologia'];
+    return [];
+  }
+  function tiposAfeccionIncidencia(tiposCausa, gestion, causa, registro) {
+    var medidas = gestion.map(function (medida) { return TIPOS_GESTION_DGT.get(medida); }).filter(Boolean);
+    if (medidas.length) return Array.from(new Set(medidas));
+    if (tiposCausa.length) return tiposCausa;
+    if (gestion.length || causa === 'roadOrCarriagewayOrLaneManagement' ||
+        registro === 'RoadOrCarriagewayOrLaneManagement' || registro === 'SpeedManagement') return ['restriccion'];
+    return ['incidencia'];
+  }
+  function nombresCausasIncidencia(tipos) {
+    return tipos.map(function (tipo) { return TIPOS_INCIDENCIA[tipo].nombre; });
   }
   function coordenadaIncidencia(lat, lon, km) {
     if (lat == null || lon == null || lat === '' || lon === '') return null;
@@ -4801,6 +4964,26 @@ if (typeof L !== 'undefined') (function () {
   function vigenteIncidencia(estado, desde, hasta, ahora) {
     return estado === 'active' && !(desde > ahora) && !(Number.isFinite(hasta) && hasta <= ahora);
   }
+  function agregarAfecciones(catalogo, id, via, direccion, hasta, tipos, puntos, nombre, causas, visual) {
+    tipos.forEach(function (tipo) {
+      var clave = id + ':' + tipo + ':' + via + ':' + direccion + ':' + hasta + ':' + (nombre || '');
+      var aviso = catalogo.get(clave);
+      if (!aviso) {
+        aviso = { id: id, clave: clave, tipo: tipo, via: via, puntos: [], fin: hasta, direccion: direccion,
+          nombre: nombre, causas: [], senal: visual?.senal, carriles: [] };
+        catalogo.set(clave, aviso);
+      }
+      causas.forEach(function (causa) {
+        if (!aviso.causas.includes(causa)) aviso.causas.push(causa);
+      });
+      visual?.carriles.forEach(function (carril) {
+        if (!aviso.carriles.includes(carril)) aviso.carriles.push(carril);
+      });
+      puntos.forEach(function (punto) {
+        if (!aviso.puntos.some(function (otro) { return otro.lat === punto.lat && otro.lon === punto.lon; })) aviso.puntos.push(punto);
+      });
+    });
+  }
   function leerIncidenciasXml(xml, ahora) {
     var doc = new DOMParser().parseFromString(xml, 'application/xml');
     if (doc.getElementsByTagNameNS('*', 'parsererror').length) throw new Error('DATEX II no válido');
@@ -4813,9 +4996,11 @@ if (typeof L !== 'undefined') (function () {
         var desde = Date.parse(valorIncidencia(registro, 'overallStartTime')), hasta = Date.parse(valorIncidencia(registro, 'overallEndTime'));
         if (!vigenteIncidencia(valorIncidencia(registro, 'validityStatus'), desde, hasta, ahora)) return;
         var clase = (registro.getAttributeNS('http://www.w3.org/2001/XMLSchema-instance', 'type') || '').split(':').pop();
-        var tipo = tipoIncidencia(valorIncidencia(registro, 'causeType'), clase, valoresIncidencia(registro, 'poorEnvironmentType'),
-          valorIncidencia(registro, 'abnormalTrafficType'), valorIncidencia(registro, 'accidentType'));
-        if (!tipo) return;
+        var causa = valorIncidencia(registro, 'causeType');
+        var tiposCausa = tiposCausaIncidencia(causa, clase, valoresIncidencia(registro, 'poorEnvironmentType'),
+          valorIncidencia(registro, 'abnormalTrafficType'), valorIncidencia(registro, 'accidentType'),
+          valoresIncidencia(registro, 'environmentalObstructionType'), valorIncidencia(registro, 'roadMaintenanceType'));
+        var tipos = tiposAfeccionIncidencia(tiposCausa, valoresIncidencia(registro, 'roadOrCarriagewayOrLaneManagementType'), causa, clase);
         var ref = registro.getElementsByTagNameNS('*', 'locationReference')[0];
         if (!ref) return;
         var origen = ref.getElementsByTagNameNS('*', 'from')[0], final = ref.getElementsByTagNameNS('*', 'to')[0];
@@ -4824,11 +5009,12 @@ if (typeof L !== 'undefined') (function () {
         }).filter(Boolean);
         var id = situacion.getAttribute('id') || registro.getAttribute('id'), via = valorIncidencia(ref, 'roadName');
         if (!id || !puntos.length) return;
-        var clave = id + ':' + tipo + ':' + via;
-        var incidencia = { id: id, clave: clave, tipo: tipo, via: via, puntos: puntos, fin: hasta,
-          direccion: direccionIncidencia(valorIncidencia(ref, 'tpegDirection'), valorIncidencia(ref, 'tpegDirectionRoad')) };
-        var anterior = incidencias.get(clave);
-        if (!anterior || (puntos.length > anterior.puntos.length)) incidencias.set(clave, incidencia);
+        var direccion = direccionIncidencia(valorIncidencia(ref, 'tpegDirection'), valorIncidencia(ref, 'tpegDirectionRoad'));
+        var carriles = tipos.includes('carril') ? valoresIncidencia(ref, 'laneUsage').filter(function (carril) {
+          return SENALES_CARRIL_ETRAFFIC.has(carril);
+        }) : [];
+        agregarAfecciones(incidencias, id, via, direccion, hasta, tipos, puntos, null,
+          nombresCausasIncidencia(tiposCausa), { carriles: carriles });
       });
     });
     return { fecha: fecha, lista: Array.from(incidencias.values()), origen: 'DGT', maxEdad: 6 * 60000 };
@@ -4843,55 +5029,179 @@ if (typeof L !== 'undefined') (function () {
       if (Number.isFinite(publicada)) fecha = Number.isFinite(fecha) ? Math.max(fecha, publicada) : publicada;
       var hasta = Date.parse(p.overallEndTime);
       if (!vigenteIncidencia(p.validity_status, Date.parse(p.overallStartTime), hasta, ahora)) return;
-      var tipo = tipoIncidencia(p.causeType, p.record_type, String(p.poorEnvironmentType || '').split(','), p.abnormalTrafficType, p.accidentType);
+      var ambiente = String(p.poorEnvironmentType || '').split(',').map(function (valor) { return valor.trim(); }).filter(Boolean);
+      var tiposCausa = tiposCausaIncidencia(p.causeType, p.record_type, ambiente, p.abnormalTrafficType, p.accidentType,
+        p.environmentalObstructionType ? [p.environmentalObstructionType] : [], p.roadMaintenanceType);
+      var gestion = p.roadOrCarriagewayOrLaneManagementType ? [p.roadOrCarriagewayOrLaneManagementType] : [];
+      var tipos = tiposAfeccionIncidencia(tiposCausa, gestion, p.causeType, p.record_type);
       var coords = f.geometry && f.geometry.type === 'Point' && f.geometry.coordinates;
       var punto = coords && coordenadaIncidencia(coords[1], coords[0], p.kilometerPoint);
       var id = p.situation_id || p.incident_key, via = p.roadName || '';
-      if (!tipo || !punto || !id) return;
-      var clave = id + ':' + tipo + ':' + via;
-      var incidencia = lista.get(clave);
-      if (!incidencia) {
-        incidencia = { id: id, clave: clave, tipo: tipo, via: via, puntos: [], fin: hasta,
-          direccion: direccionIncidencia(p.tpegDirection, p.tpegDirectionRoad) };
-        lista.set(clave, incidencia);
-      }
-      if (!incidencia.puntos.some(function (otro) { return otro.lat === punto.lat && otro.lon === punto.lon; })) incidencia.puntos.push(punto);
+      if (!punto || !id) return;
+      var direccion = direccionIncidencia(p.tpegDirection, p.tpegDirectionRoad);
+      agregarAfecciones(lista, id, via, direccion, hasta, tipos, [punto], null, nombresCausasIncidencia(tiposCausa));
     });
     if (!Number.isFinite(fecha)) throw new Error('La fuente no indica cuándo se publicaron los datos');
-    return { fecha: fecha, lista: Array.from(lista.values()), origen: 'DGT vía Esri', maxEdad: 30 * 60000 };
+    return { fecha: fecha, lista: Array.from(lista.values()), origen: 'DGT vía Esri (respaldo)', maxEdad: 30 * 60000 };
   }
-  function urlIncidenciasAlternativa() {
+  var TIPOS_ETRAFFIC = new Map([
+    ['Carretera cortada', 'corte'], ['Sentido cortado', 'calzada'], ['Cortes en calzada', 'calzada'],
+    ['Carril cortado', 'carril'], ['Carril único doble sentido', 'alterno'], ['Tráfico lento', 'retencion'],
+    ['Estrechamiento', 'restriccion'], ['Corte móvil', 'restriccion'], ['Itinerario alternativo', 'restriccion'],
+    ['Desvío obligatorio', 'restriccion'], ['Desvío de trazado', 'restriccion'], ['Firme irregular', 'firme']
+  ]);
+  var CAUSAS_ETRAFFIC = new Map([
+    ['Accidente', 'accidente'], ['Congestión', 'retencion'], ['Obra', 'obras'], ['Obras', 'obras'],
+    ['Niebla', 'niebla'], ['Nevada', 'nieve'], ['Hielo', 'hielo'], ['Inundación', 'inundacion'],
+    ['Fenómeno adverso', 'meteorologia'], ['Meteorológicos', 'meteorologia'],
+    ['Desprendimientos', 'desprendimiento'], ['Daños en la vía', 'firme'], ['Vehículo detenido', 'vehiculo'],
+    ['Otros obstáculos', 'obstaculo'], ['Restricciones de circulación', 'restriccion']
+  ]);
+  function puntosEtraffic(geometria, kmInicio, kmFin) {
+    if (typeof geometria === 'string') {
+      try { geometria = JSON.parse(geometria); } catch (err) { return []; }
+    }
+    var puntos = geometria && geometria.coordinates;
+    if (!Array.isArray(puntos) || !puntos.length) return [];
+    if (geometria.type === 'Point') puntos = [puntos];
+    else if (geometria.type === 'LineString') puntos = [puntos[0], puntos[puntos.length - 1]];
+    else if (geometria.type === 'MultiLineString') {
+      var lineas = puntos.filter(function (linea) { return Array.isArray(linea) && linea.length; });
+      if (!lineas.length) return [];
+      var ultima = lineas[lineas.length - 1];
+      puntos = [lineas[0][0], ultima[ultima.length - 1]];
+    } else if (geometria.type !== 'MultiPoint') return [];
+    return puntos.map(function (p, i) {
+      return Array.isArray(p) ? coordenadaIncidencia(p[1], p[0], i === 0 ? kmInicio : kmFin) : null;
+    }).filter(Boolean);
+  }
+  function leerIncidenciasEtraffic(texto, ahora) {
+    // El mapa oficial codifica la respuesta como Base64 con XOR antes de leer el JSON.
+    var datos = JSON.parse(texto.trim().startsWith('{') ? texto : new TextDecoder().decode(
+      Uint8Array.from(atob(texto.trim()), function (c) { return c.charCodeAt(0) ^ 102; })));
+    if (!datos || !Array.isArray(datos.situationsRecords)) throw new Error('Publicación de eTraffic no válida');
+    var lista = new Map();
+    datos.situationsRecords.forEach(function (r) {
+      if (!r || r.estado !== 'active') return;
+      var id = r.situationId || r.id, via = r.carretera || '';
+      var puntos = puntosEtraffic(r.geometria, r.pkIni, r.pkFin);
+      if (!id || !puntos.length) return;
+      var medida = r.subtipoVialidad, causa = r.subcausa || r.causa;
+      var generica = !medida || /^(Abierto|Advertencia|Transitable con precaución|Visibilidad reducida)$/.test(medida);
+      var claseMedida = TIPOS_ETRAFFIC.get(medida);
+      var tipo = claseMedida || (!generica && r.tipoVialidad === 'Circulación restringida' ? 'restriccion' : '') ||
+        CAUSAS_ETRAFFIC.get(causa) || CAUSAS_ETRAFFIC.get(r.causa) || 'incidencia';
+      var nombre = generica ? causa || medida : medida;
+      if (nombre && r.valor != null && /^\d+(?:[.,]\d+)?$/.test(String(r.valor))) nombre = nombre.replace(/\bX\b/g, r.valor);
+      var senalMedida = SENALES_AFECCION_ETRAFFIC.get(medida), senalCausa = SENALES_CAUSA_ETRAFFIC.get(causa);
+      var senal = generica ? senalCausa || senalMedida : senalMedida || senalCausa;
+      var carriles = medida === 'Carril cortado' && Array.isArray(r.carril) ?
+        r.carril.filter(function (carril) { return SENALES_CARRIL_ETRAFFIC.has(carril); }) : [];
+      agregarAfecciones(lista, String(id), via, direccionIncidencia(r.orientacion, r.sentido),
+        NaN, [tipo], puntos, nombre, causa ? [causa] : [], { senal: senal, carriles: carriles });
+    });
+    if (datos.situationsRecords.length && !lista.size) throw new Error('Publicación de eTraffic sin ubicaciones válidas');
+    return { fecha: ahora, fechaConsulta: true, lista: Array.from(lista.values()), origen: 'Mapa oficial DGT', maxEdad: 6 * 60000 };
+  }
+  var TAMANO_PAGINA_INCIDENCIAS = 2000;
+  function urlIncidenciasAlternativa(desde) {
     var url = new URL(DGT_ESRI);
     url.search = new URLSearchParams({
-      where: "validity_status='active' AND (causeType IN ('accident','poorEnvironment','abnormalTraffic') OR record_type IN ('Accident','AbnormalTraffic','PoorEnvironmentConditions'))",
-      outFields: 'incident_key,situation_id,record_type,validity_status,overallStartTime,overallEndTime,publicationTime,causeType,roadName,kilometerPoint,tpegDirection,tpegDirectionRoad',
-      returnGeometry: 'true', outSR: '4326', resultRecordCount: '2000', f: 'geojson'
+      where: "validity_status='active'",
+      outFields: 'incident_key,situation_id,record_type,validity_status,overallStartTime,overallEndTime,publicationTime,causeType,roadMaintenanceType,roadName,kilometerPoint,tpegDirection,tpegDirectionRoad',
+      orderByFields: 'OBJECTID ASC', resultOffset: desde, resultRecordCount: TAMANO_PAGINA_INCIDENCIAS,
+      returnGeometry: 'true', outSR: '4326', f: 'geojson'
     });
     return url.href;
   }
   function incidenciasVigentes(datos, ahora) {
     return datos && datos.fecha <= ahora + 120000 && ahora - datos.fecha <= datos.maxEdad;
   }
-  async function descargarIncidencias(url, xml) {
-    var ctl = new AbortController(), limite = setTimeout(function () { ctl.abort(); }, 9000);
+  function incidenciasVisibles(datos, ahora) {
+    return datos && datos.fecha <= ahora + 120000 && ahora - datos.fecha <= 2 * 60 * 60000;
+  }
+  async function descargarPublicacionIncidencias(url, maxBytes, cuerpo) {
+    var ctl = new AbortController(), limite = setTimeout(function () { ctl.abort(); }, 12000);
     try {
-      var r = await fetch(url, { signal: ctl.signal, cache: 'no-store', credentials: 'omit' });
+      var opciones = { signal: ctl.signal, cache: 'no-store', credentials: 'omit' };
+      if (cuerpo) {
+        opciones.method = 'POST';
+        opciones.headers = { 'Content-Type': 'application/json' };
+        opciones.body = JSON.stringify(cuerpo);
+      }
+      var r = await fetch(url, opciones);
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      if (Number(r.headers.get('Content-Length')) > 8 * 1024 * 1024) throw new Error('Respuesta demasiado grande');
-      var texto = await r.text(), ahora = Date.now();
-      if (texto.length > 8 * 1024 * 1024) throw new Error('Respuesta demasiado grande');
-      var datos = xml ? leerIncidenciasXml(texto, ahora) : leerIncidenciasGeoJson(JSON.parse(texto), ahora);
-      if (!incidenciasVigentes(datos, ahora)) throw new Error('Publicación caducada');
-      return datos;
+      if (Number(r.headers.get('Content-Length')) > maxBytes) throw new Error('Respuesta demasiado grande');
+      var texto = await r.text();
+      if (texto.length > maxBytes) throw new Error('Respuesta demasiado grande');
+      return texto;
     } finally { clearTimeout(limite); }
+  }
+  async function descargarMapaDGT() {
+    // La caché de eTraffic puede reutilizar la cabecera CORS de otro sitio.
+    // Comparte la consulta solo entre pestañas del mismo origen e intervalo.
+    var url = new URL(DGT_ETRAFFIC);
+    url.searchParams.set('origen', location.origin);
+    url.searchParams.set('consulta', Math.floor(Date.now() / 90000));
+    var texto = await descargarPublicacionIncidencias(url.href, 20 * 1024 * 1024, FILTROS_ETRAFFIC);
+    return leerIncidenciasEtraffic(texto, Date.now());
+  }
+  async function descargarIncidencias(url) {
+    var datos;
+    if (url) {
+      var xml = await descargarPublicacionIncidencias(url, 20 * 1024 * 1024);
+      datos = leerIncidenciasXml(xml, Date.now());
+    } else {
+      var registros = [], desde = 0, hayMas;
+      do {
+        var texto = await descargarPublicacionIncidencias(urlIncidenciasAlternativa(desde), 8 * 1024 * 1024);
+        var pagina = JSON.parse(texto);
+        if (pagina.type !== 'FeatureCollection' || !Array.isArray(pagina.features)) throw new Error('Catálogo no válido');
+        registros = registros.concat(pagina.features);
+        var propiedades = pagina.properties || {};
+        hayMas = pagina.exceededTransferLimit === true || propiedades.exceededTransferLimit === true ||
+          pagina.features.length === TAMANO_PAGINA_INCIDENCIAS;
+        if (hayMas && (!pagina.features.length || registros.length > 20000)) throw new Error('Catálogo incompleto');
+        desde += pagina.features.length;
+      } while (hayMas);
+      datos = leerIncidenciasGeoJson({ type: 'FeatureCollection', features: registros }, Date.now());
+    }
+    if (!incidenciasVisibles(datos, Date.now())) throw new Error('Publicación caducada');
+    return datos;
   }
   function statusIncidencias(texto) {
     if (incidenciasEstado.textContent !== texto) incidenciasEstado.textContent = texto;
+    if (incidenciasEstadoMapa.textContent !== texto) incidenciasEstadoMapa.textContent = texto;
+  }
+  function publicacionIncidencias(datos) {
+    return datos.origen + (datos.fechaConsulta ? ' · consulta ' : ' · publicación ') +
+      new Date(datos.fecha).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  }
+  function estadoPublicacionIncidencias(datos, ahora) {
+    if (!datos) return 'Incidencias en directo no disponibles.';
+    return publicacionIncidencias(datos) + (incidenciasVigentes(datos, ahora) ? '.' :
+      ' · datos con retraso. Avisos de ruta pausados.');
+  }
+  function claseIncidencia(aviso) {
+    var clase = TIPOS_INCIDENCIA[aviso.tipo] || INCIDENCIA_GENERICA;
+    var nombre = aviso.nombre || clase.nombre;
+    var voz = clase.voz;
+    if (aviso.nombre && (aviso.tipo === 'restriccion' || aviso.tipo === 'incidencia') && !/\bX\b/.test(aviso.nombre)) {
+      voz = aviso.nombre + ' más adelante';
+    }
+    return { nombre: nombre, senal: aviso.senal || SENALES_CAUSA_ETRAFFIC.get(nombre) || clase.senal, voz: voz };
   }
   async function actualizarIncidencias() {
     var ahora = Date.now();
-    if (!incidenciasVigentes(incidenciasActuales, ahora) && incidenciasActuales) {
-      incidenciasActuales = null; ocultarIncidenciaRuta(); pintarIncidenciasMapa();
+    if (incidenciasActuales && !incidenciasVisibles(incidenciasActuales, ahora)) {
+      incidenciasActuales = null;
+      ocultarIncidenciaRuta();
+      pintarIncidenciasMapa();
+      statusIncidencias(estadoPublicacionIncidencias(null, ahora));
+    } else if (incidenciasActuales && !incidenciasVigentes(incidenciasActuales, ahora)) {
+      ocultarIncidenciaRuta();
+      if (incidenciasMapaRecientes) pintarIncidenciasMapa();
+      statusIncidencias(estadoPublicacionIncidencias(incidenciasActuales, ahora));
     }
     if ((!incidenciasMapa.checked && !(incidenciasAviso.checked && guiaActiva)) || document.hidden ||
         incidenciaPendiente || ahora - ultimaConsultaIncidencias < 90000) return;
@@ -4900,46 +5210,124 @@ if (typeof L !== 'undefined') (function () {
     incidenciaPendiente = true;
     if (!incidenciasActuales) statusIncidencias('Cargando incidencias…');
     var url = incidenciasFuente.value.trim();
-    if (!url && /(^|\.)netlify\.app$/i.test(location.hostname)) url = '/dgt-incidencias.xml';
     try {
-      var datos = null;
-      if (url) datos = await descargarIncidencias(url, true).catch(function () { return null; });
-      if (!datos) datos = await descargarIncidencias(urlIncidenciasAlternativa(), false);
+      var datos = await descargarMapaDGT().catch(function () { return null; });
+      if (!datos && url) datos = await descargarIncidencias(url).catch(function () { return null; });
+      if (!url && !datos && /(^|\.)netlify\.app$/i.test(location.hostname)) {
+        datos = await descargarIncidencias('/dgt-incidencias.xml').catch(function () { return null; });
+      }
+      if (!incidenciasVigentes(datos, Date.now())) {
+        var respaldo = await descargarIncidencias().catch(function () { return null; });
+        if (respaldo && (!datos || incidenciasVigentes(respaldo, Date.now()) || respaldo.fecha > datos.fecha)) datos = respaldo;
+      }
       if (revision !== revisionIncidencias) return;
-      incidenciasActuales = datos;
-      statusIncidencias(datos.origen + ' · actualización ' +
-        new Date(datos.fecha).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + '.');
-      pintarIncidenciasMapa();
-    } catch (err) {
-      if (revision === revisionIncidencias) statusIncidencias(incidenciasVigentes(incidenciasActuales, Date.now())
-        ? 'No se pudo actualizar. Última publicación a las ' + new Date(incidenciasActuales.fecha).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + '.'
-        : 'Incidencias en directo no disponibles.');
+      ahora = Date.now();
+      if (incidenciasVisibles(datos, ahora) && (!incidenciasActuales || datos.fecha >= incidenciasActuales.fecha ||
+          (incidenciasVigentes(datos, ahora) && !incidenciasVigentes(incidenciasActuales, ahora)))) {
+        incidenciasActuales = datos;
+        pintarIncidenciasMapa();
+      }
+      if (!incidenciasVigentes(incidenciasActuales, ahora)) ocultarIncidenciaRuta();
+      statusIncidencias(estadoPublicacionIncidencias(incidenciasActuales, ahora));
     } finally {
       incidenciaPendiente = false;
       if (revision !== revisionIncidencias) actualizarIncidencias();
     }
   }
+  function colocarIncidenciaVisible(posicion, zoom, ocupados) {
+    var centro = mapa.project(posicion, zoom), separacion = 42;
+    for (var radio = 0; ; radio += separacion) {
+      var intentos = Math.max(1, Math.ceil(2 * Math.PI * radio / separacion));
+      for (var i = 0; i < intentos; i++) {
+        var angulo = i * 2 * Math.PI / intentos;
+        var x = centro.x + radio * Math.cos(angulo), y = centro.y + radio * Math.sin(angulo);
+        var col = Math.floor(x / separacion), fila = Math.floor(y / separacion), libre = true;
+        for (var dy = -1; dy <= 1 && libre; dy++) {
+          for (var dx = -1; dx <= 1 && libre; dx++) {
+            var vecinos = ocupados.get((col + dx) + ':' + (fila + dy)) || [];
+            libre = !vecinos.some(function (p) { return Math.hypot(p[0] - x, p[1] - y) < separacion; });
+          }
+        }
+        if (libre) {
+          var celda = col + ':' + fila;
+          if (!ocupados.has(celda)) ocupados.set(celda, []);
+          ocupados.get(celda).push([x, y]);
+          return radio ? mapa.unproject([x, y], zoom) : posicion;
+        }
+      }
+    }
+  }
   function pintarIncidenciasMapa() {
     var ahora = Date.now(), activas = [];
-    if (incidenciasMapa.checked && incidenciasVigentes(incidenciasActuales, ahora)) {
+    incidenciasMapaRecientes = !!incidenciasVigentes(incidenciasActuales, ahora);
+    var opacidad = incidenciasMapaRecientes ? 1 : 0.65;
+    if (incidenciasMapa.checked && incidenciasVisibles(incidenciasActuales, ahora)) {
       incidenciasActuales.lista.forEach(function (incidencia) {
         if (incidencia.fin <= ahora) return;
-        incidencia.puntos.forEach(function (p, i) {
-          activas.push({ lat: p.lat, lon: p.lon, p: p, clave: incidencia.clave + ':' + i, incidencia: incidencia });
+        incidencia.puntos.forEach(function (p) {
+          activas.push({ lat: p.lat, lon: p.lon, incidencia: incidencia });
         });
       });
     }
-    var visibles = puntosVisiblesDelMapa(activas, 120).puntos, ids = new Set();
+    var visibles = puntosVisiblesDelMapa(activas, Infinity).puntos;
+    var zoom = mapa.getZoom(), agrupar = zoom <= 10, tamano = agrupar ? 46 : 36;
+    var marcadores = new Map(), ids = new Set(), ocupados = new Map();
     visibles.forEach(function (e) {
-      var v = e.punto, aviso = v.incidencia, tipo = TIPOS_INCIDENCIA[aviso.tipo];
-      var detalle = [aviso.via, Number.isFinite(v.p.km) ? 'km ' + v.p.km : ''].filter(Boolean).join(' · ');
-      var contenido = '<b>' + escHtml(tipo.nombre) + '</b><br>' + escHtml(detalle) + '<br>' + escHtml(incidenciasActuales.origen);
-      ids.add(v.clave);
-      var entrada = incidenciasMarcadas.get(v.clave);
-      if (entrada) { entrada.setLatLng([v.lat, v.lon]).setPopupContent(contenido); return; }
-      var marcador = L.circleMarker([v.lat, v.lon], { pane: 'incidenciasPane', renderer: lienzoIncidencias,
-        radius: 7, color: '#fff', weight: 2, fillColor: tipo.color, fillOpacity: 1 }).bindPopup(contenido).addTo(grupoIncidencias);
-      incidenciasMarcadas.set(v.clave, marcador);
+      var v = e.punto, px = mapa.project([v.lat, v.lon], zoom);
+      var celda = Math.floor(px.x / tamano) + ':' + Math.floor(px.y / tamano);
+      var clave = zoom + ':' + celda + (agrupar ? '' : ':' + v.incidencia.clave);
+      if (!marcadores.has(clave)) marcadores.set(clave, []);
+      marcadores.get(clave).push(v);
+    });
+    marcadores.forEach(function (puntos, clave) {
+      var primero = puntos[0], tipo = claseIncidencia(primero.incidencia);
+      var lat = 0, lon = 0, incidencias = new Set(), afecciones = new Map();
+      puntos.forEach(function (v) {
+        lat += v.lat; lon += v.lon;
+        incidencias.add(v.incidencia.id);
+        afecciones.set(v.incidencia.clave, v.incidencia);
+      });
+      var lineas = Array.from(afecciones.values(), function (aviso) {
+        var clase = claseIncidencia(aviso);
+        var kms = aviso.puntos.map(function (p) { return p.km; }).filter(Number.isFinite);
+        var menor = Math.min.apply(null, kms), mayor = Math.max.apply(null, kms);
+        var pk = kms.length ? 'PK ' + menor + (menor === mayor ? '' : '–' + mayor) : '';
+        var detalle = [aviso.via, pk, aviso.direccion].filter(Boolean).join(' · ');
+        var causas = aviso.causas.filter(function (causa) { return normalizarDireccion(causa) !== normalizarDireccion(clase.nombre); });
+        var contenidoCausas = causas.map(function (causa) {
+          var senal = SENALES_CAUSA_ETRAFFIC.get(causa);
+          return (senal ? imagenSenalIncidencia(senal) : '') + escHtml(causa);
+        }).join(' · ');
+        var contenidoCarriles = aviso.carriles.map(function (carril) {
+          var datos = SENALES_CARRIL_ETRAFFIC.get(carril);
+          return imagenSenalIncidencia(rutaSenalEtraffic('iconografiaSubtipoVialidad', datos[1])) + escHtml(datos[0]);
+        }).join(' · ');
+        return '<li>' + imagenSenalIncidencia(clase.senal) + '<span><b>' + escHtml(clase.nombre) +
+          '</b>' + (causas.length ? '<small class="senal-dgt-causa">' + (causas.length > 1 ? 'Causas: ' : 'Causa: ') + contenidoCausas + '</small>' : '') +
+          (contenidoCarriles ? '<small class="senal-dgt-causa">' + contenidoCarriles + '</small>' : '') +
+          (detalle ? '<small>' + escHtml(detalle) + '</small>' : '') + '</span></li>';
+      });
+      var total = afecciones.size, agrupado = total > 1;
+      var n = incidencias.size, titulo = n > 1 ? n + ' incidencias' : agrupado ? total + ' afecciones al tráfico' : tipo.nombre;
+      var contenido = (agrupado ? '<b>' + titulo + '</b>' : '') + '<ul class="incidencias-lista">' +
+        lineas.join('') + '</ul><small>' + escHtml(estadoPublicacionIncidencias(incidenciasActuales, ahora)) + '</small>';
+      var posicion = [lat / puntos.length, lon / puntos.length];
+      if (!agrupar) posicion = colocarIncidenciaVisible(posicion, zoom, ocupados);
+      ids.add(clave);
+      var entrada = incidenciasMarcadas.get(clave);
+      var icono = agrupado && entrada && entrada.options.title === titulo ? entrada.options.icon :
+        agrupado ? L.divIcon({ className: 'incidencias-grupo', html: String(n > 1 ? n : total), iconSize: [34, 34] }) :
+        senalIncidencia(tipo.senal);
+      if (entrada && entrada.options.title === titulo && entrada.options.icon === icono) {
+        entrada.setLatLng(posicion);
+        if (entrada.options.opacity !== opacidad) entrada.setOpacity(opacidad);
+        if (entrada.getPopup().getContent() !== contenido) entrada.setPopupContent(contenido);
+        return;
+      }
+      if (entrada) grupoIncidencias.removeLayer(entrada);
+      var marcador = L.marker(posicion, { pane: 'incidenciasPane', icon: icono, title: titulo, alt: titulo, opacity: opacidad })
+        .bindPopup(contenido, { maxHeight: 230 }).addTo(grupoIncidencias);
+      incidenciasMarcadas.set(clave, marcador);
     });
     incidenciasMarcadas.forEach(function (m, clave) {
       if (!ids.has(clave)) { grupoIncidencias.removeLayer(m); incidenciasMarcadas.delete(clave); }
@@ -4950,8 +5338,10 @@ if (typeof L !== 'undefined') (function () {
     if (cache && cache.datos === datos) return cache.puntos;
     var puntos = [];
     datos.lista.forEach(function (i) {
+      // Si la DGT no confirma un sentido, conserva la incidencia en el mapa sin avisar en ruta.
+      if (i.direccion !== 'Ambos' && rumboCatalogo(i.direccion) === null) return;
       i.puntos.forEach(function (p) {
-        asociarPuntoRuta(ruta, { lat: p.lat, lon: p.lon, via: i.via, direccion: i.direccion }, 65, false).forEach(function (m) {
+        asociarPuntoRuta(ruta, { lat: p.lat, lon: p.lon, via: i.via, direccion: i.direccion }, 65, false, false).forEach(function (m) {
           puntos.push({ s: m.s, aviso: i });
         });
       });
@@ -4961,37 +5351,80 @@ if (typeof L !== 'undefined') (function () {
     return puntos;
   }
   function ocultarIncidenciaRuta() { incidenciaRuta.hidden = true; }
+  async function reproducirAvisoIncidencia(ruta, texto) {
+    var sesion = sesionGuiaIncidencias;
+    var vozActivada = incidenciasVoz.checked;
+    function hablarIncidencia() {
+      if (!vozActivada || !incidenciasVoz.checked || !incidenciasAviso.checked || !guiaActiva ||
+          rutaDatos !== ruta || sesion !== sesionGuiaIncidencias ||
+          !window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function') return;
+      var mensaje = new SpeechSynthesisUtterance(texto);
+      mensaje.lang = 'es-ES';
+      locucionesIncidencia.add(mensaje);
+      function retirar() { locucionesIncidencia.delete(mensaje); }
+      mensaje.addEventListener('end', retirar, { once: true });
+      mensaje.addEventListener('error', retirar, { once: true });
+      try { pronunciarAviso(mensaje); } catch (err) { retirar(); }
+    }
+    var finPitido;
+    try { finPitido = await sonarPitido('incidencia', 0, null, null, hablarIncidencia); } catch (err) {}
+    if (finPitido == null) hablarIncidencia();
+  }
   function avisarIncidenciaRuta(ruta, avance) {
     var ahora = Date.now(), datos = incidenciasActuales;
     if (!incidenciasAviso.checked || !incidenciasVigentes(datos, ahora)) { ocultarIncidenciaRuta(); return; }
     var distancia = Number(incidenciasDistancia.value), puntos = incidenciasEnRuta(ruta, datos), proxima = null;
+    var afecciones = new Map(), carrilesCortados = new Set();
     for (var i = indiceAvisoDesde(puntos, avance); i < puntos.length && puntos[i].s - avance <= distancia; i++) {
-      if (!(puntos[i].aviso.fin <= ahora)) { proxima = puntos[i]; break; }
+      var candidato = puntos[i], aviso = candidato.aviso;
+      if (aviso.fin <= ahora) continue;
+      if (!proxima) proxima = candidato;
+      if (aviso.id === proxima.aviso.id && aviso.via === proxima.aviso.via) {
+        var claseId = aviso.tipo;
+        if (aviso.nombre && (claseId === 'restriccion' || claseId === 'incidencia')) claseId += ':' + aviso.nombre;
+        afecciones.set(claseId, claseIncidencia(aviso));
+        if (claseId === 'carril') aviso.carriles.forEach(function (carril) { carrilesCortados.add(carril); });
+      }
     }
     if (!proxima) { ocultarIncidenciaRuta(); return; }
-    var aviso = proxima.aviso, etiqueta = TIPOS_INCIDENCIA[aviso.tipo].nombre;
     var tipo = document.getElementById('incidenciaRutaTipo'), info = document.getElementById('incidenciaRutaDist');
-    var detalle = [aviso.via, fmtDist(proxima.s - avance)].filter(Boolean).join(' · ');
-    if (tipo.textContent !== etiqueta) tipo.textContent = etiqueta;
+    var detalle = [proxima.aviso.via, fmtDist(proxima.s - avance)].filter(Boolean).join(' · ');
+    var nombres = Array.from(afecciones.values(), function (clase) { return clase.nombre; }).join(' · ');
+    if (tipo.textContent !== nombres) tipo.textContent = nombres;
     if (info.textContent !== detalle) info.textContent = detalle;
     incidenciaRuta.hidden = false;
-    var clave = aviso.id + ':' + aviso.tipo;
-    if (!incidenciasAvisadas.has(clave)) {
+    var mensajes = new Set();
+    afecciones.forEach(function (clase, claseId) {
+      var clave = proxima.aviso.id + ':' + proxima.aviso.via + ':' + claseId;
+      if (incidenciasAvisadas.has(clave)) return;
       incidenciasAvisadas.add(clave);
-      sonarPitido('incidencia');
-    }
+      var voz = claseId === 'carril' && carrilesCortados.size ? vozCarrilesCortados(carrilesCortados) : clase.voz;
+      mensajes.add(voz || INCIDENCIA_GENERICA.voz);
+    });
+    if (mensajes.size) reproducirAvisoIncidencia(ruta, Array.from(mensajes).join('. '));
+  }
+  function vozCarrilesCortados(carriles) {
+    var nombres = Array.from(carriles, function (carril) { return SENALES_CARRIL_ETRAFFIC.get(carril)[0]; });
+    if (nombres.length === 1) return nombres[0] + ' cortado más adelante';
+    var ultimo = nombres.pop().toLocaleLowerCase('es');
+    return nombres.map(function (nombre, i) { return i ? nombre.toLocaleLowerCase('es') : nombre; }).join(', ') +
+      ' y ' + ultimo + ' cortados más adelante';
   }
 
   [incidenciasMapa, incidenciasAviso].forEach(function (control) {
     restaurarPreferenciaControl(control, true);
     control.addEventListener('change', function () {
       guardarPreferenciaControl(control, true);
+      incidenciasEstadoMapa.hidden = !incidenciasMapa.checked;
       if (!incidenciasAviso.checked) ocultarIncidenciaRuta();
       actualizarAjustesCapas();
       pintarIncidenciasMapa();
       actualizarIncidencias();
     });
   });
+  incidenciasEstadoMapa.hidden = !incidenciasMapa.checked;
+  restaurarPreferenciaControl(incidenciasVoz, true);
+  incidenciasVoz.addEventListener('change', function () { guardarPreferenciaControl(incidenciasVoz, true); });
   restaurarPreferenciaControl(incidenciasDistancia, false);
   incidenciasDistancia.addEventListener('change', function () { guardarPreferenciaControl(incidenciasDistancia, false); });
   try { incidenciasFuente.value = localStorage.getItem(incidenciasFuente.id) || ''; } catch (err) {}
